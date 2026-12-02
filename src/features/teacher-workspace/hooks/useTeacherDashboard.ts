@@ -1,19 +1,10 @@
 import { useIsFetching, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import { useActiveSchoolId } from '@/features/schools';
 import { STALE_TIME } from '@/lib/query';
 
 import { teacherWorkspaceApi } from '../api/teacher-workspace.api';
 import { LIVE_REFRESH_MS, teacherWorkspaceKeys } from '../constants/query-keys';
-
-/**
- * The active school id (the session's ACTIVE entity, never the URL), or a
- * placeholder that keeps every query disabled.
- */
-function useScope() {
-  const schoolId = useActiveSchoolId();
-  return { schoolId: schoolId ?? 'none', enabled: schoolId !== null };
-}
+import { useTeacherScope as useScope } from './useTeacherScope';
 
 /** `GET /teachers/me`: the caller's own profile, including the schools they are linked to. */
 export function useMyTeacherProfile() {
@@ -80,7 +71,9 @@ export function useRefreshTeacherDashboard() {
   const { schoolId } = useScope();
   const fetching = useIsFetching({ queryKey: teacherWorkspaceKeys.all(schoolId) });
   return {
-    refresh: () => queryClient.refetchQueries({ queryKey: teacherWorkspaceKeys.all(schoolId) }),
+    // Only what is on screen: other pages of the area share the key prefix.
+    refresh: () =>
+      queryClient.refetchQueries({ queryKey: teacherWorkspaceKeys.all(schoolId), type: 'active' }),
     isRefreshing: fetching > 0,
   };
 }

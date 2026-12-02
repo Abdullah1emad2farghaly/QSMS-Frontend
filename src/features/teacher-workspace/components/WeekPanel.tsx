@@ -1,10 +1,13 @@
+import { ArrowRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
 
 import { Skeleton } from '@/components/ui';
 import type { DayOfWeek } from '@/features/groups';
 import { cn } from '@/lib/utils/cn';
 import { formatWallClock } from '@/lib/utils/format-date';
 
+import { TEACHER_AREA_ROUTES } from '../constants/routes';
 import type { OwnScheduleItem } from '../types/teacher-workspace.types';
 import { buildWeek } from '../utils/teaching-day';
 import { QueryContent, type SectionQuery } from './QueryContent';
@@ -44,9 +47,18 @@ export function WeekPanel({
       aria-labelledby="teacher-week"
       className="min-w-0 rounded-2xl border border-border bg-surface p-5 shadow-card sm:p-6"
     >
-      <h2 id="teacher-week" className="mb-5 text-lg font-semibold">
-        {t('dashboard.week.heading')}
-      </h2>
+      <div className="mb-5 flex flex-wrap items-baseline justify-between gap-2">
+        <h2 id="teacher-week" className="text-lg font-semibold">
+          {t('dashboard.week.heading')}
+        </h2>
+        <Link
+          to={TEACHER_AREA_ROUTES.SCHEDULE}
+          className="inline-flex items-center gap-1.5 rounded-sm text-sm font-medium text-primary hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        >
+          {t('dashboard.week.viewSchedule')}
+          <ArrowRight aria-hidden className="size-4 rtl:rotate-180" />
+        </Link>
+      </div>
 
       <QueryContent
         query={query}
@@ -82,10 +94,15 @@ export function WeekPanel({
                     <ul className="min-w-0 flex-1 space-y-1 text-sm">
                       {slots.map((slot) => (
                         <li key={slot.id} className="break-words">
-                          {t('dashboard.week.slot', {
-                            time: formatWallClock(slot.startTime, language),
-                            group: slot.groupName,
-                          })}
+                          <Link
+                            to={TEACHER_AREA_ROUTES.group(slot.groupId, 'schedule')}
+                            className="rounded-sm hover:text-primary hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                          >
+                            {t('dashboard.week.slot', {
+                              time: formatWallClock(slot.startTime, language),
+                              group: slot.groupName,
+                            })}
+                          </Link>
                         </li>
                       ))}
                     </ul>

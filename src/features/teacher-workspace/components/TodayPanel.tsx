@@ -1,5 +1,6 @@
-import { CalendarCheck2, Clock3 } from 'lucide-react';
+import { ArrowRight, CalendarCheck2, Clock3 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
 
 import { EmptyState } from '@/components/feedback';
 import { LiveBadge, Skeleton, StatusBadge } from '@/components/ui';
@@ -7,6 +8,7 @@ import { ClassSessionBadge, type DayOfWeek } from '@/features/groups';
 import { cn } from '@/lib/utils/cn';
 import { formatWallClock } from '@/lib/utils/format-date';
 
+import { TEACHER_AREA_ROUTES } from '../constants/routes';
 import type { BusinessMoment } from '../types/teacher-workspace.types';
 import { spotlightOf, type TodayEntry } from '../utils/teaching-day';
 import { QueryContent, type SectionQuery } from './QueryContent';
@@ -32,6 +34,16 @@ function TodaySkeleton() {
     </div>
   );
 }
+
+/** A session opens its own page; a slot without a session yet opens its group. */
+function hrefOf(entry: TodayEntry): string {
+  return entry.session
+    ? TEACHER_AREA_ROUTES.session(entry.groupId, entry.session.id)
+    : TEACHER_AREA_ROUTES.group(entry.groupId);
+}
+
+const nameLinkClassName =
+  'rounded-sm hover:text-primary hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none';
 
 function useEntryText(language: string) {
   const { t } = useTranslation('teacherWorkspace');
@@ -68,7 +80,11 @@ function Spotlight({ entry, language }: { entry: TodayEntry; language: string })
           </span>
         )}
       </div>
-      <p className="mt-3 text-lg leading-snug font-semibold break-words">{text.name(entry)}</p>
+      <p className="mt-3 text-lg leading-snug font-semibold break-words">
+        <Link to={hrefOf(entry)} className={nameLinkClassName}>
+          {text.name(entry)}
+        </Link>
+      </p>
       <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
         <span className="inline-flex items-center gap-1.5 tabular-nums">
           <Clock3 aria-hidden className="size-4 shrink-0" />
@@ -84,6 +100,15 @@ function Spotlight({ entry, language }: { entry: TodayEntry; language: string })
         <p className="mt-2 text-xs text-pretty text-muted-foreground">
           {t('dashboard.today.opensSoon')}
         </p>
+      ) : null}
+      {entry.session ? (
+        <Link
+          to={TEACHER_AREA_ROUTES.session(entry.groupId, entry.session.id)}
+          className="mt-4 inline-flex h-9 items-center gap-1.5 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground hover:bg-primary-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
+        >
+          {t('dashboard.today.openSession')}
+          <ArrowRight aria-hidden className="size-4 rtl:rotate-180" />
+        </Link>
       ) : null}
     </div>
   );
@@ -195,7 +220,11 @@ export function TodayPanel({
                       {text.range(entry)}
                     </span>
                     <div className="min-w-0 flex-1">
-                      <p className="break-words">{text.name(entry)}</p>
+                      <p className="break-words">
+                        <Link to={hrefOf(entry)} className={nameLinkClassName}>
+                          {text.name(entry)}
+                        </Link>
+                      </p>
                       <CancelNote entry={entry} />
                     </div>
                     <div className="shrink-0">

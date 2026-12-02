@@ -8,6 +8,11 @@ export { GpsField } from './components/GpsField';
 export { LocationFields } from './components/LocationFields';
 export { PUBLIC_CREATION_ROUTES } from './constants/routes';
 export {
+  useGeolocation,
+  type GeolocationError,
+  type GeolocationState,
+} from './hooks/useGeolocation';
+export {
   EMPTY_LOCATION,
   gpsSchema,
   locationSchema,

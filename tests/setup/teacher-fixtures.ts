@@ -1,7 +1,20 @@
+import type {
+  AttendanceBatchResult,
+  AttendanceRecord,
+  SessionAttendance,
+} from '@/features/academics';
 import type { AuthTokens } from '@/features/auth/types/auth.types';
-import type { ClassSession, GroupWithSessionState } from '@/features/groups';
+import type {
+  ClassSession,
+  GroupMember,
+  GroupWithSessionState,
+  ScheduleSlot,
+} from '@/features/groups';
 import type { Teacher } from '@/features/teachers';
-import type { OwnScheduleItem } from '@/features/teacher-workspace/types/teacher-workspace.types';
+import type {
+  OwnScheduleItem,
+  StudentTeacherView,
+} from '@/features/teacher-workspace/types/teacher-workspace.types';
 
 import { entity, tokens } from './auth-fixtures';
 import { ok, type mockApi } from './fake-api';
@@ -211,4 +224,141 @@ export function teacherDashboardApi(
     }),
     ...overrides,
   };
+}
+
+/* ── Phase 2: one group, its students, schedule and sessions ─────────────── */
+
+/** `GroupStudent` (`GET /groups/{id}/students`). */
+export function groupStudent(
+  overrides: Partial<GroupMember> & Pick<GroupMember, 'studentId' | 'fullName'>,
+): GroupMember {
+  return { status: 'ACTIVE', assignedAt: '2026-10-01T08:00:00.000Z', ...overrides };
+}
+
+/** `ScheduleSlot` (`GET /group-schedules/{id}/slots`). */
+export function groupSlot(
+  overrides: Partial<ScheduleSlot> & Pick<ScheduleSlot, 'id' | 'dayOfWeek'>,
+): ScheduleSlot {
+  return {
+    groupId: 'group-fajr',
+    startTime: '18:00',
+    endTime: '19:00',
+    status: 'ACTIVE',
+    createdAt: '2026-09-01T08:00:00.000Z',
+    createdBy: 'manager-1',
+    retiredAt: null,
+    retiredBy: null,
+    retireReason: null,
+    replacedBySlotId: null,
+    ...overrides,
+  };
+}
+
+/** `StudentTeacherView` (`GET /students/{id}` answered to a Teacher). */
+export function studentTeacherView(
+  overrides: Partial<StudentTeacherView> & Pick<StudentTeacherView, 'id' | 'fullName'>,
+): StudentTeacherView {
+  return { schoolId: 'school-1', joinDate: '2026-10-18', status: 'ACTIVE', ...overrides };
+}
+
+export const FAJR_STUDENTS = [
+  groupStudent({ studentId: 'student-omar', fullName: 'Omar Ahmed Mohamed' }),
+  groupStudent({
+    studentId: 'student-yusuf',
+    fullName: 'Yusuf Karim Saleh',
+    status: 'INACTIVE',
+    assignedAt: '2026-11-15T08:00:00.000Z',
+  }),
+];
+
+export const FAJR_SLOTS = [
+  groupSlot({ id: 'slot-fajr-sat', dayOfWeek: 'SATURDAY', startTime: '16:00', endTime: '17:00' }),
+  groupSlot({ id: 'slot-fajr-wed', dayOfWeek: 'WEDNESDAY' }),
+];
+
+export const SESSION_FAJR_CANCELLED = mySession({
+  id: 'session-fajr-cancelled',
+  groupId: 'group-fajr',
+  slotId: 'slot-fajr-sat',
+  occurrenceDate: '2026-11-28',
+  scheduledStart: '2026-11-28T14:00:00.000Z',
+  scheduledEnd: '2026-11-28T15:00:00.000Z',
+  status: 'CANCELLED',
+  cancelledAt: '2026-11-28T14:10:00.000Z',
+  cancelledBy: '3f6b1d52-8a4e-4c1b-9d77-2b6f0c9a1e10',
+  cancelSource: 'TEACHER',
+  cancelReason: 'Mosque maintenance',
+});
+
+/** Everything the pages of one group read (Al Fajr, at school-1), plus the dashboard's own endpoints. */
+export function teacherGroupApi(
+  overrides: Parameters<typeof mockApi>[0] = {},
+): Parameters<typeof mockApi>[0] {
+  return teacherDashboardApi({
+    'GET /groups/group-fajr': ok(GROUP_FAJR),
+    'GET /groups/group-fajr/students': pageOf(FAJR_STUDENTS),
+    'GET /group-schedules/group-fajr/slots': ok(FAJR_SLOTS),
+    'GET /sessions/groups/group-fajr': pageOf([SESSION_FAJR_NOW, SESSION_FAJR_CANCELLED]),
+    'GET /sessions/session-fajr': ok(SESSION_FAJR_NOW),
+    'GET /students/student-omar': ok(
+      studentTeacherView({ id: 'student-omar', fullName: 'Omar Ahmed Mohamed' }),
+    ),
+    ...overrides,
+  });
+}
+
+/* ── Phase 3: attendance of a session ────────────────────────────────────── */
+
+/** `AttendanceRecord` (`GET /attendance/sessions/{id}`, write results). */
+export function attendanceRecord(
+  overrides: Partial<AttendanceRecord> & Pick<AttendanceRecord, 'subjectId' | 'status'>,
+): AttendanceRecord {
+  return {
+    id: `attendance-${overrides.subjectId}`,
+    sessionId: 'session-fajr',
+    schoolId: 'school-1',
+    groupId: 'group-fajr',
+    subjectType: 'STUDENT',
+    occurrenceDate: '2026-12-02',
+    scheduledStart: '2026-12-02T16:00:00.000Z',
+    recordedBy: '3f6b1d52-8a4e-4c1b-9d77-2b6f0c9a1e10',
+    recordedByRole: 'TEACHER',
+    recordedAt: '2026-12-02T15:48:00.000Z',
+    updatedBy: '3f6b1d52-8a4e-4c1b-9d77-2b6f0c9a1e10',
+    updatedByRole: 'TEACHER',
+    updatedAt: '2026-12-02T15:48:00.000Z',
+    ...overrides,
+  };
+}
+
+/** `SessionAttendance`. */
+export function sessionAttendance(overrides: Partial<SessionAttendance> = {}): SessionAttendance {
+  return { sessionId: 'session-fajr', teacher: null, students: [], ...overrides };
+}
+
+/** `AttendanceBatchResult`: one result per record, in order. */
+export function batchResult(
+  results: {
+    record: AttendanceRecord;
+    outcome: AttendanceBatchResult['results'][number]['outcome'];
+  }[],
+): AttendanceBatchResult {
+  return {
+    sessionId: 'session-fajr',
+    results: results.map(({ record, outcome }) => ({
+      subjectId: record.subjectId,
+      outcome,
+      record,
+    })),
+  };
+}
+
+/** The session page of Al Fajr's open session, with its (empty) attendance. */
+export function teacherAttendanceApi(
+  overrides: Parameters<typeof mockApi>[0] = {},
+): Parameters<typeof mockApi>[0] {
+  return teacherGroupApi({
+    'GET /attendance/sessions/session-fajr': ok(sessionAttendance()),
+    ...overrides,
+  });
 }

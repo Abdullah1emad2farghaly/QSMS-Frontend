@@ -58,13 +58,15 @@
         "title": "No sessions on your schedule today",
         "next": "Your next teaching day is {{day}}.",
         "noSchedule": "You have no weekly slots at this school yet."
-      }
+      },
+      "openSession": "Open session"
     },
     "week": {
       "heading": "This week",
       "errorTitle": "Your weekly schedule could not be loaded",
       "free": "No sessions",
-      "slot": "{{time}} · {{group}}"
+      "slot": "{{time}} · {{group}}",
+      "viewSchedule": "Full schedule"
     },
     "groups": {
       "heading": "Your groups",
@@ -77,7 +79,8 @@
       "studentsLabel": "Students",
       "scheduleLabel": "Weekly schedule",
       "notScheduled": "Not on the weekly schedule yet",
-      "slot": "{{day}} {{time}}"
+      "slot": "{{day}} {{time}}",
+      "viewAll": "View all groups"
     },
     "unavailable": {
       "schoolTitle": "This school is no longer available to you",
@@ -86,6 +89,124 @@
       "profileTitle": "Your teacher profile is not available",
       "profileDescription": "This account has no teacher profile that can be shown. Contact your school manager.",
       "account": "Go to your account"
+    }
+  },
+  "groupsPage": {
+    "count_one": "{{formatted}} active group",
+    "count_other": "{{formatted}} active groups"
+  },
+  "group": {
+    "unavailableTitle": "This group is not available to you",
+    "unavailableDescription": "It may not exist, may be archived, or may not be one of your groups at this school.",
+    "backToGroups": "Back to your groups",
+    "students": {
+      "emptyTitle": "No students in this group yet",
+      "emptyDescription": "Your school manager adds students to groups."
+    },
+    "schedule": {
+      "intro": "The weekly slots of this group, in your school's local time. The system opens a session from each slot 15 minutes before it starts.",
+      "empty": "This group has no weekly slots yet."
+    },
+    "sessions": {
+      "intro": "The system creates each session from the weekly schedule and moves it through its states. You can cancel a session of yours while it is open or in progress."
+    }
+  },
+  "student": {
+    "role": "Student",
+    "facts": {
+      "joinDate": "Join date",
+      "group": "Group"
+    },
+    "joined": "Joined {{date}}",
+    "notice": "Teachers see a student's name, status and join date only.",
+    "unavailableTitle": "This student is not available to you",
+    "unavailableDescription": "The student may no longer be in this group.",
+    "backToGroup": "Back to the group",
+    "error": "The student could not be loaded."
+  },
+  "session": {
+    "role": "Class session",
+    "details": "Session details",
+    "fields": {
+      "group": "Group",
+      "date": "Date",
+      "time": "Time",
+      "status": "Status"
+    },
+    "timeline": {
+      "heading": "Timeline",
+      "opened": "Opened",
+      "started": "Started",
+      "completed": "Completed",
+      "cancelled": "Cancelled",
+      "notYet": "Not yet"
+    },
+    "cancelledByYou": "You cancelled this session: {{reason}}",
+    "zone": "Times are your school's local time ({{zone}}).",
+    "unavailableTitle": "This session is not available to you",
+    "unavailableDescription": "It may not exist, or may belong to a group that is no longer yours.",
+    "backToGroup": "Back to the group",
+    "error": "The session could not be loaded.",
+    "cancel": {
+      "open": "Cancel session",
+      "title": "Cancel this session?",
+      "description": "The session of {{group}} on {{date}} is cancelled for everyone. A cancellation cannot be undone.",
+      "reason": "Reason",
+      "reasonHint": "Required. It is kept with the session.",
+      "confirm": "Cancel session",
+      "keep": "Keep the session",
+      "done": "The session is cancelled.",
+      "onlyOpen": "A session can be cancelled by its teacher while it is open or in progress."
+    }
+  },
+  "schedule": {
+    "title": "Your weekly schedule",
+    "description": "Your slots at {{school}}, Saturday first, in your school's local time.",
+    "descriptionNoSchool": "Your slots at this school, Saturday first, in your school's local time.",
+    "summary": {
+      "heading": "This week in numbers",
+      "slots": "Sessions per week",
+      "groups": "Groups on the schedule",
+      "hours": "Teaching time per week"
+    },
+    "hours": "{{hours}} h",
+    "emptyTitle": "You have no weekly slots at this school yet",
+    "emptyDescription": "Your school manager sets the weekly schedule of each group."
+  },
+  "attendance": {
+    "heading": "Attendance",
+    "window": {
+      "open": "Open until {{time}}. Saving checks your location at the school.",
+      "before": "Attendance opens 15 minutes before the session starts.",
+      "ended": "The session has ended: attendance can no longer be recorded here."
+    },
+    "notYours": "Only the teacher assigned to this session records its attendance.",
+    "teacher": {
+      "heading": "Your attendance",
+      "checkIn": "Check in",
+      "notCheckedIn": "You have not checked in yet. A teacher who has not checked in by the end of the session is recorded absent by the system.",
+      "absentNote": "You are recorded absent. Checking in now corrects it to present, with a reason.",
+      "reason": "Reason for the correction",
+      "done": "You are checked in.",
+      "reasonRequired": "Enter why your attendance is corrected."
+    },
+    "students": {
+      "heading": "Students",
+      "markRest": "Mark the rest present",
+      "reasonLabel": "Why is {{name}} corrected?",
+      "correction": "Correction",
+      "empty": "No students in this group now."
+    },
+    "save": {
+      "changes_one": "{{formatted}} change not saved",
+      "changes_other": "{{formatted}} changes not saved",
+      "discard": "Discard",
+      "submit": "Save attendance",
+      "gpsNote": "Your location is checked once when you save: be at the school (within 50 m), with an accuracy of 20 m or better.",
+      "missingReasons_one": "Enter a reason for the corrected student.",
+      "missingReasons_other": "Enter a reason for each of the {{formatted}} corrected students.",
+      "tooMany": "At most {{max}} students can be saved at once.",
+      "done": "Attendance saved: {{recorded}} marked, {{corrected}} corrected."
     }
   }
 }

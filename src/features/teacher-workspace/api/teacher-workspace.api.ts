@@ -1,8 +1,23 @@
-import type { ClassSession, GroupWithSessionState } from '@/features/groups';
+import type { AttendanceBatchResult, SessionAttendance } from '@/features/academics';
+import type {
+  ClassSession,
+  GroupMember,
+  GroupWithSessionState,
+  ScheduleSlot,
+} from '@/features/groups';
 import type { Teacher } from '@/features/teachers';
 import { api, fetchAllPages, MAX_PAGE_SIZE } from '@/lib/api';
 
-import type { OwnScheduleItem } from '../types/teacher-workspace.types';
+import type {
+  CheckInRequest,
+  GroupSessionParams,
+  GroupStudentParams,
+  OwnScheduleItem,
+  RecordStudentsRequest,
+  StudentTeacherView,
+} from '../types/teacher-workspace.types';
+
+const segment = (id: string) => encodeURIComponent(id);
 
 /** Sessions are read newest first; one page usually covers a whole day. */
 const SESSION_PAGE_SIZE = 20;
@@ -57,4 +72,91 @@ export const teacherWorkspaceApi = {
     }
     return found;
   },
+
+  /**
+   * `GET /groups/{id}` (`groups.group.read`): for the Teacher of the group, the
+   * full view with `sessionState`; ACTIVE groups only (otherwise 403).
+   */
+  group: (groupId: string) => api.get<GroupWithSessionState>(`/groups/${segment(groupId)}`),
+
+  /** `GET /groups/{id}/students` (`groups.group.list-students`): the students in the group now. */
+  groupStudents: (groupId: string, params: GroupStudentParams) =>
+    api.getPage<GroupMember>(`/groups/${segment(groupId)}/students`, {
+      params: { page: String(params.page), pageSize: String(params.pageSize), sort: params.sort },
+    }),
+
+  /**
+   * `GET /group-schedules/{id}/slots` (`groups.schedule.read`): the group's
+   * ACTIVE slots, Saturday first, then by start time. Not paginated.
+   */
+  groupSlots: (groupId: string) =>
+    api.get<ScheduleSlot[]>(`/group-schedules/${segment(groupId)}/slots`),
+
+  /**
+   * `GET /sessions/groups/{id}` (`sessions.session.read`, PROVISIONAL): the
+   * group's sessions, server-paged, sorted and filtered by status.
+   */
+  groupSessions: (groupId: string, params: GroupSessionParams) =>
+    api.getPage<ClassSession>(`/sessions/groups/${segment(groupId)}`, {
+      params: {
+        page: String(params.page),
+        pageSize: String(params.pageSize),
+        sort: params.sort,
+        ...(params.statuses.length > 0 ? { 'filter[status]': params.statuses.join(',') } : {}),
+      },
+    }),
+
+  /** `GET /sessions/{id}` (`sessions.session.read`, PROVISIONAL). */
+  session: (sessionId: string) => api.get<ClassSession>(`/sessions/${segment(sessionId)}`),
+
+  /**
+   * `POST /sessions/{id}/cancel` (`sessions.session.cancel`): the assigned
+   * Teacher cancels an OPEN or IN_PROGRESS session with a reason (1–500).
+   */
+  cancelSession: (sessionId: string, reason: string) =>
+    api.post<ClassSession, { reason: string }>(`/sessions/${segment(sessionId)}/cancel`, {
+      reason,
+    }),
+
+  /**
+   * `GET /students/{id}` (`students.student.read`): a Teacher whose group holds
+   * the student receives the minimal view.
+   */
+  student: (studentId: string) => api.get<StudentTeacherView>(`/students/${segment(studentId)}`),
+
+  /** Every student in the group now (all pages): the students the Teacher may mark. */
+  groupRoster: (groupId: string) =>
+    fetchAllPages((page) =>
+      api.getPage<GroupMember>(`/groups/${segment(groupId)}/students`, {
+        params: { page: String(page), pageSize: String(MAX_PAGE_SIZE), sort: 'assignedAt' },
+      }),
+    ),
+
+  /**
+   * `GET /attendance/sessions/{id}` (`attendance.session.read`): the Teacher's
+   * record and the students' records. Only the Teacher assigned to the session
+   * may read it; a student without a record is UNMARKED.
+   */
+  attendance: (sessionId: string) =>
+    api.get<SessionAttendance>(`/attendance/sessions/${segment(sessionId)}`),
+
+  /**
+   * `POST /attendance/sessions/{id}/students` (`attendance.student.record`, Smart
+   * Guard): 1–200 records with ONE GPS reading, all accepted or all refused.
+   */
+  recordStudents: (sessionId: string, body: RecordStudentsRequest) =>
+    api.post<AttendanceBatchResult, RecordStudentsRequest>(
+      `/attendance/sessions/${segment(sessionId)}/students`,
+      body,
+    ),
+
+  /**
+   * `POST /attendance/sessions/{id}/teacher/check-in` (`attendance.teacher.check-in`,
+   * Smart Guard): the Teacher's OWN record, PRESENT.
+   */
+  checkIn: (sessionId: string, body: CheckInRequest) =>
+    api.post<AttendanceBatchResult, CheckInRequest>(
+      `/attendance/sessions/${segment(sessionId)}/teacher/check-in`,
+      body,
+    ),
 };

@@ -1,5 +1,6 @@
 import {
   BookOpenText,
+  CalendarDays,
   ChartColumn,
   ClipboardCheck,
   Building2,
@@ -38,7 +39,8 @@ export interface NavItem {
     | 'nav.groups'
     | 'nav.exams'
     | 'nav.billing'
-    | 'nav.import';
+    | 'nav.import'
+    | 'nav.schedule';
   icon: LucideIcon;
   /** Active only on this exact path (a section home that is a prefix of its pages). */
   end?: boolean;
@@ -121,6 +123,8 @@ export function navigationFor(session: AuthSession): NavSection[] {
             icon: LayoutDashboard,
             end: true,
           },
+          { to: TEACHER_AREA_ROUTES.GROUPS, labelKey: 'nav.groups', icon: Users },
+          { to: TEACHER_AREA_ROUTES.SCHEDULE, labelKey: 'nav.schedule', icon: CalendarDays },
         ],
       },
     ];

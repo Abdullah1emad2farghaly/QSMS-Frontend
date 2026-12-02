@@ -1094,7 +1094,8 @@ the shared `AppShell`. `homeForSession()` sends a ready Teacher with an active s
 (a Teacher without one still lands on `/account`, and one with several schools chooses first:
 `select-entity`). A Teacher opening `/school/*` or `/org/*` sees the "belongs to another role"
 message; a School Manager holding the Teacher role is offered the switch on `/teacher`. The sidebar
-(`navigationFor`) has a "Teaching" section listing only built pages: phase 1 has the dashboard alone.
+(`navigationFor`) has a "Teaching" section listing only built pages (phase 1: the dashboard; phase 2
+adds Groups and Weekly schedule, §35).
 Account, devices, password, language, theme and role/entity switching are the existing shell's.
 
 **Where it lives.** `features/teacher-workspace`: `TEACHER_AREA_ROUTES` (`constants/routes.ts`,
@@ -1135,9 +1136,104 @@ source reads "Not available", never 0. Each section has its own skeleton, error 
 warning when a refresh fails over data already shown.
 
 **Not offered in phase 1 (later Teacher phases, or not authorized for TEACHER):** group, student,
-schedule and session pages (cards and rows are not links yet); attendance and check-in; memorization,
+schedule and session pages (added in phase 2, §35, which also made the dashboard's cards and rows links); attendance and check-in; memorization,
 revision and evaluation workflows; `GET /exams/assigned` and exam work; notifications (no phase of the
 roadmap names them yet); the Teacher's reports. `GET /reports/teacher` is not authorized for TEACHER,
 and no Teacher endpoint returns attendance rates, progress or history totals, so the dashboard
 computes none. `GET /schools/{id}` and `GET /schools/{id}/dashboard` are not authorized for TEACHER:
 the school is named from the confirmed session (`AvailableEntity.name`).
+
+## 35. Teacher groups, students, schedule and sessions (Teacher phase 2)
+
+Swagger 0.77.2. Still `features/teacher-workspace`, under `/teacher` (same guards as §34). New
+dependencies: `teacher-workspace → students` (`StudentStatusBadge`); `groups` now also exports
+`ReasonField`, `ScheduleSlot`, `SessionSort`, `CLASS_SESSION_STATUSES`, `MAX_GROUP_REASON_LENGTH`.
+
+| Route                                         | Endpoints (TEACHER per `x-authorization`)                                                                                                        |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `/teacher/groups`                             | `GET /groups/mine` (every page), `GET /group-schedules/mine`                                                                                     |
+| `/teacher/groups/:groupId` (`?tab=`)          | `GET /groups/{id}`; students `GET /groups/{id}/students`; schedule `GET /group-schedules/{id}/slots`; sessions `GET /sessions/groups/{id}`     |
+| `/teacher/groups/:groupId/students/:studentId` | `GET /students/{id}` (`StudentTeacherView`: name, status, join date only), `GET /groups/{id}`                                                    |
+| `/teacher/groups/:groupId/sessions/:sessionId` | `GET /sessions/{id}`, `GET /groups/{id}`, `GET /teachers/me`; `POST /sessions/{id}/cancel` (`sessions.session.cancel`, TEACHER only)            |
+| `/teacher/schedule`                           | `GET /group-schedules/mine`, `GET /groups/mine` (for "in session now")                                                                          |
+
+Permissions: `groups.group.read`, `groups.group.list-students`, `groups.schedule.read`,
+`students.student.read` (APPROVED); `sessions.session.read` (PROVISIONAL); `sessions.session.cancel`
+(APPROVED). The Teacher reads ACTIVE groups they teach only; anything else is `403 ACCESS_DENIED`.
+
+**Scope.** Keys `['teacher-workspace', schoolId, 'group', groupId, …]`. A group, student or session is
+shown only when its `schoolId` is the active school (and a session only under the group the address
+names); `403`, `404` or `VALIDATION_FAILED` show `UnavailableRecord`, other failures an error with a retry.
+
+**Sessions are listed per group.** `GET /sessions/mine` covers every school of the Teacher with no
+school filter, so its server pages cannot be kept to the active school; the group's
+`GET /sessions/groups/{id}` is paged, sorted (`scheduledStart`) and filtered (`filter[status]`) exactly,
+so sessions are read there (the group's Sessions tab), and the dashboard's "Today" links to them.
+
+**Cancelling a session.** Offered only while the session is OPEN or IN_PROGRESS and its `teacherId` is the
+caller's Teacher record (`GET /teachers/me` → `id`); the API checks again
+(`CLASS_SESSION_NOT_ASSIGNED_TEACHER`, `409 CLASS_SESSION_NOT_CANCELLABLE`). The reason is required (1–500
+after trimming; empty is refused before sending). No optimistic update: the API's session replaces the
+cached one, then the group's sessions, the group (`sessionState`) and the Teacher's own lists are read
+again; a refusal because the session moved reloads it and the dialog stays open to say why. A Teacher's
+own cancellation reads "You cancelled this session" (`cancelledBy` is the account's user id).
+
+**Read only, as the contract says.** Membership, the weekly schedule and the sessions' states belong to the
+School Manager and the system. The student page shows the Teacher view only (no National ID, Parent,
+address or group from the API; the group is the one of the address, read through `GET /groups/{id}`).
+The weekly schedule's three figures (slots, groups, total length) are computed from the complete
+`GET /group-schedules/mine` answer of the active school.
+
+**Not offered in phase 2:** attendance and check-in (added in phase 3, §36), memorization, revision, evaluations and exams on a session
+or student page (later Teacher phases); a cross-school "all my sessions" list (see above); slot history
+(`…/slots/history` is SCHOOL_MANAGER only); `GET /students/mine`, `GET /parents/me` (PARENT only).
+
+## 36. Teacher attendance (Teacher phase 3)
+
+Swagger 0.77.2, Module 26 (Attendance) behind Smart Guard (Module 25). The attendance is a section of
+the Teacher's session page (`/teacher/groups/:groupId/sessions/:sessionId`); there is no other route.
+New dependencies: `teacher-workspace → academics` (`AttendanceToggle`, `AttendanceStatusBadge`,
+`isCorrected`, the attendance types and labels) and `→ public-creation` (`useGeolocation`, `Gps`,
+`MAX_GPS_ACCURACY_METERS`, the `registration:gps` wording); both now export them (additive).
+
+| Action                    | Endpoint                                                    | Permission (TEACHER)                      |
+| ------------------------- | ----------------------------------------------------------- | ----------------------------------------- |
+| Read                      | `GET /attendance/sessions/{id}`                             | `attendance.session.read` (APPROVED)      |
+| Roster (who can be marked) | `GET /groups/{id}/students`, every page                    | `groups.group.list-students` (APPROVED)   |
+| Students (batch)          | `POST /attendance/sessions/{id}/students` `{ gps, records }` | `attendance.student.record` (APPROVED)    |
+| Own check-in              | `POST /attendance/sessions/{id}/teacher/check-in` `{ gps, reason? }` | `attendance.teacher.check-in` (APPROVED) |
+
+**Who and when.** Only the Teacher assigned to the session (`session.teacherId` = `GET /teachers/me` →
+`id`) reads or writes its attendance; for another Teacher's session the section says so and nothing is
+requested. Writing is offered while the session is OPEN or IN_PROGRESS (Smart Guard's window: from 15
+minutes before the start through the scheduled end); SCHEDULED, COMPLETED and CANCELLED sessions show the
+records read only, with the reason. The attendance refreshes every minute while writable.
+
+**GPS.** Each write takes ONE fresh reading of the device (`useGpsAction` over `useGeolocation`; no
+fallback exists in the API). A reading less precise than the documented 20 m is not sent; a refused or
+failed device location is explained with the app's existing GPS wording. Distance to the school (50 m),
+the window, the school's status and ownership are decided by the API (`SMART_GUARD_*`, now with their
+own messages in `common:errors.codes`).
+
+**Students: a draft, saved as one batch.** The sheet lists the group's current students (roster order)
+with their record, then anyone with a record who left the group since (read only, named "a student of
+this school": the API does not give a Teacher their name). Choices stay a draft until "Save attendance";
+a choice equal to the saved status is not sent (it would be UNCHANGED). A first marking needs nothing;
+changing a saved record is a correction and that student's reason is required before sending (the API
+rejects the whole batch otherwise). At most 200 records per save. "Mark the rest present" fills the
+draft for unmarked current students only when the Teacher presses it; nobody is ever marked
+automatically. The confirmation counts the API's outcomes (RECORDED, CORRECTED).
+
+**Teacher check-in.** PRESENT only. Not offered once PRESENT. An ABSENT record (the system's, at the end
+of the session or on cancellation, or the School Manager's) is corrected by checking in with a reason.
+
+**Server truth.** No optimistic update: after a write the attendance is read again. Refusals keep the
+draft and are shown as the API states them; those meaning something changed reload what changed:
+`ATTENDANCE_CONCURRENT_CHANGE` and `ATTENDANCE_CORRECTION_REASON_REQUIRED` (the attendance),
+`ATTENDANCE_STUDENT_NOT_IN_GROUP` (+ the roster), `SMART_GUARD_OUTSIDE_SESSION_WINDOW`,
+`SMART_GUARD_SESSION_CANCELLED`, `ATTENDANCE_SESSION_CANCELLED`, `SMART_GUARD_NOT_SESSION_TEACHER`
+(+ the session).
+
+**Not offered:** a correction history (no read endpoint); attendance rates or totals beyond "marked of
+the group" (no endpoint; nothing is estimated); marking a former member (the API accepts current
+members only); memorization, revision, evaluations, exams (later Teacher phases).

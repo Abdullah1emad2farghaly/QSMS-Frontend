@@ -25,6 +25,7 @@
     "groups": "Groups",
     "exams": "Exams",
     "billing": "Subscriptions & payments",
-    "import": "Import from Excel"
+    "import": "Import from Excel",
+    "schedule": "Weekly schedule"
   }
 }

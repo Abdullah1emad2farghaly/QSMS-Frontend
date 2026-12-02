@@ -12,8 +12,9 @@ light and dark themes, and is built mobile-first.
 > schedule and sessions (phase 3), **attendance and academic records** (phase 4), **exams**
 > (phase 5), **subscriptions, payments and collectors** (phase 6), **reports** (phase 7) and
 > **Excel import and the activity log** (phase 8), and the Teacher's **area and teaching
-> dashboard** (Teacher phase 1), integrated with the QSMS API v1 (0.77.2). See
-> [ARCHITECTURE.md](./ARCHITECTURE.md) §17–34.
+> dashboard** (Teacher phase 1), **groups, students, schedule and sessions** (Teacher phase 2) and
+> **attendance with GPS check-in** (Teacher phase 3), integrated with the QSMS API v1 (0.77.2). See
+> [ARCHITECTURE.md](./ARCHITECTURE.md) §17–36.
 
 ## Technology stack
 
