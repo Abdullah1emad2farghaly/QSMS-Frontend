@@ -1,0 +1,109 @@
+# QSMS Frontend
+
+The single web application for every QSMS role. It is a React + TypeScript single-page app,
+organized as a **feature-based modular monolith**. It supports English and Arabic (LTR and RTL),
+light and dark themes, and is built mobile-first.
+
+> **Status:** foundation + **Authentication** and **Public creation** (organization registration,
+> school submission) + the **app shell with role/entity switching**, the Organization Manager's
+> **dashboard**, **schools**, **school requests**, **school and region managers**, **reports**,
+> **activity log** and organization profile, and the School Manager's **area and school dashboard**
+> (phase 1), **students, parents and teachers** (phase 2), **groups** with their members, weekly
+> schedule and sessions (phase 3), **attendance and academic records** (phase 4), **exams**
+> (phase 5), **subscriptions, payments and collectors** (phase 6), **reports** (phase 7) and
+> **Excel import and the activity log** (phase 8), integrated with the QSMS API v1 (0.77.2). See
+> [ARCHITECTURE.md](./ARCHITECTURE.md) §17–33.
+
+## Technology stack
+
+| Concern           | Technology                                                   |
+| ----------------- | ------------------------------------------------------------ |
+| Core              | React 19, TypeScript (strict), Vite 7, React Router 7        |
+| Styling and UI    | Tailwind CSS v4 (CSS-first), Radix UI, Lucide React          |
+| State             | TanStack Query (server state), Zustand (global client state) |
+| HTTP              | Axios                                                        |
+| Forms             | React Hook Form, Zod                                         |
+| Tables and charts | TanStack Table, Recharts                                     |
+| i18n              | i18next, react-i18next                                       |
+| Testing           | Vitest, React Testing Library, Playwright                    |
+| Code quality      | ESLint 9 (flat config, typescript-eslint), Prettier          |
+
+Fonts: IBM Plex Sans and IBM Plex Sans Arabic, self-hosted through `@fontsource`.
+
+Small supporting libraries: `clsx` and `tailwind-merge` (the `cn()` class helper),
+`@hookform/resolvers` (connects Zod to React Hook Form), `@tanstack/react-query-devtools`
+(development only), and `jsdom` (test environment).
+
+## Requirements
+
+- Node.js **20.19+** or **22.12+** (Vite 7 requirement; `.nvmrc` pins 22)
+- npm 10+
+
+## Installation
+
+```bash
+npm install
+cp .env.example .env.local      # then adjust values
+npm run test:e2e:install        # once: downloads the Playwright browser
+```
+
+## Environment configuration
+
+Variables are read from `.env`, `.env.local`, `.env.[mode]` and `.env.[mode].local`
+([Vite env files](https://vite.dev/guide/env-and-mode)). Only `VITE_*` variables reach the
+browser, and **everything in them is public**, so never put secrets in them.
+
+| Variable                     | Required | Default | Description                                    |
+| ---------------------------- | -------- | ------- | ---------------------------------------------- |
+| `VITE_API_BASE_URL`          | yes      | none    | API base URL **including `/api/v1`**           |
+| `VITE_APP_NAME`              | no       | `QSMS`  | Application display name                       |
+| `VITE_API_TIMEOUT_MS`        | no       | `15000` | Request timeout in milliseconds                |
+| `VITE_DEFAULT_LANGUAGE`      | no       | `en`    | Language before the user picks one (`en`/`ar`) |
+| `VITE_ENABLE_QUERY_DEVTOOLS` | no       | `false` | TanStack Query Devtools (development only)     |
+
+Variables are validated at startup by `src/lib/env/env.ts`. A missing or invalid value
+fails fast with one error that lists every problem. Application code reads
+configuration only through `import { env } from '@/lib/env'`.
+
+## Commands
+
+| Command                            | Purpose                                                |
+| ---------------------------------- | ------------------------------------------------------ |
+| `npm run dev`                      | Start the dev server on <http://localhost:5173>        |
+| `npm run build`                    | Type-check, then build for production into `dist/`     |
+| `npm run preview`                  | Serve the production build on <http://localhost:4173>  |
+| `npm run typecheck`                | TypeScript project-wide type check (`tsc -b`)          |
+| `npm run lint`                     | ESLint, including architecture boundary rules          |
+| `npm run lint:fix`                 | ESLint with auto-fix                                   |
+| `npm run format`                   | Format every file with Prettier                        |
+| `npm run format:check`             | Verify formatting (CI)                                 |
+| `npm run test`                     | Unit and integration tests (Vitest, single run)        |
+| `npm run test:watch`               | Vitest in watch mode                                   |
+| `npm run test:e2e`                 | Playwright end-to-end tests against a production build |
+| `npm run feature:create -- <name>` | Scaffold a new feature module                          |
+| `npm run validate`                 | typecheck, lint, format check, tests, build (CI gate)  |
+
+## Windows note
+
+If Windows Application Control (Smart App Control / WDAC) blocks native modules, `package.json`
+overrides Rollup with its WebAssembly build (`@rollup/wasm-node`). If the next error names another
+`.node`/`.exe` file (esbuild, Tailwind's oxide, lightningcss), the policy blocks native binaries in
+general: ask IT for an exception for the project folder or develop in WSL2.
+
+## Project layout (short)
+
+```text
+src/
+  app/          composition: providers, router, layouts, app config
+  features/     auth, reference-data, public-creation, organizations, schools, region-managers,
+                reports, activity-log (one folder per business module)
+  components/   shared UI: ui/ (primitives), shared/, feedback/
+  lib/          infrastructure: axios, query, env, i18n, theme, forms, router, utils
+  hooks/ stores/ services/ types/ utils/ constants/   shared, cross-feature code only
+  locales/      en/ and ar/ translation resources
+  styles/       Tailwind v4 entry point and theme tokens
+tests/          setup/, integration/ (Vitest), e2e/ (Playwright)
+```
+
+The full structure, the rules and the conventions are in **[ARCHITECTURE.md](./ARCHITECTURE.md)**.
+"# QSMS-Frontend" 
