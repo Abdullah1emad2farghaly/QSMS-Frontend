@@ -11,8 +11,10 @@ export { useClassSession } from './hooks/useSchedule';
 export type {
   ClassSession,
   ClassSessionStatus,
+  DayOfWeek,
   Group,
   GroupMember,
   GroupStatus,
+  GroupWithSessionState,
 } from './types/group.types';
-export { BUSINESS_TIME_ZONE } from './types/group.types';
+export { BUSINESS_TIME_ZONE, DAYS_OF_WEEK } from './types/group.types';

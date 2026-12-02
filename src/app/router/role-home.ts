@@ -1,6 +1,7 @@
 import { AUTH_ROUTES, type AuthSession } from '@/features/auth';
 import { ORGANIZATION_ROUTES } from '@/features/organizations';
 import { SCHOOL_AREA_ROUTES } from '@/features/schools';
+import { TEACHER_AREA_ROUTES } from '@/features/teacher-workspace';
 
 /**
  * Landing page of a ready session, decided by its ACTIVE role and entity.
@@ -21,6 +22,13 @@ export function homeForSession(session: AuthSession): string {
     session.activeEntity !== null
   ) {
     return SCHOOL_AREA_ROUTES.HOME;
+  }
+  if (
+    session.activeRole === 'TEACHER' &&
+    session.entityKind === 'SCHOOL' &&
+    session.activeEntity !== null
+  ) {
+    return TEACHER_AREA_ROUTES.HOME;
   }
   return AUTH_ROUTES.ACCOUNT;
 }

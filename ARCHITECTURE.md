@@ -1082,3 +1082,62 @@ entry is `?record=`; 404 `AUDIT_RECORD_NOT_FOUND` is a neutral "not available".
 of past previews (no endpoint), `filter[module]` / `filter[entityType]` (no documented values),
 `filter[organizationId]` (meaningless for this role), and the manager/region-manager history endpoints
 (ORGANIZATION_MANAGER only).
+
+## 34. Teacher area (Teacher phase 1: foundation and dashboard)
+
+Swagger 0.77.2. The Teacher works in **one school: the session's ACTIVE entity** (`switch-entity`
+documents the Teacher's entity as a school, like the School Manager's).
+
+**Routing and guards.** `/teacher/*` sits next to `/org/*` and `/school/*` in `route-config.ts` under
+the same `RequireAuth allow={['ready']}`, then `RequireRole role="TEACHER" entityKind="SCHOOL"`, then
+the shared `AppShell`. `homeForSession()` sends a ready Teacher with an active school to `/teacher`
+(a Teacher without one still lands on `/account`, and one with several schools chooses first:
+`select-entity`). A Teacher opening `/school/*` or `/org/*` sees the "belongs to another role"
+message; a School Manager holding the Teacher role is offered the switch on `/teacher`. The sidebar
+(`navigationFor`) has a "Teaching" section listing only built pages: phase 1 has the dashboard alone.
+Account, devices, password, language, theme and role/entity switching are the existing shell's.
+
+**Where it lives.** `features/teacher-workspace`: `TEACHER_AREA_ROUTES` (`constants/routes.ts`,
+exported), `teacherAreaRoutes` (`routes.tsx`), keys `['teacher-workspace', schoolId, …]` (the active
+school from `useActiveSchoolId()`, never the URL; a switch clears the whole cache). Dependencies:
+`teacher-workspace → auth, schools, groups, teachers, quran`; nothing imports it except the app. Reused
+from their features: the `Teacher`, `ClassSession` and `GroupWithSessionState` types, `ClassSessionBadge`,
+`SurahName`, `BUSINESS_TIME_ZONE`, `DAYS_OF_WEEK` (now exported by `groups`), and the `groups:` /
+`teachers:` labels for weekdays, session states, learning modes and "Teaching now".
+
+| Section       | Endpoint (TEACHER only, `x-authorization`)                                               | Shown                                                                     |
+| ------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| Header        | `GET /teachers/me` (`teachers.teacher.read-own`)                                         | name, the active school's linked status, how many other schools           |
+| At a glance   | `GET /groups/mine` (`groups.group.list-own`), `GET /group-schedules/mine` (`…schedule.list-own`) | active groups, students in them (sum of `studentsCount`), weekly slots    |
+| Today         | `GET /group-schedules/mine`, `GET /sessions/mine` (`sessions.session.list-own`, PROVISIONAL) | today's sessions with their status, today's slots without a session yet  |
+| This week     | `GET /group-schedules/mine`                                                              | the slots per weekday, Saturday first, today marked                       |
+| Your groups   | `GET /groups/mine`, `GET /quran/surahs` (`quran.structure.read`)                         | name, students, learning mode, starting surah, `sessionState`, its slots |
+
+**Scope.** The `/…/mine` endpoints take no id (the API derives the Teacher from the token) and answer
+for EVERY school of the Teacher. Each list is kept to the active school by its documented `schoolId`
+before it is cached; the other schools are only counted (from `Teacher.schoolIds`) with a "Switch
+school" link. When the profile no longer lists the active school, nothing is shown and another school
+can be chosen; `403 ACCESS_DENIED` / `404 TEACHER_NOT_FOUND` on `/teachers/me` show "profile not
+available". `401` and the other `403` codes are the global auth bridge's.
+
+**Today, from the contract.** The system creates a session only 15 minutes before its start, so
+what is still ahead comes from the weekly schedule, never from sessions. `GET /sessions/mine` has no
+date filter: pages are read with `sort=-scheduledStart` (20 per page, at most 10 pages) until a
+session of an earlier `occurrenceDate` appears, and only today's are kept. "Today" and the clock are
+the business zone's (Africa/Cairo, `utils/business-clock`), re-read every 30 seconds; lists showing
+`sessionState`/session status refresh every minute. A slot without a session is "Later today" or "No
+session listed", never assumed held, missed or attended. The spotlight is the session OPEN or
+IN_PROGRESS, else the next one; an empty day names the next weekday with a slot.
+
+**Exact figures only.** The three counts come from complete answers (every page) of the active school;
+a student is in one group at a time, so `studentsCount` adds up without double counting. A failed
+source reads "Not available", never 0. Each section has its own skeleton, error with retry, and a
+warning when a refresh fails over data already shown.
+
+**Not offered in phase 1 (later Teacher phases, or not authorized for TEACHER):** group, student,
+schedule and session pages (cards and rows are not links yet); attendance and check-in; memorization,
+revision and evaluation workflows; `GET /exams/assigned` and exam work; notifications (no phase of the
+roadmap names them yet); the Teacher's reports. `GET /reports/teacher` is not authorized for TEACHER,
+and no Teacher endpoint returns attendance rates, progress or history totals, so the dashboard
+computes none. `GET /schools/{id}` and `GET /schools/{id}/dashboard` are not authorized for TEACHER:
+the school is named from the confirmed session (`AvailableEntity.name`).

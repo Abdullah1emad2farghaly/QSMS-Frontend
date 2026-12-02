@@ -25,6 +25,8 @@ import { routes as schoolReportRoutes } from '@/features/school-reports/routes';
 import { SCHOOL_AREA_ROUTES } from '@/features/schools';
 import { schoolAreaRoutes, routes as schoolRoutes } from '@/features/schools/routes';
 import { createRoutes as createStudentRoutes } from '@/features/students/routes';
+import { TEACHER_AREA_ROUTES } from '@/features/teacher-workspace';
+import { teacherAreaRoutes } from '@/features/teacher-workspace/routes';
 import { routes as teacherRoutes } from '@/features/teachers/routes';
 
 import { RouteErrorBoundary } from './RouteErrorBoundary';
@@ -78,6 +80,17 @@ const shellAreas: RouteObject[] = [
               ...importRoutes,
               ...schoolActivityRoutes,
             ],
+          },
+        ],
+      },
+      {
+        // The Teacher acts in ONE school (the session's active entity), like the School Manager.
+        element: createElement(RequireRole, { role: 'TEACHER', entityKind: 'SCHOOL' }),
+        children: [
+          {
+            path: TEACHER_AREA_ROUTES.HOME,
+            Component: AppShell,
+            children: [...teacherAreaRoutes],
           },
         ],
       },

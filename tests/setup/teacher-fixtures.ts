@@ -1,0 +1,214 @@
+import type { AuthTokens } from '@/features/auth/types/auth.types';
+import type { ClassSession, GroupWithSessionState } from '@/features/groups';
+import type { Teacher } from '@/features/teachers';
+import type { OwnScheduleItem } from '@/features/teacher-workspace/types/teacher-workspace.types';
+
+import { entity, tokens } from './auth-fixtures';
+import { ok, type mockApi } from './fake-api';
+import { SURAHS } from './group-fixtures';
+
+/*
+ * The Teacher's own endpoints (Swagger 0.77.2): `GET /teachers/me`,
+ * `GET /groups/mine`, `GET /group-schedules/mine`, `GET /sessions/mine`.
+ * Times: Wednesday 2 December 2026; 16:00Z is 18:00 in Cairo (UTC+2).
+ */
+
+export const TEACHER_SCHOOL_1 = entity('SCHOOL', 'school-1', 'org-1', 'Al Noor School');
+export const TEACHER_SCHOOL_2 = entity('SCHOOL', 'school-2', 'org-1', 'Al Huda School');
+
+/** 17:50 in Cairo on Wednesday 2 December 2026 (Al Fajr's 18:00 session opened at 17:45). */
+export const TEACHER_NOW = new Date('2026-12-02T15:50:00.000Z');
+
+/** A login/refresh answer of a Teacher acting in school-1. */
+export function teacherTokens(
+  entities = [TEACHER_SCHOOL_1],
+  overrides: Partial<AuthTokens> = {},
+): AuthTokens {
+  return tokens({
+    roles: ['TEACHER'],
+    activeRole: 'TEACHER',
+    entityKind: 'SCHOOL',
+    availableEntities: entities,
+    activeEntity: TEACHER_SCHOOL_1,
+    schoolId: TEACHER_SCHOOL_1.id,
+    autoSelected: entities.length === 1,
+    ...overrides,
+  });
+}
+
+/** `Teacher` (`GET /teachers/me`). */
+export function teacherProfile(overrides: Partial<Teacher> = {}): Teacher {
+  return {
+    id: 'teacher-1',
+    userId: '3f6b1d52-8a4e-4c1b-9d77-2b6f0c9a1e10',
+    organizationId: 'org-1',
+    name: 'Khaled Ahmed Hassan',
+    phone: '+201001234568',
+    schoolIds: ['school-1'],
+    createdAt: '2026-09-01T08:00:00.000Z',
+    updatedAt: '2026-09-01T08:00:00.000Z',
+    ...overrides,
+  };
+}
+
+/** `GroupWithSessionState` (`GET /groups/mine`). */
+export function myGroup(
+  overrides: Partial<GroupWithSessionState> & Pick<GroupWithSessionState, 'id' | 'name'>,
+): GroupWithSessionState {
+  return {
+    schoolId: 'school-1',
+    organizationId: 'org-1',
+    teacher: { id: 'teacher-1', name: 'Khaled Ahmed Hassan' },
+    learningMode: 'GROUP',
+    progression: 'FORWARD',
+    startingSurah: 78,
+    status: 'ACTIVE',
+    studentsCount: 0,
+    createdAt: '2026-09-01T08:00:00.000Z',
+    updatedAt: '2026-09-01T08:00:00.000Z',
+    sessionState: 'CLOSED',
+    ...overrides,
+  };
+}
+
+/** `OwnScheduleItem` (`GET /group-schedules/mine`). */
+export function mySlot(
+  overrides: Partial<OwnScheduleItem> & Pick<OwnScheduleItem, 'id' | 'groupId' | 'groupName'>,
+): OwnScheduleItem {
+  return {
+    schoolId: 'school-1',
+    dayOfWeek: 'WEDNESDAY',
+    startTime: '18:00',
+    endTime: '19:00',
+    ...overrides,
+  };
+}
+
+/** `ClassSession` (`GET /sessions/mine`). */
+export function mySession(
+  overrides: Partial<ClassSession> & Pick<ClassSession, 'id' | 'groupId' | 'slotId'>,
+): ClassSession {
+  return {
+    schoolId: 'school-1',
+    teacherId: 'teacher-1',
+    occurrenceDate: '2026-12-02',
+    scheduledStart: '2026-12-02T16:00:00.000Z',
+    scheduledEnd: '2026-12-02T17:00:00.000Z',
+    status: 'OPEN',
+    createdAt: '2026-12-02T15:45:00.000Z',
+    startedAt: null,
+    completedAt: null,
+    cancelledAt: null,
+    cancelledBy: null,
+    cancelSource: null,
+    cancelReason: null,
+    slotRetireReason: null,
+    ...overrides,
+  };
+}
+
+/** A page of a paginated list (`PaginationMeta`). */
+export function pageOf(items: unknown[], { page = 1, pageSize = 20, total = items.length } = {}) {
+  return ok(items, { page, pageSize, total, totalPages: Math.max(1, Math.ceil(total / pageSize)) });
+}
+
+/*
+ * A typical day at school-1: Al Fajr is in session now (18:00–19:00), Al Noor
+ * comes later (20:00–21:00); Al Fajr also meets on Saturday. School-2 data is
+ * returned too (the endpoints cover every school of the Teacher) and must
+ * never be shown while school-1 is active.
+ */
+export const GROUP_FAJR = myGroup({
+  id: 'group-fajr',
+  name: 'Al Fajr Circle',
+  studentsCount: 18,
+  sessionState: 'OPEN',
+});
+export const GROUP_NOOR = myGroup({
+  id: 'group-noor',
+  name: 'Al Noor Circle',
+  studentsCount: 12,
+  learningMode: 'INDIVIDUAL',
+});
+export const GROUP_OTHER_SCHOOL = myGroup({
+  id: 'group-other',
+  name: 'Other School Circle',
+  schoolId: 'school-2',
+  studentsCount: 40,
+});
+
+export const SCHEDULE = [
+  mySlot({
+    id: 'slot-fajr-sat',
+    groupId: 'group-fajr',
+    groupName: 'Al Fajr Circle',
+    dayOfWeek: 'SATURDAY',
+    startTime: '16:00',
+    endTime: '17:00',
+  }),
+  mySlot({ id: 'slot-fajr-wed', groupId: 'group-fajr', groupName: 'Al Fajr Circle' }),
+  mySlot({
+    id: 'slot-noor-wed',
+    groupId: 'group-noor',
+    groupName: 'Al Noor Circle',
+    startTime: '20:00',
+    endTime: '21:00',
+  }),
+  mySlot({
+    id: 'slot-other',
+    groupId: 'group-other',
+    groupName: 'Other School Circle',
+    schoolId: 'school-2',
+    dayOfWeek: 'WEDNESDAY',
+    startTime: '09:00',
+    endTime: '10:00',
+  }),
+];
+
+export const SESSION_FAJR_NOW = mySession({
+  id: 'session-fajr',
+  groupId: 'group-fajr',
+  slotId: 'slot-fajr-wed',
+  status: 'OPEN',
+});
+export const SESSION_OTHER_SCHOOL = mySession({
+  id: 'session-other',
+  groupId: 'group-other',
+  slotId: 'slot-other',
+  schoolId: 'school-2',
+  status: 'COMPLETED',
+  scheduledStart: '2026-12-02T07:00:00.000Z',
+  scheduledEnd: '2026-12-02T08:00:00.000Z',
+});
+/** Yesterday's session: reading stops at it. */
+export const SESSION_YESTERDAY = mySession({
+  id: 'session-yesterday',
+  groupId: 'group-noor',
+  slotId: 'slot-noor-tue',
+  occurrenceDate: '2026-12-01',
+  status: 'COMPLETED',
+  scheduledStart: '2026-12-01T18:00:00.000Z',
+  scheduledEnd: '2026-12-01T19:00:00.000Z',
+});
+
+/** Every endpoint of the Teacher's dashboard, answered for a typical day. */
+export function teacherDashboardApi(
+  overrides: Parameters<typeof mockApi>[0] = {},
+): Parameters<typeof mockApi>[0] {
+  return {
+    'GET /organizations/lookup': ok([{ id: 'org-1', name: 'Al Furqan Foundation' }], {
+      page: 1,
+      pageSize: 100,
+      total: 1,
+      totalPages: 1,
+    }),
+    'GET /quran/surahs': SURAHS,
+    'GET /teachers/me': ok(teacherProfile({ schoolIds: ['school-1', 'school-2'] })),
+    'GET /groups/mine': pageOf([GROUP_FAJR, GROUP_NOOR, GROUP_OTHER_SCHOOL], { pageSize: 100 }),
+    'GET /group-schedules/mine': ok(SCHEDULE),
+    'GET /sessions/mine': pageOf([SESSION_FAJR_NOW, SESSION_OTHER_SCHOOL, SESSION_YESTERDAY], {
+      total: 3,
+    }),
+    ...overrides,
+  };
+}

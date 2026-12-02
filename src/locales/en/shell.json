@@ -9,7 +9,8 @@
     "breadcrumbs": "Breadcrumbs",
     "sections": {
       "organization": "Organization",
-      "school": "School"
+      "school": "School",
+      "teaching": "Teaching"
     },
     "dashboard": "Dashboard",
     "schools": "Schools",

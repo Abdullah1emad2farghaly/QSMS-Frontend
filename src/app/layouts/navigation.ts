@@ -19,6 +19,7 @@ import {
 import type { AuthSession } from '@/features/auth';
 import { ORGANIZATION_ROUTES } from '@/features/organizations';
 import { SCHOOL_AREA_ROUTES } from '@/features/schools';
+import { TEACHER_AREA_ROUTES } from '@/features/teacher-workspace';
 
 export interface NavItem {
   to: string;
@@ -46,7 +47,7 @@ export interface NavItem {
 export interface NavSection {
   id: string;
   /** Key in the `shell` namespace. */
-  labelKey: 'nav.sections.organization' | 'nav.sections.school';
+  labelKey: 'nav.sections.organization' | 'nav.sections.school' | 'nav.sections.teaching';
   items: NavItem[];
 }
 
@@ -103,6 +104,23 @@ export function navigationFor(session: AuthSession): NavSection[] {
           { to: SCHOOL_AREA_ROUTES.REPORTS, labelKey: 'nav.reports', icon: ChartColumn },
           { to: SCHOOL_AREA_ROUTES.IMPORT, labelKey: 'nav.import', icon: FileUp },
           { to: SCHOOL_AREA_ROUTES.ACTIVITY, labelKey: 'nav.activityLog', icon: History },
+        ],
+      },
+    ];
+  }
+  if (session.activeRole === 'TEACHER' && session.entityKind === 'SCHOOL') {
+    // Only built pages are listed; later Teacher phases add theirs here.
+    return [
+      {
+        id: 'teaching',
+        labelKey: 'nav.sections.teaching',
+        items: [
+          {
+            to: TEACHER_AREA_ROUTES.DASHBOARD,
+            labelKey: 'nav.dashboard',
+            icon: LayoutDashboard,
+            end: true,
+          },
         ],
       },
     ];

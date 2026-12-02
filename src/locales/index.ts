@@ -17,6 +17,7 @@ import arSchoolReports from './ar/schoolReports.json';
 import arSchools from './ar/schools.json';
 import arShell from './ar/shell.json';
 import arStudents from './ar/students.json';
+import arTeacherWorkspace from './ar/teacherWorkspace.json';
 import arTeachers from './ar/teachers.json';
 import enAcademics from './en/academics.json';
 import enAuth from './en/auth.json';
@@ -37,6 +38,7 @@ import enSchoolReports from './en/schoolReports.json';
 import enSchools from './en/schools.json';
 import enShell from './en/shell.json';
 import enStudents from './en/students.json';
+import enTeacherWorkspace from './en/teacherWorkspace.json';
 import enTeachers from './en/teachers.json';
 
 /**
@@ -69,6 +71,7 @@ export const resources = {
     schoolReports: enSchoolReports,
     excelImport: enExcelImport,
     schoolActivity: enSchoolActivity,
+    teacherWorkspace: enTeacherWorkspace,
   },
   ar: {
     common: arCommon satisfies typeof enCommon,
@@ -91,6 +94,7 @@ export const resources = {
     schoolReports: arSchoolReports satisfies typeof enSchoolReports,
     excelImport: arExcelImport satisfies typeof enExcelImport,
     schoolActivity: arSchoolActivity satisfies typeof enSchoolActivity,
+    teacherWorkspace: arTeacherWorkspace satisfies typeof enTeacherWorkspace,
   },
 } as const;
 
