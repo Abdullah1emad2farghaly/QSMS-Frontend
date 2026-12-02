@@ -1,0 +1,124 @@
+{
+  "loading": "Loading…",
+  "fields": {
+    "name": "Full name",
+    "phone": "Phone number",
+    "locality": "Village or locality"
+  },
+  "address": {
+    "area": "Area",
+    "noArea": "No area recorded",
+    "areaUnavailable": "The area could not be loaded.",
+    "pathSeparator": " › ",
+    "locality": "Village or locality",
+    "noLocality": "Not entered",
+    "since": "Current since"
+  },
+  "picker": {
+    "placeholder": "Choose a parent",
+    "search": "Search by name or phone",
+    "empty": "No parents are linked to this school yet.",
+    "children_one": "{{formatted}} child · {{phone}}",
+    "children_other": "{{formatted}} children · {{phone}}"
+  },
+  "list": {
+    "title": "Parents",
+    "description": "Parents linked to the school you are working in.",
+    "add": "Register a parent",
+    "caption": "Parents of the school",
+    "count_one": "{{formatted}} parent",
+    "count_other": "{{formatted}} parents",
+    "sortLabel": "Sort by",
+    "sort": {
+      "-createdAt": "Newest first",
+      "createdAt": "Oldest first"
+    },
+    "columns": {
+      "parent": "Parent",
+      "locality": "Village or locality",
+      "createdAt": "Registered",
+      "children": "Children"
+    },
+    "error": "The parents could not be loaded.",
+    "emptyTitle": "No parents yet",
+    "emptyDescription": "Register a parent to start registering their children as students.",
+    "noChildren": "None",
+    "children_one": "{{formatted}} child",
+    "children_other": "{{formatted}} children"
+  },
+  "register": {
+    "crumb": "Register",
+    "title": "Register a parent",
+    "description": "The parent is linked to your school. Students are registered under a parent.",
+    "identityTitle": "Parent",
+    "nameHint": "Exactly three names: first name, father's name and grandfather's name.",
+    "phoneHint": "Used to sign in to QSMS.",
+    "addressTitle": "Address",
+    "addressDescription": "The area is your school's; only the village or locality is entered here.",
+    "schoolHasNoArea": "Your school has no area recorded, so parents cannot be registered through it yet. Ask your organization to set the school's address.",
+    "accountTitle": "About the parent's account",
+    "accountRules": "If this phone number has no account yet, one is created: they sign in with this phone number, the first password is its last four digits, and it must be changed at the first sign-in. If the phone number already has an account, that account is used only when its name is exactly the name you enter; its name, password and address are not changed.",
+    "submit": "Register parent",
+    "done": "{{name}} is registered.",
+    "outcome": {
+      "new-account": {
+        "title": "A new account was created",
+        "body": "The parent signs in with their phone number. The first password is the last four digits of that number, and they must change it at their first sign-in."
+      },
+      "existing-account": {
+        "title": "An existing account was linked",
+        "body": "This phone number already had an account with the same name. It is now linked to your school; its name, password and address were not changed."
+      }
+    }
+  },
+  "details": {
+    "crumb": "Parent",
+    "recordTitle": "Parent",
+    "registeredAt": "Registered",
+    "accountNote": "The name and phone number belong to the parent's account and are not changed here.",
+    "addressTitle": "Address",
+    "addressDescription": "The area follows the school the parent was registered through. Their children's address is this address.",
+    "unavailableTitle": "This parent is not available",
+    "unavailableDescription": "They may not exist, or may not be linked to the school you are working in.",
+    "backToList": "Back to parents",
+    "error": "The parent could not be loaded."
+  },
+  "locality": {
+    "open": "Edit locality",
+    "title": "Village or locality of {{name}}",
+    "description": "Only the village or locality can be changed. The area follows the school; the previous address is kept in the history.",
+    "hint": "Leave it empty to clear it.",
+    "save": "Save",
+    "done": "The locality of {{name}} is saved."
+  },
+  "unlink": {
+    "open": "Remove from school",
+    "title": "Remove {{name}} from this school?",
+    "description": "This ends the parent's link to this school. It is refused while they have students here. Their account is not deleted.",
+    "confirm": "Remove from school",
+    "done": "{{name}} is no longer linked to this school.",
+    "sectionTitle": "Remove from this school",
+    "sectionDescription": "Ends the parent's link to this school. Their account is not deleted, and the history stays.",
+    "blocked_one": "They have {{formatted}} student in this school, so the removal would be refused.",
+    "blocked_other": "They have {{formatted}} students in this school, so the removal would be refused."
+  },
+  "children": {
+    "title": "Children in this school",
+    "description": "Students registered under this parent in this school.",
+    "count_one": "{{formatted}} student in this school",
+    "count_other": "{{formatted}} students in this school",
+    "add": "Register a child",
+    "joined": "Joined {{date}}",
+    "emptyTitle": "No children registered here",
+    "emptyDescription": "Register a child to add them as a student of this school.",
+    "error": "The children could not be loaded.",
+    "separator": " · ",
+    "noGroup": "No group",
+    "unnamedGroup": "Unnamed group"
+  },
+  "profile": {
+    "role": "Parent",
+    "registeredOn": "Registered {{date}}",
+    "call": "Call"
+  }
+}

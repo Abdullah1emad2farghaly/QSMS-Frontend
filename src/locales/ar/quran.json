@@ -1,0 +1,17 @@
+{
+  "picker": {
+    "placeholder": "اختر سورة",
+    "search": "ابحث بالاسم أو الرقم",
+    "empty": "تعذّر عرض السور."
+  },
+  "surah": {
+    "label": "{{number}}. {{name}}",
+    "numberOnly": "سورة رقم {{number}}",
+    "ayahs_zero": "لا آيات",
+    "ayahs_one": "آية واحدة",
+    "ayahs_two": "آيتان",
+    "ayahs_few": "{{formatted}} آيات",
+    "ayahs_many": "{{formatted}} آية",
+    "ayahs_other": "{{formatted}} آية"
+  }
+}

@@ -1,0 +1,62 @@
+import { api, fetchAllPages, MAX_PAGE_SIZE } from '@/lib/api';
+
+import type {
+  Parent,
+  ParentChild,
+  ParentListParams,
+  ParentRegistration,
+  ParentSchoolLink,
+  ParentWithChildrenCount,
+  RegisterParentRequest,
+} from '../types/parent.types';
+
+const parentPath = (parentId: string) => `/parents/${encodeURIComponent(parentId)}`;
+const schoolParentsPath = (schoolId: string) => `/parents/schools/${encodeURIComponent(schoolId)}`;
+
+/**
+ * Parents for the School Manager (Swagger tag "Parents"; every operation is
+ * SCHOOL_MANAGER only and scoped by the API to schools the caller manages).
+ * The school id sent is always the session's active school.
+ */
+export const parentsApi = {
+  /** `GET /parents/schools/{schoolId}`: Parents with an ACTIVE link to the school, each with `childrenCount` (no search in the API). */
+  list: (schoolId: string, params: ParentListParams) =>
+    api.getPage<ParentWithChildrenCount>(schoolParentsPath(schoolId), {
+      params: { page: String(params.page), pageSize: String(params.pageSize), sort: params.sort },
+    }),
+
+  /** Every Parent of the school, for choosing one (the API has no search: all pages, then filtered locally). */
+  all: (schoolId: string) =>
+    fetchAllPages((page) =>
+      api.getPage<ParentWithChildrenCount>(schoolParentsPath(schoolId), {
+        params: { page: String(page), pageSize: String(MAX_PAGE_SIZE), sort: '-createdAt' },
+      }),
+    ),
+
+  /** `GET /parents/{id}` */
+  get: (parentId: string) => api.get<Parent>(parentPath(parentId)),
+
+  /** `POST /parents`: registers (or reuses by name) and links to the school. The password is never returned. */
+  register: (body: RegisterParentRequest) =>
+    api.post<ParentRegistration, RegisterParentRequest>('/parents', body),
+
+  /** `PATCH /parents/{id}`: only the free-text locality; `null` clears it. */
+  updateLocality: (parentId: string, villageName: string | null) =>
+    api.patch<Parent, { villageName: string | null }>(parentPath(parentId), { villageName }),
+
+  /** `DELETE /parents/{id}/schools/{schoolId}`: ends the link to THIS school (refused while it has students here). */
+  unlink: (parentId: string, schoolId: string) =>
+    api.delete<ParentSchoolLink>(`${parentPath(parentId)}/schools/${encodeURIComponent(schoolId)}`),
+
+  /**
+   * `GET /students/parents/{parentId}`: the Parent's children in the schools
+   * the caller manages (a short list: every page is loaded). The caller keeps
+   * only those of the active school.
+   */
+  children: (parentId: string) =>
+    fetchAllPages((page) =>
+      api.getPage<ParentChild>(`/students/parents/${encodeURIComponent(parentId)}`, {
+        params: { page: String(page), pageSize: String(MAX_PAGE_SIZE), sort: 'fullName' },
+      }),
+    ),
+};

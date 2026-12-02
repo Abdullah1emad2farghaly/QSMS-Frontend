@@ -1,0 +1,269 @@
+{
+  "title": "Subscriptions & payments",
+  "description": "Monthly subscriptions of your school's students and their cash payments.",
+  "loading": "Loading…",
+  "nav": {
+    "label": "Subscriptions & payments sections",
+    "overview": "Overview",
+    "subscriptions": "Subscriptions",
+    "payments": "Payments",
+    "collectors": "Collectors"
+  },
+  "month": {
+    "label": "Month",
+    "previous": "Previous month",
+    "next": "Next month",
+    "any": "Any month",
+    "clear": "Any month"
+  },
+  "subscriptionStatus": {
+    "UNPAID": "Unpaid",
+    "PAID": "Paid",
+    "WAIVED": "Waived",
+    "NONE": "No subscription"
+  },
+  "paymentStatus": {
+    "SUCCESSFUL": "Successful",
+    "REVERSED": "Reversed"
+  },
+  "method": {
+    "CASH": "Cash"
+  },
+  "actor": {
+    "you": "You",
+    "collector": "{{name}} (collector)",
+    "other": "Another account"
+  },
+  "student": {
+    "unavailable": "Student not available",
+    "thisStudent": "this student"
+  },
+  "filters": {
+    "month": "Month",
+    "status": "Status",
+    "anyStatus": "Any status",
+    "student": "Student",
+    "studentHint": "Active students of your school.",
+    "sort": "Order",
+    "clear": "Clear filters"
+  },
+  "overview": {
+    "groupsTitle": "Groups — {{month}}",
+    "total_one": "{{formatted}} active student",
+    "total_other": "{{formatted}} active students",
+    "stats": {
+      "paidStudents": "Paid",
+      "unpaidStudents": "Unpaid",
+      "waivedStudents": "Waived",
+      "withoutSubscription": "No subscription"
+    },
+    "showStudents": "Show students",
+    "hideStudents": "Hide students",
+    "studentsError": "The group's students could not be loaded.",
+    "error": "Subscription statistics could not be loaded.",
+    "emptyTitle": "No active groups",
+    "emptyDescription": "Statistics are shown for your school's active groups.",
+    "notCreated": "Subscriptions were not created for {{month}}.",
+    "sort": {
+      "label": "Order",
+      "name": "Group name (A–Z)",
+      "-name": "Group name (Z–A)"
+    }
+  },
+  "bulk": {
+    "title": "Subscriptions for {{month}} are not created yet",
+    "description": "Create one unpaid subscription for every active student of your school for the current month. This is done once a month.",
+    "open": "Create this month's subscriptions",
+    "confirmTitle": "Create subscriptions for {{month}}?",
+    "confirmDescription": "Every active student of your school gets an unpaid subscription for this month. This can be done only once per month and cannot be undone here. Students who join later are added one by one.",
+    "confirm": "Create subscriptions",
+    "done_one": "{{formatted}} subscription was created for {{month}}.",
+    "done_other": "{{formatted}} subscriptions were created for {{month}}.",
+    "createdTitle": "Subscriptions for {{month}} are created",
+    "createdBody": "A student who has no subscription this month (for example, one who joined later) can be added on their own."
+  },
+  "createOne": {
+    "open": "Add subscription",
+    "openFor": "Add a subscription for {{name}}",
+    "title": "Add a student's subscription for {{month}}",
+    "titleFor": "Add {{name}}'s subscription for {{month}}?",
+    "description": "For an active student who has no subscription this month. It is created unpaid.",
+    "student": "Student",
+    "studentHint": "Active students of your school.",
+    "confirm": "Add subscription",
+    "done": "{{name}}'s subscription for {{month}} was added."
+  },
+  "pay": {
+    "open": "Record payment",
+    "openFor": "Record a payment for {{name}}",
+    "title": "Record {{name}}'s cash payment for {{month}}?",
+    "description": "The subscription becomes paid. Months are paid in order: if an older month of this student is still unpaid, the payment is refused.",
+    "confirm": "Record cash payment",
+    "done": "{{name}}'s payment for {{month}} was recorded."
+  },
+  "waive": {
+    "open": "Waive",
+    "openFor": "Waive {{name}}'s subscription",
+    "title": "Waive {{name}}'s subscription for {{month}}?",
+    "description": "The student will not pay for this month, and it no longer stops newer months from being paid. A waived month cannot be paid or made unpaid again.",
+    "confirm": "Waive subscription",
+    "done": "{{name}}'s subscription for {{month}} was waived."
+  },
+  "reverse": {
+    "open": "Reverse payment",
+    "title": "Reverse {{name}}'s payment for {{month}}?",
+    "description": "The payment stays in the history as reversed and the month becomes unpaid again. It is refused if a newer month of this student is already paid.",
+    "reason": "Reason",
+    "reasonHint": "{{used}} / {{max}} characters. Kept with the payment.",
+    "reasonRequired": "Enter the reason for the reversal.",
+    "confirm": "Reverse payment",
+    "done": "{{name}}'s payment for {{month}} was reversed."
+  },
+  "subscriptions": {
+    "count_one": "{{formatted}} subscription",
+    "count_other": "{{formatted}} subscriptions",
+    "matching_one": "{{formatted}} matching subscription",
+    "matching_other": "{{formatted}} matching subscriptions",
+    "caption": "Subscriptions",
+    "columns": {
+      "student": "Student",
+      "month": "Month",
+      "status": "Status",
+      "actions": "Actions"
+    },
+    "noAction": "—",
+    "error": "Subscriptions could not be loaded.",
+    "emptyTitle": "No subscriptions yet",
+    "emptyDescription": "Subscriptions appear once a month's subscriptions are created from the overview.",
+    "noMatchTitle": "No matching subscriptions",
+    "noMatchDescription": "Try another month, status or student.",
+    "sort": {
+      "-month": "Newest month first",
+      "month": "Oldest month first"
+    }
+  },
+  "subscription": {
+    "crumb": "Subscription",
+    "title": "{{name}}'s subscription",
+    "openStudent": "Open the student's profile",
+    "detailsTitle": "Subscription",
+    "month": "Month",
+    "status": "Status",
+    "createdAt": "Created",
+    "paidAt": "Paid",
+    "waivedAt": "Waived",
+    "rule": {
+      "UNPAID": "Unpaid: record its cash payment or waive it. Older unpaid months of the student must be paid first.",
+      "PAID": "Paid: to undo it, reverse its payment below with a reason.",
+      "WAIVED": "Waived: the student does not pay for this month."
+    },
+    "error": "The subscription could not be loaded.",
+    "unavailableTitle": "This subscription is not available",
+    "unavailableDescription": "It does not exist or does not belong to your school.",
+    "backToList": "Back to subscriptions"
+  },
+  "history": {
+    "title": "Payments",
+    "description": "Reversed payments stay here as history.",
+    "empty": "No payment was recorded for this subscription.",
+    "error": "The payments could not be loaded.",
+    "seeAll": "See all payments of this subscription"
+  },
+  "payments": {
+    "count_one": "{{formatted}} payment",
+    "count_other": "{{formatted}} payments",
+    "matching_one": "{{formatted}} matching payment",
+    "matching_other": "{{formatted}} matching payments",
+    "caption": "Payments",
+    "columns": {
+      "student": "Student",
+      "month": "Month",
+      "status": "Status",
+      "recorded": "Recorded"
+    },
+    "oneSubscription": "Showing the payments of one subscription.",
+    "openSubscription": "Open the subscription",
+    "allSubscriptions": "Show all",
+    "error": "Payments could not be loaded.",
+    "emptyTitle": "No payments yet",
+    "emptyDescription": "Payments recorded for your school's subscriptions appear here.",
+    "noMatchTitle": "No matching payments",
+    "noMatchDescription": "Try another month, status or student.",
+    "sort": {
+      "-recordedAt": "Newest first",
+      "recordedAt": "Oldest first"
+    }
+  },
+  "payment": {
+    "crumb": "Payment",
+    "title": "{{name}}'s payment",
+    "openSubscription": "Open the subscription",
+    "detailsTitle": "Payment",
+    "student": "Student",
+    "month": "Month",
+    "method": "Method",
+    "status": "Status",
+    "recordedAt": "Recorded",
+    "recordedBy": "Recorded by",
+    "recordedLine": "Recorded {{date}}",
+    "reversedLine": "Reversed {{date}}",
+    "reversalTitle": "Reversal",
+    "notReversed": "This payment is not reversed.",
+    "reverseRule": "Reversing keeps this payment as history and makes the month unpaid again. It is refused while a newer month of the student is paid.",
+    "reversedAt": "Reversed",
+    "reversedBy": "Reversed by",
+    "reason": "Reason",
+    "error": "The payment could not be loaded.",
+    "unavailableTitle": "This payment is not available",
+    "unavailableDescription": "It does not exist or does not belong to your school.",
+    "backToList": "Back to payments"
+  },
+  "collectors": {
+    "title": "Collectors",
+    "description": "Collectors record cash payments for your school's subscriptions.",
+    "count_one": "{{formatted}} collector",
+    "count_other": "{{formatted}} collectors",
+    "caption": "Collectors",
+    "columns": {
+      "name": "Name",
+      "phone": "Phone",
+      "actions": "Actions"
+    },
+    "fields": {
+      "name": "Name",
+      "phone": "Phone number"
+    },
+    "error": "Collectors could not be loaded.",
+    "emptyTitle": "No collectors yet",
+    "emptyDescription": "Register a collector to let them record payments for your school.",
+    "register": {
+      "open": "Register collector",
+      "title": "Register a collector",
+      "description": "The collector is linked to your school.",
+      "nameHint": "Exactly three names: first name, father's name and grandfather's name.",
+      "phoneHint": "Used to sign in to QSMS.",
+      "accountTitle": "About the collector's account",
+      "accountRules": "If this phone number has no account yet, one is created: they sign in with this phone number, the first password is its last four digits, and it must be changed at the first sign-in. If the phone number already has an account, that account is used only when its name is exactly the name you enter; its name and password are not changed.",
+      "submit": "Register collector",
+      "done": "{{name}} is registered as a collector."
+    },
+    "outcome": {
+      "new-account": {
+        "title": "A new account was created for {{name}}",
+        "body": "The collector signs in with their phone number. The first password is the last four digits of that number, and they must change it at their first sign-in."
+      },
+      "existing-account": {
+        "title": "{{name}}'s existing account was linked",
+        "body": "This phone number already had an account with the same name. It is now linked to your school; its name and password were not changed."
+      }
+    },
+    "unlink": {
+      "open": "End link",
+      "openFor": "End {{name}}'s link to your school",
+      "title": "End {{name}}'s link to your school?",
+      "description": "They will no longer see or collect this school's subscriptions. Their account is not deleted, their links to other schools are not changed, and payments they recorded stay in the history.",
+      "confirm": "End link",
+      "done": "{{name}} is no longer linked to your school."
+    }
+  }
+}

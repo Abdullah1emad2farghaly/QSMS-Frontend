@@ -1,0 +1,29 @@
+{
+  "nav": {
+    "primary": "التنقل الرئيسي",
+    "menu": "قائمة التنقل",
+    "openMenu": "فتح قائمة التنقل",
+    "collapse": "طي الشريط الجانبي",
+    "expand": "توسيع الشريط الجانبي",
+    "skipToContent": "تخطَّ إلى المحتوى",
+    "breadcrumbs": "مسار التنقل",
+    "sections": {
+      "organization": "المؤسسة",
+      "school": "المدرسة"
+    },
+    "dashboard": "لوحة المتابعة",
+    "schools": "المدارس",
+    "schoolRequests": "طلبات المدارس",
+    "regionManagers": "مديرو المناطق",
+    "reports": "التقارير",
+    "activityLog": "سجل النشاط",
+    "organizationProfile": "ملف المؤسسة",
+    "students": "الطلاب",
+    "parents": "أولياء الأمور",
+    "teachers": "المعلمون",
+    "groups": "المجموعات",
+    "exams": "الامتحانات",
+    "billing": "الاشتراكات والمدفوعات",
+    "import": "استيراد من Excel"
+  }
+}

@@ -1,0 +1,280 @@
+{
+  "loading": "Loading…",
+  "separator": ", ",
+  "status": {
+    "ACTIVE": "Active",
+    "PENDING": "Pending approval",
+    "INACTIVE": "Inactive",
+    "REJECTED": "Rejected"
+  },
+  "list": {
+    "title": "Schools",
+    "description": "Every school of the organization you are working in.",
+    "add": "Add a school",
+    "caption": "Schools of the organization",
+    "count_one": "{{formatted}} school",
+    "count_other": "{{formatted}} schools",
+    "matching_one": "{{formatted}} school matches",
+    "matching_other": "{{formatted}} schools match",
+    "error": "The schools could not be loaded.",
+    "noMatchTitle": "No schools match these filters",
+    "noMatchDescription": "Try another search or remove a filter.",
+    "emptyTitle": "No schools yet",
+    "emptyDescription": "Add the organization's first school. It starts as pending approval.",
+    "columns": {
+      "school": "School",
+      "status": "Status",
+      "address": "Address",
+      "createdAt": "Added on"
+    },
+    "sort": {
+      "-createdAt": "Newest first",
+      "createdAt": "Oldest first",
+      "name": "Name, A to Z",
+      "-name": "Name, Z to A",
+      "code": "Reference, ascending",
+      "-code": "Reference, descending"
+    },
+    "filters": {
+      "search": "Search",
+      "searchPlaceholder": "Name or reference",
+      "status": "Status",
+      "anyStatus": "Any status",
+      "area": "Area",
+      "anyArea": "Anywhere",
+      "noAreas": "No areas for this country.",
+      "sort": "Sort by",
+      "clear": "Clear filters"
+    }
+  },
+  "details": {
+    "crumb": "School",
+    "notFoundTitle": "This school isn't available",
+    "notFoundDescription": "It doesn't exist or belongs to another organization. Schools of the organization you are working in are listed in Schools.",
+    "backToList": "Back to schools",
+    "noAddress": "No address recorded",
+    "pendingNotice": "This school is waiting for approval.",
+    "inactiveNotice": "This school is deactivated. Reactivate it to make it active again.",
+    "rejectedNotice": "This school request was rejected",
+    "noReason": "No reason was recorded.",
+    "locationTitle": "Location",
+    "address": "Address",
+    "locality": "Village or locality",
+    "none": "None",
+    "gps": "GPS position",
+    "accuracy": "Accurate to {{meters}} m",
+    "viewOnMap": "View on map",
+    "recordTitle": "Record",
+    "code": "Reference",
+    "origin": "Origin",
+    "createdByOrganization": "Added by the organization",
+    "submittedBy": "Requested by {{name}}",
+    "unknownApplicant": "an applicant",
+    "createdAt": "Added on",
+    "rejectedAt": "Rejected on",
+    "approvedAt": "Approved on",
+    "updatedAt": "Last updated",
+    "error": "The school could not be loaded.",
+    "reviewRequest": "Review the request"
+  },
+  "manager": {
+    "title": "School manager",
+    "error": "The manager could not be loaded.",
+    "accountRemoved": "This account no longer exists.",
+    "noName": "Name not recorded",
+    "accountInactive": "Account inactive",
+    "since": "Manager since {{date}}.",
+    "source": {
+      "APPROVAL": "Became manager when the school was approved.",
+      "ASSIGNMENT": "Appointed by the organization."
+    },
+    "none": "This school has no manager at the moment.",
+    "historyTitle": "Previous managers",
+    "neverHad": "This school has never had a manager.",
+    "noPrevious": "No previous managers.",
+    "period": "{{from}} to {{to}}",
+    "unknownEnd": "an unrecorded date"
+  },
+  "statusChange": {
+    "deactivate": {
+      "open": "Deactivate",
+      "title": "Deactivate {{name}}?",
+      "description": "The school becomes inactive. Its records and history are kept, and you can reactivate it later.",
+      "confirm": "Deactivate school",
+      "done": "{{name}} is now inactive."
+    },
+    "reactivate": {
+      "open": "Reactivate",
+      "title": "Reactivate {{name}}?",
+      "description": "The school becomes active again.",
+      "confirm": "Reactivate school",
+      "done": "{{name}} is active again."
+    }
+  },
+  "address": {
+    "open": "Change address",
+    "title": "Change the school's address",
+    "description": "Choose the area down to the last level.",
+    "descriptionWithLocality": "Choose the area down to the last level. The locality ({{locality}}) stays as it is.",
+    "save": "Save address",
+    "done": "The address of {{name}} was updated."
+  },
+  "create": {
+    "crumb": "New school",
+    "title": "Add a school",
+    "description": "The school is added to the organization you are working in.",
+    "pendingNotice": "A new school starts as pending approval, like a school request.",
+    "identityTitle": "School",
+    "name": "School name",
+    "addressTitle": "Address",
+    "addressDescription": "In the organization's country, down to the last level.",
+    "gpsTitle": "GPS position",
+    "gpsDescription": "Take it at the school, with an accuracy of 20 m or better.",
+    "submit": "Add school",
+    "done": "{{name}} was added.",
+    "doneDetail": "It is pending approval."
+  },
+  "requests": {
+    "title": "School requests",
+    "description": "Schools waiting for your decision. Approving makes a school active; rejecting is final.",
+    "caption": "School requests waiting for a decision",
+    "count_one": "{{formatted}} request waiting",
+    "count_other": "{{formatted}} requests waiting",
+    "matching_one": "{{formatted}} request matches",
+    "matching_other": "{{formatted}} requests match",
+    "error": "The school requests could not be loaded.",
+    "noMatchTitle": "No requests match these filters",
+    "emptyTitle": "No requests waiting",
+    "emptyDescription": "New school requests sent to this organization appear here.",
+    "columns": {
+      "school": "School",
+      "source": "Requested by",
+      "submitted": "Submitted"
+    }
+  },
+  "review": {
+    "crumb": "Review",
+    "description": "Check the details, correct the GPS position if needed, then approve or reject the request.",
+    "requestTitle": "Request",
+    "submittedOn": "Submitted on",
+    "backToRequests": "Back to school requests",
+    "openSchool": "Open the school",
+    "theRequester": "the requester",
+    "approved": "This request was approved",
+    "approvedOn": "Approved on {{date}}",
+    "approvedDetail": "The school is now part of the organization's schools.",
+    "rejected": "This request was rejected",
+    "rejectedOn": "Rejected on {{date}}",
+    "approve": {
+      "open": "Approve",
+      "title": "Approve {{name}}?",
+      "description": "The school becomes active.",
+      "descriptionWithRequester": "The school becomes active and {{name}} becomes its manager.",
+      "confirm": "Approve request",
+      "done": "{{name}} was approved.",
+      "doneWithManager": "The requester is now its manager."
+    },
+    "reject": {
+      "open": "Reject",
+      "title": "Reject {{name}}?",
+      "description": "Rejection is final: the request cannot be reopened. The requester is told the reason.",
+      "reason": "Reason",
+      "reasonHint": "{{used}} of {{max}} characters",
+      "reasonRequired": "Write the reason for rejecting the request.",
+      "confirm": "Reject request",
+      "done": "{{name}} was rejected."
+    },
+    "gps": {
+      "open": "Correct GPS",
+      "title": "Correct the GPS position",
+      "description": "Take a new reading at the school. Only the position changes; the address stays as it is.",
+      "current": "Current position",
+      "new": "New position",
+      "save": "Save position",
+      "done": "The GPS position of {{name}} was corrected."
+    }
+  },
+  "managerActions": {
+    "assign": {
+      "open": "Assign manager",
+      "title": "Assign a school manager",
+      "description": "Choose who will manage {{school}}. They get the School manager role if they don't have it yet.",
+      "user": "Person",
+      "userHint": "People linked to the organization. Whether they can manage a school is checked when you assign.",
+      "userRequired": "Choose the person to assign.",
+      "summary": "{{name}} will become the manager of {{school}}.",
+      "confirm": "Assign manager",
+      "done": "{{name}} is now the manager of {{school}}.",
+      "activeOnly": "A manager can be assigned once the school is active."
+    },
+    "end": {
+      "open": "End assignment",
+      "title": "End {{name}}'s assignment as manager of {{school}}?",
+      "description": "The school will have no manager until you assign one. The assignment stays in the history; the account is not deleted, and keeps the School manager role only if it manages another school.",
+      "confirm": "End assignment",
+      "done": "{{name}} is no longer the manager of {{school}}.",
+      "thisManager": "this manager"
+    }
+  },
+  "picker": {
+    "placeholder": "Choose a school",
+    "searchPlaceholder": "Name or reference",
+    "noMatch": "No school matches.",
+    "none": "The organization has no schools."
+  },
+  "dashboard": {
+    "title": "School dashboard",
+    "description": "Today at the school you are working in.",
+    "loading": "Loading the dashboard…",
+    "refresh": "Refresh",
+    "dayOf": "Today, {{date}}",
+    "asOf": "Figures as of {{time}}",
+    "staleTitle": "These figures could not be refreshed. They are from {{time}}.",
+    "errorTitle": "The dashboard could not be loaded",
+    "footnote": "Dates and times follow the system's business timezone, not this device's clock:",
+    "unavailableTitle": "This school is no longer available to you",
+    "unavailableDescription": "You may no longer manage it, or it no longer exists. Choose a school you manage to continue.",
+    "chooseSchool": "Choose a school",
+    "glance": {
+      "heading": "The school at a glance",
+      "groupsWithOpenSession": {
+        "label": "Groups in session now",
+        "hint": "A session has started and has not ended yet",
+        "none": "No group has a session in progress"
+      },
+      "activeStudents": {
+        "label": "Active students",
+        "hint": "Inactive and archived students are not counted"
+      },
+      "activeTeachers": {
+        "label": "Active teachers",
+        "hint": "Teachers with an active link to this school"
+      },
+      "activeGroups": {
+        "label": "Active groups",
+        "hint": "Archived groups are not counted"
+      }
+    },
+    "attendance": {
+      "teachers": {
+        "title": "Teacher attendance today",
+        "description": "Each session that has started counts once for its teacher, so a teacher with three sessions counts three times.",
+        "total": "Sessions counted so far",
+        "emptyDescription": "No session has started yet today, or none is scheduled. Teacher attendance appears here once a session starts."
+      },
+      "students": {
+        "title": "Student attendance today",
+        "description": "Each student expected in today's started sessions counts once.",
+        "total": "Students expected so far",
+        "emptyDescription": "No session has started yet today, or none is scheduled. Student attendance appears here once a session starts."
+      },
+      "emptyTitle": "Nothing to count yet today",
+      "ringLabel": "Present {{present}}, absent {{absent}}, not recorded yet {{pending}}",
+      "presentShort": "present",
+      "present": "Present",
+      "absent": "Absent",
+      "pending": "Not recorded yet",
+      "pendingNote": "Not recorded yet: {{formatted}}. A missing record is never counted as an absence."
+    }
+  }
+}

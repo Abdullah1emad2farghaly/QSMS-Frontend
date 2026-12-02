@@ -1,0 +1,130 @@
+{
+  "scopeLine": "This school only",
+  "nav": {
+    "label": "Reports",
+    "switch": "Report",
+    "school": "The school",
+    "one": "One group or person"
+  },
+  "pages": {
+    "overview": {
+      "nav": "Overview",
+      "title": "Reports",
+      "description": "Your school's figures for the period you choose, as the system records them. Counts and the system's own averages only: no grades, rates or rankings are made."
+    },
+    "attendance": {
+      "nav": "Attendance",
+      "title": "Attendance",
+      "description": "Present and absent counts for each student and teacher in each group of your school."
+    },
+    "memorization": {
+      "nav": "Memorization",
+      "title": "Memorization",
+      "description": "Memorization records of your school's students, by whether they matched the assignment."
+    },
+    "revision": {
+      "nav": "Revision",
+      "title": "Revision",
+      "description": "Revision records of your school's students, by whether they matched the assignment."
+    },
+    "evaluation": {
+      "nav": "Evaluations",
+      "title": "Evaluations",
+      "description": "How many evaluations your school's students received, and the average of each category."
+    },
+    "payment": {
+      "nav": "Subscriptions",
+      "title": "Subscriptions and payments",
+      "description": "Subscription statuses and recorded cash payments for each billing month. Counts, not amounts."
+    },
+    "group": {
+      "nav": "Groups",
+      "title": "Group report",
+      "description": "Every student of one group in the period, with the group's totals and its teacher's attendance."
+    },
+    "student": {
+      "nav": "Students",
+      "title": "Student report",
+      "description": "Attendance, memorization, revision, evaluations, exams, subscriptions and groups of one student."
+    },
+    "teacher": {
+      "nav": "Teachers",
+      "title": "Teacher report",
+      "description": "Each group of your school a teacher taught in the period, with their attendance and the group's figures."
+    },
+    "parents": {
+      "nav": "Parents",
+      "title": "Parents",
+      "description": "Every parent linked to your school, with their children here."
+    },
+    "parent": {
+      "nav": "Parent",
+      "title": "Parent report",
+      "description": "One parent and the full report of each of their children at your school."
+    }
+  },
+  "filters": {
+    "label": "Report filters",
+    "group": "Group",
+    "groupHint": "Optional: only the records made in this group.",
+    "allGroups": "All groups"
+  },
+  "choices": {
+    "groupPlaceholder": "Choose a group",
+    "studentPlaceholder": "Choose a student",
+    "noGroups": "Your school has no groups.",
+    "noStudents": "Your school has no students.",
+    "noTeacher": "No teacher",
+    "groupStatus": {
+      "ACTIVE": "Active",
+      "ARCHIVED": "Archived"
+    }
+  },
+  "subject": {
+    "parent": "Parent",
+    "status": "Status",
+    "chooseGroup": "Choose a group to see its report.",
+    "chooseStudent": "Choose a student to see their report.",
+    "chooseParent": "Choose a parent to see their report.",
+    "notThisSchool": "This report is not about your current school. Switch to its school to see it.",
+    "openGroup": "Open the group",
+    "openStudent": "Open the student's profile",
+    "openRecord": "Open the academic record",
+    "openTeacher": "Open the teacher's profile",
+    "openParent": "Open the parent's profile",
+    "teacherLinked": "Linked to your school now.",
+    "teacherNotLinked": "Not linked to your school now; their past groups here are still reported.",
+    "childrenHere": "Their children at your school. Each child's report follows.",
+    "noChildrenHere": "No children at your school in this report."
+  },
+  "outside": {
+    "teacher": "This teacher also taught at another school you manage. Only your current school's groups are shown here.",
+    "parent": "This parent also has children at another school you manage. Only the children at your current school are shown here.",
+    "exportNote": "Not available: the file would include another school you manage."
+  },
+  "charts": {
+    "monthsTitle": "Subscriptions by month",
+    "monthsDescription": "Subscriptions by status in each billing month that has any. Months without subscriptions or payments are not shown.",
+    "byGroupTitle": "Students by group",
+    "byGroupDescription": "Students' present and absent counts in each group: the sum of the student rows below (every row of the period). Teachers are not included."
+  },
+  "payment": {
+    "rowsTitle": "By billing month"
+  },
+  "overview": {
+    "open": "Open",
+    "openReport": "Open the {{report}} report",
+    "subscriptionsLine": "{{subscriptions}} subscriptions · {{recorded}} payments recorded · {{reversed}} reversed (kept as history).",
+    "evaluationsLine_one": "{{formatted}} evaluation in this period. Each category is averaged on its own 0–10 scale by the system.",
+    "evaluationsLine_other": "{{formatted}} evaluations in this period. Each category is averaged on its own 0–10 scale by the system.",
+    "oneTitle": "The report of one group or person",
+    "oneDescription": "Choose a group, student, teacher or parent of your school to open their report for the same period."
+  },
+  "errors": {
+    "title": "The report could not be produced.",
+    "scope": "This group, student, teacher or parent is not in the schools you manage.",
+    "notAllowed": "Reports are not available for your current role or school.",
+    "period": "The period is not valid. Check the dates and try again.",
+    "tooLarge": "This report is too large to be shown here in full. Choose a shorter period."
+  }
+}

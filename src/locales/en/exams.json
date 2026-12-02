@@ -1,0 +1,236 @@
+{
+  "loading": "Loading…",
+  "status": {
+    "DRAFT": "Draft",
+    "SCHEDULED": "Scheduled",
+    "STARTED": "In progress",
+    "COMPLETED": "Completed",
+    "ENDED": "Ended",
+    "CANCELLED": "Cancelled"
+  },
+  "fields": {
+    "target": "For",
+    "groups": "Groups",
+    "startAt": "Starts at",
+    "endAt": "Ends at",
+    "time": "Time",
+    "questionCount": "Questions",
+    "maxScore": "Maximum score per question",
+    "maxScorePerQuestion": "Maximum per question",
+    "maxTotal": "Maximum total",
+    "examiners": "Examiners"
+  },
+  "form": {
+    "wholeSchoolHint": "Every student who is in a group of the school.",
+    "groupsHint": "The students of one or more groups.",
+    "activeGroupsOnly": "Active groups of your school only.",
+    "groupsPlaceholder": "Choose groups",
+    "noActiveGroups": "Your school has no active group.",
+    "timeZoneHint": "Cairo time.",
+    "endHint": "Optional. Without it, you complete the exam yourself.",
+    "questionCountHint": "From 1 to {{max}}.",
+    "maxScoreHint": "The same for every question: above 0, at most {{max}}, two decimals at most.",
+    "examinersHint": "Teachers of your school. They can also be added later.",
+    "examinersPlaceholder": "Choose examiners",
+    "examinersSearch": "Search by name or phone",
+    "noTeachers": "No teachers are linked to your school yet."
+  },
+  "validation": {
+    "startRequired": "Enter the start date and time.",
+    "endRequired": "Enter the end date and time.",
+    "time": "Enter a date and a time.",
+    "endAfterStart": "The end must be after the start.",
+    "questionCount": "Enter a whole number of questions from 1 to 200.",
+    "maxScore": "Enter a score above 0 and at most 1000, with two decimals at most.",
+    "targetRequired": "Choose at least one group, or the whole school."
+  },
+  "targets": {
+    "wholeSchool": "Whole school",
+    "someGroups": "Specific groups",
+    "separator": ", ",
+    "unknownGroup": "A group of this school",
+    "someAndMore_one": "{{names}} and {{formatted}} more",
+    "someAndMore_other": "{{names}} and {{formatted}} more",
+    "groups_one": "{{formatted}} group",
+    "groups_other": "{{formatted}} groups",
+    "title": "Students to examine",
+    "live": "Before the exam starts, the list follows the groups' current students.",
+    "frozen": "The list was frozen when the exam started.",
+    "pendingOf": "{{pending}} of {{total}} students not examined yet",
+    "showPending": "Show students",
+    "hidePending": "Hide students",
+    "noPending": "Every student of this group has been examined.",
+    "pendingError": "The students could not be loaded.",
+    "emptyTitle": "No target students",
+    "error": "The targets could not be loaded."
+  },
+  "when": {
+    "range": "{{start}} – {{end}}",
+    "rangeDays": "{{start}} – {{endDay}}, {{end}}",
+    "openEnded": "From {{start}}, no end time"
+  },
+  "lifecycle": {
+    "title": "Exam progress",
+    "cancelled": "Cancelled before it started"
+  },
+  "list": {
+    "title": "Exams",
+    "description": "The exams of the school you are working in, drafts included.",
+    "add": "Create an exam",
+    "caption": "Exams of the school",
+    "count_one": "{{formatted}} exam",
+    "count_other": "{{formatted}} exams",
+    "matching_one": "{{formatted}} matching exam",
+    "matching_other": "{{formatted}} matching exams",
+    "filters": {
+      "status": "Status",
+      "anyStatus": "Any status",
+      "sort": "Sort by",
+      "clear": "Clear filters"
+    },
+    "sort": {
+      "-startAt": "Latest start first",
+      "startAt": "Earliest start first"
+    },
+    "columns": {
+      "when": "When",
+      "status": "Status",
+      "targets": "For",
+      "questions": "Questions",
+      "examiners": "Examiners"
+    },
+    "questions_one": "{{formatted}} question × {{max}}",
+    "questions_other": "{{formatted}} questions × {{max}}",
+    "maxTotal": "Out of {{total}}",
+    "examiners_one": "{{formatted}} examiner",
+    "examiners_other": "{{formatted}} examiners",
+    "noExaminers": "None yet",
+    "error": "The exams could not be loaded.",
+    "emptyTitle": "No exams yet",
+    "emptyDescription": "Create the first exam of your school.",
+    "noMatchTitle": "No exams match",
+    "noMatchDescription": "No exam has the chosen status."
+  },
+  "create": {
+    "crumb": "Create",
+    "title": "Create an exam",
+    "description": "The exam is saved as a draft. Schedule it on its page when it is ready.",
+    "sectionTitle": "Exam",
+    "submit": "Create exam",
+    "done": "The exam is created as a draft.",
+    "doneDetail": "Schedule it when it is ready."
+  },
+  "details": {
+    "crumb": "Exam",
+    "role": "Exam",
+    "title": "Exam of {{date}}",
+    "tabsLabel": "Exam sections",
+    "tabs": {
+      "overview": "Students",
+      "examiners": "Examiners",
+      "results": "Results"
+    },
+    "openEndedNotice": "This exam has no end time: complete it when the examination is over.",
+    "endedNotice": "This exam is ended: everything about it is locked, and its results are kept.",
+    "unavailableTitle": "This exam is not available",
+    "unavailableDescription": "It may not exist, may have been deleted, or may not belong to the school you are working in.",
+    "backToList": "Back to exams",
+    "error": "The exam could not be loaded."
+  },
+  "edit": {
+    "title": "Edit the exam",
+    "draftNote": "A draft can be changed freely.",
+    "scheduledNote": "A scheduled exam's start must stay in the future.",
+    "save": "Save",
+    "done": "The exam is saved.",
+    "nothingChanged": "Nothing was changed."
+  },
+  "endTime": {
+    "title": "Change the end time",
+    "setTitle": "Set an end time",
+    "description": "The new end must be in the future and after the start; it cannot be removed. The exam completes by itself at that time.",
+    "save": "Save end time",
+    "done": "The end time is saved."
+  },
+  "examiners": {
+    "title": "Examiners",
+    "description": "Teachers of your school who record the results. They can be changed until the exam is ended; a removed examiner's results stay.",
+    "locked": "The examiners can no longer change.",
+    "add": "Add an examiner",
+    "addTitle": "Add an examiner",
+    "addDescription": "Only teachers linked to your school can examine.",
+    "teacher": "Teacher",
+    "added": "{{name}} is now an examiner.",
+    "remove": "Remove",
+    "removeLabel": "Remove {{name}}",
+    "removeTitle": "Remove {{name}} as examiner?",
+    "removeDescription": "They can no longer record results for this exam. The results they recorded stay.",
+    "removed": "{{name}} is no longer an examiner.",
+    "since": "Examiner since {{date}}",
+    "notListed": "A teacher no longer at this school",
+    "emptyTitle": "No examiners yet",
+    "emptyDescription": "Add the teachers who will record the results."
+  },
+  "results": {
+    "title": "Recorded results",
+    "readOnly": "Results are recorded by the examiners and never change. They are shown here as recorded.",
+    "total": "Total",
+    "byQuestion": "Score per question",
+    "question": "Q{{number}}",
+    "score": "{{score}}/{{max}}",
+    "separator": " · ",
+    "recordedAt": "Recorded {{date}}",
+    "unknownStudent": "A student of this school",
+    "emptyTitle": "No results recorded yet",
+    "emptyDescription": "Results appear here as the examiners record them.",
+    "absentTitle": "Marked absent",
+    "absentDescription": "Not examined when the exam completed: no result and no score.",
+    "error": "The results could not be loaded."
+  },
+  "history": {
+    "absent": "Absent",
+    "absentNote": "Not examined: no result and no score.",
+    "empty": "No exam results or absences yet.",
+    "error": "The exams could not be loaded."
+  },
+  "actions": {
+    "edit": "Edit",
+    "setEndTime": "Set end time",
+    "changeEndTime": "Change end time",
+    "schedule": {
+      "open": "Schedule",
+      "title": "Schedule this exam?",
+      "description": "The exam moves from draft to scheduled and starts by itself at its start time (Cairo time). The start must still be in the future.",
+      "confirm": "Schedule exam",
+      "done": "The exam is scheduled."
+    },
+    "cancel": {
+      "open": "Cancel exam",
+      "title": "Cancel this exam?",
+      "description": "A cancelled exam never starts and can no longer be changed or scheduled. This cannot be undone. To remove it from the lists instead, delete it.",
+      "confirm": "Cancel exam",
+      "done": "The exam is cancelled."
+    },
+    "delete": {
+      "open": "Delete",
+      "title": "Delete this exam?",
+      "description": "The exam disappears from every list. This is only possible before it starts and cannot be undone. Deleting is not cancelling: a cancelled exam stays listed.",
+      "confirm": "Delete exam",
+      "done": "The exam is deleted."
+    },
+    "complete": {
+      "open": "Complete exam",
+      "title": "Complete this exam now?",
+      "description": "This exam has no end time, so it is completed here. Every target student who was not examined is marked absent, with no score, and no more results can be recorded.",
+      "confirm": "Complete exam",
+      "done": "The exam is completed. Students not examined are marked absent."
+    },
+    "end": {
+      "open": "End exam",
+      "title": "End this exam for good?",
+      "description": "Ending is final and one-way: the exam is locked permanently and the examiners lose their access to it. Results and records are kept.",
+      "confirm": "End exam",
+      "done": "The exam is ended."
+    }
+  }
+}

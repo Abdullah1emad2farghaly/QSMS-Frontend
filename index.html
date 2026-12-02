@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <title>QSMS</title>
+    <!--
+      Pre-paint sync: applies the persisted theme and language/direction before React mounts,
+      preventing a flash of the wrong theme or direction. Storage keys must match
+      `src/constants/storage-keys.ts`; React providers take over once mounted.
+    -->
+    <script>
+      (function () {
+        try {
+          var root = document.documentElement;
+          var stored = JSON.parse(localStorage.getItem('qsms.theme') || 'null');
+          var preference = (stored && stored.state && stored.state.preference) || 'system';
+          var dark =
+            preference === 'dark' ||
+            (preference === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          root.classList.toggle('dark', dark);
+          root.style.colorScheme = dark ? 'dark' : 'light';
+          var language = localStorage.getItem('qsms.language');
+          if (language === 'ar' || language === 'en') {
+            root.lang = language;
+            root.dir = language === 'ar' ? 'rtl' : 'ltr';
+          }
+        } catch (_) {
+          /* storage unavailable: providers apply defaults after mount */
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

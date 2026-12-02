@@ -1,0 +1,141 @@
+{
+  "profile": {
+    "title": "Organization profile",
+    "description": "The details QSMS holds for the organization you are working in.",
+    "detailsHeading": "Organization details",
+    "name": "Name",
+    "code": "Reference",
+    "status": "Status",
+    "address": "Address",
+    "createdAt": "Registered on",
+    "updatedAt": "Last updated",
+    "noAddress": "No address recorded.",
+    "loading": "Loading the organization…",
+    "switchOrganization": "Switch organization",
+    "unavailableTitle": "This organization is no longer available to you",
+    "unavailableDescription": "You may no longer manage it. Choose an organization you manage to continue.",
+    "chooseOrganization": "Choose an organization"
+  },
+  "status": {
+    "ACTIVE": "Active",
+    "INACTIVE": "Inactive"
+  },
+  "schoolStatus": {
+    "ACTIVE": "Active",
+    "PENDING": "Pending approval",
+    "INACTIVE": "Inactive",
+    "REJECTED": "Rejected"
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "description": "A summary of the organization you are working in.",
+    "loading": "Loading…",
+    "refresh": "Refresh",
+    "updated": "Updated {{time}}",
+    "sectionError": "This section could not be loaded.",
+    "figures": {
+      "heading": "Key figures",
+      "schools": "Schools",
+      "schoolsHint": "{{active}} active",
+      "students": "Students",
+      "groups": "Groups",
+      "activeSchoolsOnly": "In active schools",
+      "pendingRequests": "Requests awaiting a decision",
+      "pendingHint": "Waiting for your decision",
+      "nothingPending": "Nothing waiting",
+      "unavailable": "Not available"
+    },
+    "status": {
+      "title": "Schools by status",
+      "description": "Every school of the organization, wherever it is in its lifecycle.",
+      "total": "{{total}} in total",
+      "summary": "{{total}} schools: {{parts}}",
+      "separator": ", ",
+      "emptyTitle": "No schools yet",
+      "emptyDescription": "Schools appear here once one is created or a school request is sent to this organization."
+    },
+    "requests": {
+      "title": "School requests",
+      "description": "The newest requests waiting for a decision.",
+      "waiting_one": "{{formatted}} waiting",
+      "waiting_other": "{{formatted}} waiting",
+      "more_one": "{{formatted}} more waiting",
+      "more_other": "{{formatted}} more waiting",
+      "submittedBy": "Submitted by {{name}}",
+      "placeSeparator": ", ",
+      "emptyTitle": "No requests waiting",
+      "emptyDescription": "New school requests sent to this organization appear here.",
+      "viewAll": "View all requests"
+    },
+    "activity": {
+      "title": "Recent activity",
+      "description": "The latest changes recorded in this organization.",
+      "system": "System",
+      "unknownActor": "Unknown user",
+      "summary": "{{entity}}: {{action}}",
+      "actions": {
+        "CREATE": "created",
+        "UPDATE": "updated",
+        "DELETE": "deleted",
+        "ACTIVATE": "activated",
+        "DEACTIVATE": "deactivated",
+        "ROLE_CHANGE": "role changed",
+        "APPROVE": "approved",
+        "REJECT": "rejected",
+        "PAYMENT": "payment recorded",
+        "WAIVER": "waived",
+        "RELATIONSHIP_CHANGE": "link changed",
+        "STATUS_CHANGE": "status changed",
+        "CORRECTION": "corrected"
+      },
+      "entityTypes": {
+        "School": "School",
+        "Organization": "Organization",
+        "Student": "Student",
+        "Teacher": "Teacher",
+        "Parent": "Parent",
+        "Group": "Group",
+        "Subscription": "Subscription",
+        "Payment": "Payment",
+        "Exam": "Exam"
+      },
+      "emptyTitle": "No activity yet",
+      "emptyDescription": "Changes made in this organization will appear here.",
+      "viewAll": "View the activity log"
+    },
+    "shortcuts": {
+      "title": "Sections",
+      "notYet": "Not available yet",
+      "profile": {
+        "label": "Organization profile",
+        "description": "Name, reference and address"
+      },
+      "schools": {
+        "label": "Schools",
+        "description": "Every school of the organization"
+      },
+      "requests": {
+        "label": "School requests",
+        "description": "Approve or reject submitted schools"
+      },
+      "activity": {
+        "label": "Activity log",
+        "description": "Everything recorded in the organization"
+      }
+    }
+  },
+  "users": {
+    "placeholder": "Choose a person",
+    "searchPlaceholder": "Name or phone number",
+    "typeToSearch": "Type at least 2 characters of a name or phone number.",
+    "noMatch": "No one linked to the organization matches.",
+    "separator": ", ",
+    "links": {
+      "ORGANIZATION_MANAGER": "Organization manager",
+      "SCHOOL_MANAGER": "School manager",
+      "REGION_MANAGER": "Region manager",
+      "TEACHER": "Teacher",
+      "PARENT": "Parent"
+    }
+  }
+}

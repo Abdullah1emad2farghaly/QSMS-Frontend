@@ -1,0 +1,53 @@
+{
+  "title": "Region managers",
+  "description": "People who oversee the schools of an area of the organization, with everything below it.",
+  "loading": "Loading…",
+  "noName": "Name not recorded",
+  "accountNotListed": "Account not listed",
+  "areaUnavailable": "Area unavailable",
+  "pathSeparator": " / ",
+  "activeTitle": "Current assignments",
+  "activeCount_one": "{{formatted}} assignment",
+  "activeCount_other": "{{formatted}} assignments",
+  "activeError": "The assignments could not be loaded.",
+  "emptyTitle": "No region managers yet",
+  "emptyDescription": "Assign someone to oversee an area of the organization.",
+  "historyTitle": "Ended assignments",
+  "historyError": "The history could not be loaded.",
+  "historyEmpty": "No assignment has ended yet.",
+  "ended": "Ended",
+  "period": "{{from}} to {{to}}",
+  "unknownEnd": "an unrecorded date",
+  "columns": {
+    "person": "Manager",
+    "area": "Area",
+    "since": "Since",
+    "actions": "Actions"
+  },
+  "area": {
+    "fallback": "Area",
+    "hint": "The manager oversees this area and everything below it.",
+    "narrowHint": "Choose to narrow the area, or leave empty.",
+    "placeholder": "Choose: {{type}}",
+    "none": "No areas are listed here.",
+    "notAssignable": "Cannot be a management area"
+  },
+  "assign": {
+    "open": "Assign a region manager",
+    "title": "Assign a region manager",
+    "description": "Choose a person linked to the organization and the area they will oversee.",
+    "user": "Person",
+    "userRequired": "Choose the person to assign.",
+    "areaRequired": "Choose the area.",
+    "summary": "{{name}} will oversee {{area}} and everything below it.",
+    "confirm": "Assign",
+    "done": "{{name}} now oversees {{area}}."
+  },
+  "revoke": {
+    "open": "End",
+    "title": "End {{name}}'s assignment for {{area}}?",
+    "description": "They lose access to this area at once. The assignment stays in the history, and the account is not deleted.",
+    "confirm": "End assignment",
+    "done": "{{name}} no longer oversees {{area}}."
+  }
+}

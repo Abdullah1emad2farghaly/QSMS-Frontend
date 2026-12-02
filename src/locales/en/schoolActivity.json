@@ -1,0 +1,19 @@
+{
+  "title": "Activity log",
+  "description": "What was done in your school, by whom and when. Recorded by the system; nothing here can be changed.",
+  "caption": "Activity of your school",
+  "emptyTitle": "No activity yet",
+  "emptyDescription": "Changes made in your school will appear here.",
+  "filters": {
+    "actorHint": "You, your school's teachers or its collectors.",
+    "datesUtc": "Days are counted in UTC, as the system records them."
+  },
+  "actor": {
+    "anyone": "Anyone",
+    "me": "You",
+    "teacher": "Teacher",
+    "collector": "Collector",
+    "search": "Search by name or phone",
+    "none": "No one to choose."
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "picker": {
+    "placeholder": "Choose a surah",
+    "search": "Search by name or number",
+    "empty": "The surahs could not be listed."
+  },
+  "surah": {
+    "label": "{{number}}. {{name}}",
+    "numberOnly": "Surah {{number}}",
+    "ayahs_one": "{{formatted}} ayah",
+    "ayahs_other": "{{formatted}} ayahs"
+  }
+}

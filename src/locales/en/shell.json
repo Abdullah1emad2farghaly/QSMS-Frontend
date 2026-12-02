@@ -1,0 +1,29 @@
+{
+  "nav": {
+    "primary": "Main navigation",
+    "menu": "Navigation menu",
+    "openMenu": "Open navigation menu",
+    "collapse": "Collapse sidebar",
+    "expand": "Expand sidebar",
+    "skipToContent": "Skip to content",
+    "breadcrumbs": "Breadcrumbs",
+    "sections": {
+      "organization": "Organization",
+      "school": "School"
+    },
+    "dashboard": "Dashboard",
+    "schools": "Schools",
+    "schoolRequests": "School requests",
+    "regionManagers": "Region managers",
+    "reports": "Reports",
+    "activityLog": "Activity log",
+    "organizationProfile": "Organization profile",
+    "students": "Students",
+    "parents": "Parents",
+    "teachers": "Teachers",
+    "groups": "Groups",
+    "exams": "Exams",
+    "billing": "Subscriptions & payments",
+    "import": "Import from Excel"
+  }
+}

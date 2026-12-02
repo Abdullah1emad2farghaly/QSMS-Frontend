@@ -1,0 +1,118 @@
+{
+  "wizard": {
+    "back": "Back",
+    "continue": "Continue"
+  },
+  "steps": {
+    "applicant": "Your details",
+    "organization": "Organization",
+    "school": "School",
+    "location": "Location",
+    "review": "Review"
+  },
+  "applicant": {
+    "guestIntro": "We’ll create your QSMS account with these details. You’ll sign in with this phone number and password.",
+    "memberIntro": "You’re signed in. The request is made with your account, so no new account is created.",
+    "name": "Full name",
+    "phone": "Phone number",
+    "phoneHint": "You’ll use this number to sign in.",
+    "password": "Password",
+    "confirmPassword": "Confirm password",
+    "phoneTakenHelp": "This phone number already has an account. Sign in with it to continue with this request.",
+    "signInInstead": "Sign in and continue",
+    "haveAccount": "Already have an account?",
+    "signIn": "Sign in first"
+  },
+  "organization": {
+    "title": "Register an organization",
+    "description": "Create your organization on QSMS. You become its manager and can then accept schools.",
+    "name": "Organization name",
+    "nameHint": "Names are unique across QSMS.",
+    "submit": "Register organization"
+  },
+  "organizationStatus": {
+    "ACTIVE": "Active",
+    "INACTIVE": "Inactive"
+  },
+  "organizationResult": {
+    "title": "Your organization is registered",
+    "guestDescription": "{{name}} is active and your account has been created. Sign in to manage it.",
+    "memberDescription": "{{name}} is active and you are now its manager. Switch to the organization manager role to start.",
+    "name": "Organization",
+    "code": "Reference",
+    "status": "Status",
+    "signIn": "Sign in",
+    "switchToManager": "Switch to organization manager"
+  },
+  "school": {
+    "title": "Submit a school",
+    "description": "Ask an organization to add your school to QSMS.",
+    "approvalNote": "Your request goes to the organization’s manager. The school becomes active only after they approve it.",
+    "organization": "Organization",
+    "organizationHint": "The organization your school will belong to.",
+    "organizationPlaceholder": "Choose an organization",
+    "noOrganizations": "No organization is accepting schools right now.",
+    "name": "School name",
+    "countryHint": "Choose the organization’s own country.",
+    "submit": "Submit request"
+  },
+  "schoolStatus": {
+    "PENDING": "Awaiting approval",
+    "ACTIVE": "Active",
+    "INACTIVE": "Inactive",
+    "REJECTED": "Rejected"
+  },
+  "schoolResult": {
+    "title": "Your request was submitted",
+    "description": "The manager of {{organization}} will review it. Until it’s approved, the school can’t be used and no access is granted.",
+    "accountCreated": "Your account has been created. Sign in with your phone number and password.",
+    "name": "School",
+    "code": "Reference",
+    "status": "Status",
+    "signIn": "Sign in",
+    "backToAccount": "Back to your account",
+    "submitAnother": "Submit another school"
+  },
+  "location": {
+    "country": "Country",
+    "countryPlaceholder": "Choose a country",
+    "noCountries": "No country is available yet.",
+    "loadingLevel": "Loading areas…",
+    "unitFallback": "Area",
+    "unitPlaceholder": "Choose: {{type}}",
+    "noUnits": "No areas are listed here.",
+    "noUnitsHere": "No smaller areas are listed under this one yet, so the address can’t be completed. Choose a different area above.",
+    "hasSubdivisions": "More levels",
+    "locality": "Village or neighborhood",
+    "localityHint": "The local name people use, such as a village, ezba or street.",
+    "unitRequired": "Choose the area.",
+    "incomplete": "Continue choosing until the address is complete."
+  },
+  "gps": {
+    "label": "School location (GPS)",
+    "instructions": "Stand at the school and capture its location with this device. Phones give the best accuracy.",
+    "capture": "Use my current location",
+    "locating": "Finding your location…",
+    "retake": "Capture again",
+    "accuracy": "Accuracy: about {{meters}} m",
+    "viewOnMap": "Check on the map",
+    "required": "Capture the school’s location.",
+    "tooInaccurate": "The location must be accurate to 20 m or better.",
+    "tooInaccurateHelp": "This reading isn’t precise enough (it must be {{max}} m or better). Go outdoors or near a window, wait a few seconds, then capture again.",
+    "errors": {
+      "unsupported": "This browser can’t share its location. Use a phone or another browser.",
+      "insecure": "Location is only available on a secure (https) page.",
+      "denied": "Location access is blocked. Allow it for this site in your browser settings, then try again.",
+      "unavailable": "Your location couldn’t be found. Check that location services are on, then try again.",
+      "timeout": "Finding your location took too long. Try again."
+    }
+  },
+  "review": {
+    "intro": "Check the details before sending. You can go back and edit any section.",
+    "edit": "Edit",
+    "account": "Account",
+    "newAccount": "A new account will be created",
+    "existingAccount": "Your signed-in account",
+    "address": "Address"
+  }
+}

@@ -1,0 +1,207 @@
+/*
+ * QSMS visual identity — theme tokens.
+ *
+ * Palette: a deep "mihrab" green carries actions and focus; a muted gold is
+ * reserved for line work (geometric pattern, search highlights); neutrals are
+ * cool and slightly green-tinted so both themes read as one family.
+ * Dark mode is designed separately (green-black surfaces, lifted primary),
+ * not inverted.
+ *
+ * 1. Raw values are CSS variables: light on :root, dark overrides on .dark.
+ * 2. `@theme inline` maps them to Tailwind tokens (`bg-surface`, `text-primary`,
+ *    `shadow-card`, …) so switching theme needs no `dark:` prefixes.
+ */
+
+:root {
+  --radius: 0.75rem;
+
+  --font-family-sans:
+    'IBM Plex Sans', 'IBM Plex Sans Arabic', ui-sans-serif, system-ui, -apple-system, 'Segoe UI',
+    Roboto, sans-serif;
+
+  --background: #f3f6f4;
+  --foreground: #14231f;
+  --surface: #ffffff;
+  --surface-raised: #ffffff;
+  --muted: #e8eeeb;
+  --muted-foreground: #53645d;
+
+  --primary: #0f6b5c;
+  --primary-hover: #0b594c;
+  --primary-foreground: #ffffff;
+  --primary-soft: #ddeee9;
+
+  --accent: #b5852a;
+
+  --destructive: #b42318;
+  --destructive-foreground: #ffffff;
+  --destructive-soft: #fdeceb;
+  --success: #157f4a;
+  --success-soft: #e2f3e9;
+  --warning: #93640a;
+  --warning-soft: #fdf3d8;
+
+  --border: #d8e1dd;
+  --input: #c6d3cd;
+  --ring: #0f6b5c;
+
+  /* Brand panel (pattern side of the auth shell): always deep, in both themes. */
+  --brand: #0c4f45;
+  --brand-foreground: #eef6f3;
+
+  --shadow-xs: 0 1px 2px rgb(20 35 31 / 0.05);
+  --shadow-card: 0 1px 2px rgb(20 35 31 / 0.04), 0 12px 32px -16px rgb(20 35 31 / 0.16);
+  --shadow-overlay: 0 4px 12px -2px rgb(20 35 31 / 0.08), 0 24px 48px -16px rgb(20 35 31 / 0.24);
+}
+
+/* Arabic script first when the document language is Arabic. */
+:root:lang(ar) {
+  --font-family-sans:
+    'IBM Plex Sans Arabic', 'IBM Plex Sans', 'Segoe UI', Tahoma, ui-sans-serif, system-ui,
+    sans-serif;
+}
+
+.dark {
+  --background: #0c1513;
+  --foreground: #e4ece9;
+  --surface: #121e1b;
+  --surface-raised: #172522;
+  --muted: #1b2a26;
+  --muted-foreground: #92a59e;
+
+  --primary: #42b39b;
+  --primary-hover: #5cc2ab;
+  --primary-foreground: #04201a;
+  --primary-soft: #11342d;
+
+  --accent: #d4ab58;
+
+  --destructive: #f08a82;
+  --destructive-foreground: #2a0a08;
+  --destructive-soft: #36181a;
+  --success: #5cc48b;
+  --success-soft: #11301f;
+  --warning: #e3b553;
+  --warning-soft: #30260f;
+
+  --border: #233430;
+  --input: #2e423b;
+  --ring: #42b39b;
+
+  --brand: #0a2420;
+  --brand-foreground: #e4ece9;
+
+  --shadow-xs: 0 1px 2px rgb(0 0 0 / 0.3);
+  --shadow-card: 0 1px 0 rgb(255 255 255 / 0.03) inset, 0 16px 40px -20px rgb(0 0 0 / 0.7);
+  --shadow-overlay: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 24px 56px -16px rgb(0 0 0 / 0.75);
+}
+
+@theme inline {
+  --font-sans: var(--font-family-sans);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-soft: var(--primary-soft);
+  --color-accent: var(--accent);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-destructive-soft: var(--destructive-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+
+  --radius-sm: calc(var(--radius) - 6px);
+  --radius-md: calc(var(--radius) - 4px);
+  --radius-lg: calc(var(--radius) - 2px);
+  --radius-xl: var(--radius);
+  --radius-2xl: calc(var(--radius) + 6px);
+
+  --shadow-xs: var(--shadow-xs);
+  --shadow-card: var(--shadow-card);
+  --shadow-overlay: var(--shadow-overlay);
+}
+
+/* Motion: only for user-triggered changes (popups opening, steps changing). */
+@theme {
+  --animate-pop-in: pop-in 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-pop-out: pop-out 110ms ease-in forwards;
+  --animate-fade-in: fade-in 160ms ease-out;
+  --animate-fade-out: fade-out 110ms ease-in forwards;
+  --animate-step-in: step-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-sheet-in: sheet-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-sheet-out: sheet-out 160ms ease-in forwards;
+  --animate-sheet-in-rtl: sheet-in-rtl 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-sheet-out-rtl: sheet-out-rtl 160ms ease-in forwards;
+
+  @keyframes pop-in {
+    from {
+      opacity: 0;
+      transform: translateY(-4px) scale(0.98);
+    }
+  }
+  @keyframes pop-out {
+    to {
+      opacity: 0;
+      transform: translateY(-4px) scale(0.98);
+    }
+  }
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes fade-out {
+    to {
+      opacity: 0;
+    }
+  }
+  /* The navigation drawer enters from the inline-start edge: left in LTR, right in RTL. */
+  @keyframes sheet-in {
+    from {
+      transform: translateX(-100%);
+    }
+  }
+  @keyframes sheet-out {
+    to {
+      transform: translateX(-100%);
+    }
+  }
+  @keyframes sheet-in-rtl {
+    from {
+      transform: translateX(100%);
+    }
+  }
+  @keyframes sheet-out-rtl {
+    to {
+      transform: translateX(100%);
+    }
+  }
+  @keyframes step-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
+}

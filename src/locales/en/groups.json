@@ -1,0 +1,322 @@
+{
+  "loading": "Loading…",
+  "status": {
+    "ACTIVE": "Active",
+    "ARCHIVED": "Archived"
+  },
+  "sessionState": {
+    "OPEN": "In session now",
+    "CLOSED": "No session now"
+  },
+  "days": {
+    "SATURDAY": "Saturday",
+    "SUNDAY": "Sunday",
+    "MONDAY": "Monday",
+    "TUESDAY": "Tuesday",
+    "WEDNESDAY": "Wednesday",
+    "THURSDAY": "Thursday",
+    "FRIDAY": "Friday"
+  },
+  "fields": {
+    "name": "Group name",
+    "learningMode": "Learning mode",
+    "progression": "Progression",
+    "startingSurah": "Starting surah",
+    "teacher": "Teacher",
+    "student": "Student",
+    "targetGroup": "Move to",
+    "day": "Day",
+    "startTime": "Starts at",
+    "endTime": "Ends at"
+  },
+  "learningMode": {
+    "GROUP": {
+      "label": "Whole group",
+      "description": "The same assignment for every student in a session."
+    },
+    "INDIVIDUAL": {
+      "label": "Individual",
+      "description": "Each student gets their own assignment."
+    }
+  },
+  "progression": {
+    "FORWARD": {
+      "label": "Forward",
+      "description": "The group moves forward through the surahs."
+    },
+    "BACKWARD": {
+      "label": "Backward",
+      "description": "The group moves backward through the surahs."
+    }
+  },
+  "form": {
+    "startingSurahHint": "Where the group starts.",
+    "teacherHint": "A teacher linked to your school. It can also be set later."
+  },
+  "validation": {
+    "learningModeRequired": "Choose the learning mode.",
+    "progressionRequired": "Choose the progression.",
+    "surahRequired": "Choose the starting surah.",
+    "teacherRequired": "Choose a teacher.",
+    "studentRequired": "Choose a student.",
+    "targetRequired": "Choose the group to move to.",
+    "reasonRequired": "Enter the reason.",
+    "dayRequired": "Choose the day.",
+    "time": "Enter a time.",
+    "endAfterStart": "The end must be after the start, on the same day."
+  },
+  "list": {
+    "title": "Groups",
+    "description": "The groups of the school you are working in.",
+    "add": "Create a group",
+    "caption": "Groups of the school",
+    "count_one": "{{formatted}} group",
+    "count_other": "{{formatted}} groups",
+    "matching_one": "{{formatted}} matching group",
+    "matching_other": "{{formatted}} matching groups",
+    "separator": " · ",
+    "filters": {
+      "status": "Status",
+      "anyStatus": "Any status",
+      "sort": "Sort by",
+      "clear": "Clear filters",
+      "session": "Session now",
+      "sessionChoice": {
+        "ALL": "All",
+        "OPEN": "In session",
+        "CLOSED": "No session"
+      }
+    },
+    "sort": {
+      "-createdAt": "Newest first",
+      "createdAt": "Oldest first",
+      "name": "Name (A to Z)",
+      "-name": "Name (Z to A)"
+    },
+    "columns": {
+      "group": "Group",
+      "teacher": "Teacher",
+      "students": "Students",
+      "status": "Status",
+      "now": "Session now"
+    },
+    "error": "The groups could not be loaded.",
+    "emptyTitle": "No groups yet",
+    "emptyDescription": "Create the first group of your school.",
+    "noMatchTitle": "No groups match",
+    "noMatchDescription": "No group has the chosen status.",
+    "notApplicable": "—",
+    "noMatchSession": {
+      "OPEN": "No group is in session right now.",
+      "CLOSED": "Every group is in session right now."
+    }
+  },
+  "create": {
+    "crumb": "Create",
+    "title": "Create a group",
+    "description": "The name must be unique among the school's active groups. The weekly schedule is set on the group's page.",
+    "sectionTitle": "Group",
+    "submit": "Create group",
+    "done": "{{name}} is created.",
+    "doneDetail": "Add its students and its weekly schedule."
+  },
+  "details": {
+    "crumb": "Group",
+    "quranTitle": "Quran settings",
+    "studentsNow": "Students now",
+    "createdOn": "Created {{date}}",
+    "tabsLabel": "Group sections",
+    "tabs": {
+      "students": "Students",
+      "schedule": "Weekly schedule",
+      "sessions": "Sessions",
+      "history": "History"
+    },
+    "archivedNotice": "This group is archived. Archiving is final: it can be read but no longer changed.",
+    "unavailableTitle": "This group is not available",
+    "unavailableDescription": "It may not exist, or may not belong to the school you are working in.",
+    "backToList": "Back to groups",
+    "error": "The group could not be loaded.",
+    "viewSessions": "View sessions"
+  },
+  "edit": {
+    "open": "Edit",
+    "title": "Edit {{name}}",
+    "description": "A change of learning mode or progression applies from now on and does not rewrite what already happened.",
+    "save": "Save",
+    "done": "{{name}} is saved.",
+    "nothingChanged": "Nothing was changed."
+  },
+  "archive": {
+    "open": "Archive",
+    "title": "Archive {{name}}?",
+    "description": "Groups are never deleted. Archiving keeps the group and its history.",
+    "finalTitle": "This is final. In the same step:",
+    "students_one": "{{formatted}} student leaves the group (the student and their history stay).",
+    "students_other": "{{formatted}} students leave the group (the students and their history stay).",
+    "slots": "Its weekly schedule is retired and kept as history.",
+    "readOnly": "The group becomes read-only, and its name is free for a new group.",
+    "reason": "Reason",
+    "confirm": "Archive group",
+    "done": "{{name}} is archived."
+  },
+  "reason": {
+    "counter": "{{used}} of {{max}} characters."
+  },
+  "teacher": {
+    "none": "No teacher",
+    "assign": "Assign a teacher",
+    "change": "Change teacher",
+    "remove": "Remove teacher",
+    "assignTitle": "Assign a teacher to {{name}}",
+    "changeTitle": "Change the teacher of {{name}}",
+    "dialogDescription": "A group has one teacher, from the teachers linked to your school. A new teacher's other groups must not overlap this group's schedule.",
+    "assigned": "{{teacher}} now teaches {{name}}.",
+    "removeTitle": "Remove {{teacher}} from this group?",
+    "removeDescription": "The group can be without a teacher for a while. The change is kept in its history.",
+    "removed": "{{name}} has no teacher now."
+  },
+  "members": {
+    "count_one": "{{formatted}} student in this group",
+    "count_other": "{{formatted}} students in this group",
+    "sortLabel": "Order",
+    "sort": {
+      "assignedAt": "Joined first",
+      "-assignedAt": "Joined last"
+    },
+    "caption": "Students of {{name}}",
+    "columns": {
+      "student": "Student",
+      "status": "Status",
+      "assignedAt": "In the group since",
+      "actions": "Actions"
+    },
+    "actionsFor": "Actions for {{student}}",
+    "add": "Add a student",
+    "addTitle": "Add a student to {{name}}",
+    "addDescription": "Only active students of your school are listed. A student is in one group at a time: one already in a group is moved from that group.",
+    "added": "{{student}} is now in {{name}}.",
+    "openStudent": "Open the student",
+    "move": "Move to another group",
+    "moveTitle": "Move {{student}}",
+    "moveDescription": "The student leaves {{name}} and joins the chosen group in one step.",
+    "moveReason": "Reason",
+    "moveReasonHint": "Required. The student's parents are notified with it.",
+    "targetPlaceholder": "Choose a group",
+    "noTargets": "No other active group in your school.",
+    "moved": "{{student}} is now in {{name}}.",
+    "remove": "Take out of the group",
+    "removeTitle": "Take {{student}} out of this group?",
+    "removeDescription": "The student stays a student of the school. The period stays in their history.",
+    "removed": "{{student}} is no longer in {{name}}.",
+    "periods": "Group history",
+    "periodsTitle": "Groups of {{student}}",
+    "periodsDescription": "Every period of the student in a group, newest first.",
+    "noPeriods": "No group periods yet.",
+    "unnamedGroup": "Unnamed group",
+    "current": "Current",
+    "periodSince": "Since {{from}}",
+    "periodRange": "{{from}} to {{to}}",
+    "endReason": {
+      "MANUAL": "Taken out",
+      "MOVED": "Moved",
+      "GROUP_ARCHIVED": "Group archived",
+      "STUDENT_ARCHIVED": "Student archived"
+    },
+    "emptyTitle": "No students in this group",
+    "emptyDescription": "Add active students of your school to this group.",
+    "archivedEmptyTitle": "No students",
+    "archivedEmptyDescription": "Students left the group when it was archived.",
+    "error": "The students could not be loaded.",
+    "targetStudents_one": "{{formatted}} student",
+    "targetStudents_other": "{{formatted}} students"
+  },
+  "schedule": {
+    "intro": "One slot per weekday at most, in your school's local time. The system creates the sessions from it.",
+    "weekLabel": "Weekly schedule",
+    "range": "{{start}} – {{end}}",
+    "add": "Add a slot",
+    "addShort": "Add",
+    "addFor": "Add a slot on {{day}}",
+    "noSlot": "No slot",
+    "addTitle": "Add a weekly slot",
+    "addDescription": "The slot repeats every week on the chosen day.",
+    "changeTitle": "Change the {{day}} slot",
+    "changeLabel": "Change the {{day}} slot",
+    "changeDescription": "The current slot is replaced by a new one; the old one stays in the history.",
+    "saveChange": "Save change",
+    "dayPlaceholder": "Choose a day",
+    "dayTaken": "Already has a slot",
+    "rules": "Times use a 24-hour clock. If the group has a teacher, the slot must not overlap their slots in other groups; touching times are allowed.",
+    "added": "The {{day}} slot is added.",
+    "changed": "The {{day}} slot is changed.",
+    "nothingChanged": "Nothing was changed.",
+    "remove": "Remove slot",
+    "removeLabel": "Remove the {{day}} slot",
+    "removeTitle": "Remove the {{day}} slot?",
+    "removeDescription": "The slot is kept in the history. Sessions of this slot that have not started yet are cancelled by the system.",
+    "removed": "The {{day}} slot is removed.",
+    "pastTitle": "Earlier slots",
+    "pastEmpty": "No earlier slots.",
+    "retireReason": {
+      "REPLACED": "Replaced",
+      "REMOVED": "Removed",
+      "GROUP_ARCHIVED": "Group archived"
+    },
+    "emptyArchived": "This group had no schedule when it was archived.",
+    "error": "The schedule could not be loaded."
+  },
+  "sessions": {
+    "intro": "Sessions are created by the system from the weekly schedule and move through their states on their own. Only the teacher can cancel a session.",
+    "count_one": "{{formatted}} session",
+    "count_other": "{{formatted}} sessions",
+    "caption": "Sessions of {{name}}",
+    "status": {
+      "SCHEDULED": "Scheduled",
+      "OPEN": "Open",
+      "IN_PROGRESS": "In progress",
+      "COMPLETED": "Completed",
+      "CANCELLED": "Cancelled"
+    },
+    "filters": {
+      "status": "Status",
+      "anyStatus": "Any status",
+      "sort": "Order",
+      "clear": "Clear filters"
+    },
+    "sort": {
+      "-scheduledStart": "Latest first",
+      "scheduledStart": "Earliest first"
+    },
+    "columns": {
+      "date": "Date and time",
+      "status": "Status",
+      "teacher": "Teacher"
+    },
+    "teacherNotListed": "A teacher no longer at this school",
+    "cancelledByTeacher": "Cancelled by the teacher: {{reason}}",
+    "cancelledBySystem": "Cancelled by the system.",
+    "cancelledBySlot": {
+      "REPLACED": "Cancelled by the system: its slot was changed before it started.",
+      "REMOVED": "Cancelled by the system: its slot was removed before it started.",
+      "GROUP_ARCHIVED": "Cancelled by the system: the group was archived before it started."
+    },
+    "emptyTitle": "No sessions yet",
+    "emptyDescription": "Sessions appear once the group has a weekly schedule.",
+    "noMatchTitle": "No sessions match",
+    "error": "The sessions could not be loaded."
+  },
+  "history": {
+    "title": "History",
+    "actions": {
+      "CREATED": "Created",
+      "UPDATED": "Edited",
+      "TEACHER_CHANGED": "Teacher changed",
+      "ARCHIVED": "Archived"
+    },
+    "reason": "Reason:",
+    "teacherNotListed": "A teacher no longer at this school",
+    "emptyTitle": "No history yet",
+    "error": "The history could not be loaded."
+  }
+}

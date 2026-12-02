@@ -1,0 +1,190 @@
+{
+  "loading": "Loading…",
+  "session": {
+    "crumb": "Session",
+    "role": "Class session",
+    "time": "Time",
+    "group": "Group",
+    "teacher": "Teacher",
+    "range": "{{start}} – {{end}}",
+    "teacherNotListed": "A teacher no longer at this school",
+    "tabsLabel": "Session records",
+    "tabs": {
+      "attendance": "Attendance",
+      "memorization": "Memorization",
+      "revision": "Revision",
+      "evaluations": "Evaluations"
+    },
+    "cancelledTitle": "This session was cancelled",
+    "cancelledByTeacher": "Cancelled by the teacher: {{reason}}",
+    "cancelledBySystem": "Cancelled by the system, because its weekly slot changed or the group was archived.",
+    "unavailableTitle": "This session is not available",
+    "unavailableDescription": "It may not exist, or may not belong to this group of the school you are working in.",
+    "backToGroup": "Back to the group",
+    "error": "The session could not be loaded."
+  },
+  "attendance": {
+    "status": {
+      "PRESENT": "Present",
+      "ABSENT": "Absent",
+      "UNMARKED": "Not marked"
+    },
+    "mark": {
+      "PRESENT": "Present",
+      "ABSENT": "Absent"
+    },
+    "role": {
+      "TEACHER": "the teacher",
+      "SCHOOL_MANAGER": "the school manager",
+      "SYSTEM": "the system"
+    },
+    "summaryTitle": "Class attendance",
+    "markedOf": "{{marked}} of {{total}} students marked",
+    "teacherTitle": "Teacher",
+    "teacherNotListed": "A teacher no longer at this school",
+    "studentsTitle": "Students",
+    "studentsDescription": "The group's current students, and anyone marked here who has left the group since. Nobody is marked automatically.",
+    "filterLabel": "Show students",
+    "filter": {
+      "ALL": "All",
+      "PRESENT": "Present",
+      "ABSENT": "Absent",
+      "UNMARKED": "Not marked"
+    },
+    "of": "Attendance of {{name}}",
+    "thisStudent": "this student",
+    "notMarkedYet": "Not marked yet",
+    "markedBy": "Marked by {{role}}, {{date}}",
+    "correctedBy": "Corrected by {{role}}, {{date}}",
+    "leftGroup": "Left the group",
+    "unknownStudent": "A student of this school",
+    "recorded": "{{name}} is marked {{status}}.",
+    "corrected": "{{name}} is corrected to {{status}}.",
+    "failed": "{{name}} could not be marked.",
+    "cancelledNotice": "This session was cancelled: attendance can no longer be recorded or corrected.",
+    "emptyTitle": "No students to mark",
+    "emptyDescription": "The group has no students, and nobody was marked in this session.",
+    "noMatch": "No student matches this filter.",
+    "error": "The attendance could not be loaded."
+  },
+  "correction": {
+    "title": "Correct the attendance of {{name}}",
+    "description": "From {{from}} to {{to}}. The reason is kept in the attendance history.",
+    "reason": "Reason",
+    "reasonHint": "{{used}} of {{max}} characters.",
+    "reasonRequired": "Enter the reason for the correction.",
+    "confirm": "Save correction"
+  },
+  "range": {
+    "sameSurah": "{{surah}} {{from}} – {{to}}",
+    "acrossSurahs": "{{fromSurah}} {{from}} → {{toSurah}} {{to}}",
+    "surahNumber": "Surah {{number}}",
+    "ayahs_one": "{{formatted}} ayah",
+    "ayahs_other": "{{formatted}} ayahs",
+    "backward": "Backward",
+    "unit": {
+      "SURAHS_one": "{{formatted}} surah",
+      "SURAHS_other": "{{formatted}} surahs",
+      "AYAHS_one": "{{formatted}} ayah",
+      "AYAHS_other": "{{formatted}} ayahs",
+      "QUARTERS_one": "{{formatted}} quarter",
+      "QUARTERS_other": "{{formatted}} quarters",
+      "PAGES_one": "{{formatted}} page",
+      "PAGES_other": "{{formatted}} pages",
+      "LINES_one": "{{formatted}} line",
+      "LINES_other": "{{formatted}} lines"
+    }
+  },
+  "study": {
+    "readOnly": "Assignments and records are made by the group's teacher during the session. They are shown here as recorded.",
+    "scheduledTitle": "Scheduled for this session",
+    "scheduledEmpty": "Nothing was scheduled for this session.",
+    "definedTitle": "Set for the next session",
+    "definedDescription": "What the teacher set during this session for the group's next one.",
+    "definedEmpty": "Nothing was set for the next session.",
+    "recordsTitle": "Recorded in this session",
+    "wholeGroup": "The whole group",
+    "cancelled": "Cancelled",
+    "match": {
+      "yes": "Matches the assignment",
+      "no": "Different from the assignment",
+      "none": "Nothing was assigned"
+    },
+    "memorization": {
+      "scheduledDescription": "The memorization set before this session started.",
+      "recordsDescription": "What each student memorized, and whether it is exactly what was assigned.",
+      "recordsEmpty": "No memorization was recorded in this session.",
+      "error": "The memorization could not be loaded."
+    },
+    "revision": {
+      "scheduledDescription": "The revision set before this session started.",
+      "recordsDescription": "What each student revised, and whether it is exactly what was assigned.",
+      "recordsEmpty": "No revision was recorded in this session.",
+      "error": "The revision could not be loaded."
+    }
+  },
+  "evaluations": {
+    "readOnly": "Scores are recorded by the group's teacher. Only students with an evaluation are listed.",
+    "category": {
+      "MEMORIZATION": "Memorization",
+      "REVISION": "Revision",
+      "PERFORMANCE": "Performance",
+      "TAJWEED": "Tajweed"
+    },
+    "score": "{{score}} / {{max}}",
+    "recordedAt": "Recorded {{date}}",
+    "emptyTitle": "No evaluations in this session",
+    "emptyDescription": "Nothing creates a default score: a student without an evaluation has none.",
+    "error": "The evaluations could not be loaded."
+  },
+  "record": {
+    "crumb": "Record",
+    "role": "Student record",
+    "nationalId": "National ID",
+    "group": "Group",
+    "noGroup": "No group",
+    "unnamedGroup": "Unnamed group",
+    "profile": "Student profile",
+    "tabsLabel": "Record sections",
+    "tabs": {
+      "attendance": "Attendance",
+      "memorization": "Memorization",
+      "revision": "Revision",
+      "evaluations": "Evaluations",
+      "exams": "Exams"
+    },
+    "unavailableTitle": "This student is not available",
+    "unavailableDescription": "They may not exist, or may not belong to the school you are working in.",
+    "backToStudents": "Back to students",
+    "error": "The student could not be loaded."
+  },
+  "history": {
+    "sortLabel": "Order",
+    "sort": {
+      "-scheduledStart": "Newest first",
+      "scheduledStart": "Oldest first"
+    },
+    "count_one": "{{formatted}} record",
+    "count_other": "{{formatted}} records",
+    "separator": " · ",
+    "unknownGroup": "A group of this school",
+    "recordedOn": "Recorded {{date}}",
+    "attendance": {
+      "empty": "No attendance recorded yet.",
+      "error": "The attendance could not be loaded.",
+      "corrected": "Corrected by {{role}}"
+    },
+    "memorization": {
+      "empty": "No memorization recorded yet.",
+      "error": "The memorization could not be loaded."
+    },
+    "revision": {
+      "empty": "No revision recorded yet.",
+      "error": "The revision could not be loaded."
+    },
+    "evaluations": {
+      "empty": "No evaluations yet.",
+      "error": "The evaluations could not be loaded."
+    }
+  }
+}

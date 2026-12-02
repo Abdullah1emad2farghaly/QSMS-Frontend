@@ -1,0 +1,180 @@
+{
+  "loading": "Loading…",
+  "status": {
+    "ACTIVE": "Active",
+    "INACTIVE": "Inactive",
+    "ARCHIVED": "Archived"
+  },
+  "fields": {
+    "parent": "Parent",
+    "ownName": "Student's first name",
+    "familyNames": "Then the parent's names",
+    "restOfName": "More names",
+    "fullName": "Full name",
+    "nationalId": "National ID",
+    "joinDate": "Join date"
+  },
+  "name": {
+    "chooseParentFirst": "Choose the parent first",
+    "rule": "A student's name is their first name followed by the parent's first and second names. More names can follow.",
+    "preview": "Full name:"
+  },
+  "validation": {
+    "parentRequired": "Choose the parent.",
+    "oneName": "Enter one name only; the parent's names follow it.",
+    "nationalId": "Enter exactly 14 digits.",
+    "joinDate": "Enter a real date.",
+    "nameTooLong": "The full name is too long (200 characters at most)."
+  },
+  "list": {
+    "title": "Students",
+    "description": "Students of the school you are working in, in every status.",
+    "add": "Register a student",
+    "caption": "Students of the school",
+    "count_one": "{{formatted}} student",
+    "count_other": "{{formatted}} students",
+    "matching_one": "{{formatted}} matching student",
+    "matching_other": "{{formatted}} matching students",
+    "filters": {
+      "status": "Status",
+      "anyStatus": "Any status",
+      "sort": "Sort by",
+      "clear": "Clear filters"
+    },
+    "sort": {
+      "-createdAt": "Newest registrations first",
+      "createdAt": "Oldest registrations first",
+      "fullName": "Name (A to Z)",
+      "-fullName": "Name (Z to A)",
+      "joinDate": "Join date (earliest first)",
+      "-joinDate": "Join date (latest first)"
+    },
+    "columns": {
+      "student": "Student",
+      "status": "Status",
+      "joinDate": "Joined",
+      "locality": "Village or locality",
+      "group": "Group"
+    },
+    "noLocality": "Not entered",
+    "error": "The students could not be loaded.",
+    "emptyTitle": "No students yet",
+    "emptyDescription": "Register a student under a parent of this school.",
+    "noMatchTitle": "No students match",
+    "noMatchDescription": "No student has the chosen status.",
+    "import": "Import from Excel"
+  },
+  "register": {
+    "crumb": "Register",
+    "title": "Register a student",
+    "description": "A student is registered under one parent of this school. That link is kept for good.",
+    "parentTitle": "Parent",
+    "parentDescription": "Only parents linked to this school are listed. The student's address is the parent's address.",
+    "noParents": "No parent is linked to this school yet. Register the parent first.",
+    "registerParent": "Register a parent",
+    "addressFromParent": "The student's address will be the parent's current address:",
+    "parentNameUnreadable": "This parent's name does not have two names to carry over, so the student's name cannot be built.",
+    "identityTitle": "Student",
+    "nationalIdHint": "14 digits. Each National ID can be registered only once in QSMS.",
+    "joinDateHint": "Leave empty to use today's date (Cairo time).",
+    "submit": "Register student",
+    "done": "{{name}} is registered."
+  },
+  "details": {
+    "crumb": "Student",
+    "recordTitle": "Student",
+    "registeredAt": "Registered",
+    "updatedAt": "Last updated",
+    "addressTitle": "Address",
+    "addressDescription": "A student has no address of their own: this is their parent's current address.",
+    "changeAtParent": "Open the parent",
+    "archivedNotice": "This student is archived. Archiving is final: the record can be read but no longer changed.",
+    "inactiveNotice": "This student is inactive.",
+    "unavailableTitle": "This student is not available",
+    "unavailableDescription": "They may not exist, or may not belong to the school you are working in.",
+    "backToList": "Back to students",
+    "error": "The student could not be loaded."
+  },
+  "parent": {
+    "title": "Parent",
+    "description": "The parent the student was registered under. It does not change.",
+    "unavailable": "The parent's details are not available."
+  },
+  "edit": {
+    "open": "Correct details",
+    "title": "Correct the student's details",
+    "description": "The name and the join date can be corrected. The parent, the school and the National ID never change. The previous values stay in the history.",
+    "save": "Save",
+    "done": "The details of {{name}} are saved.",
+    "nothingChanged": "Nothing was changed.",
+    "nameUnreadable": "The stored name does not have the parent's two names, so it cannot be corrected here."
+  },
+  "transition": {
+    "reason": "Reason",
+    "reasonHint": "Kept in the student's history. {{used}} of {{max}} characters.",
+    "deactivate": {
+      "open": "Deactivate",
+      "title": "Deactivate {{name}}?",
+      "description": "The student becomes inactive, for example during a temporary stop. They can be reactivated later.",
+      "confirm": "Deactivate",
+      "done": "{{name}} is now inactive."
+    },
+    "reactivate": {
+      "open": "Reactivate",
+      "title": "Reactivate {{name}}?",
+      "description": "The student becomes active again. This works only while the school is active and the parent is still linked to it.",
+      "confirm": "Reactivate",
+      "done": "{{name}} is active again."
+    },
+    "archive": {
+      "open": "Archive",
+      "title": "Archive {{name}}?",
+      "description": "The record, its National ID and its history are kept, and the student becomes read-only.",
+      "final": "Archiving is final: an archived student can never be reactivated or changed.",
+      "confirm": "Archive",
+      "done": "{{name}} is archived.",
+      "leavesGroup": "The student also leaves {{group}}."
+    }
+  },
+  "history": {
+    "title": "History",
+    "description": "Registration, corrections and status changes, newest first.",
+    "actions": {
+      "REGISTERED": "Registered",
+      "DETAILS_UPDATED": "Details corrected",
+      "STATUS_CHANGED": "Status changed"
+    },
+    "status": "Status",
+    "name": "Name",
+    "joinDate": "Join date",
+    "reason": "Reason:",
+    "emptyTitle": "No history yet",
+    "error": "The history could not be loaded."
+  },
+  "picker": {
+    "placeholder": "Choose a student",
+    "search": "Search by name or National ID",
+    "empty": "No active students in this school.",
+    "noGroup": "No group · {{nationalId}}",
+    "inGroup": "In {{group}} · {{nationalId}}",
+    "alreadyInGroup": "Already in {{group}} · move them from there · {{nationalId}}"
+  },
+  "group": {
+    "title": "Group",
+    "none": "No group",
+    "unnamed": "Unnamed group",
+    "open": "Open the group",
+    "goToGroups": "Go to groups",
+    "manageHint": "Moving the student or taking them out of the group is done on the group's page.",
+    "joinHint": "The student is not in a group. Add them from a group's page.",
+    "inactiveHint": "Only active students can join a group. Reactivate the student first.",
+    "archivedHint": "Archived students are in no group."
+  },
+  "profile": {
+    "role": "Student",
+    "joinedOn": "Joined {{date}}"
+  },
+  "record": {
+    "open": "Attendance and records"
+  }
+}

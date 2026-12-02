@@ -1,0 +1,103 @@
+{
+  "loading": "Loading…",
+  "fields": {
+    "name": "Full name",
+    "phone": "Phone number"
+  },
+  "list": {
+    "title": "Teachers",
+    "description": "Teachers linked to the school you are working in.",
+    "add": "Register a teacher",
+    "caption": "Teachers of the school",
+    "count_one": "{{formatted}} teacher",
+    "count_other": "{{formatted}} teachers",
+    "sortLabel": "Sort by",
+    "sort": {
+      "-createdAt": "Newest first",
+      "createdAt": "Oldest first"
+    },
+    "columns": {
+      "teacher": "Teacher",
+      "groups": "Groups in this school",
+      "createdAt": "Registered"
+    },
+    "groups_one": "{{formatted}} group",
+    "groups_other": "{{formatted}} groups",
+    "noGroups": "No groups",
+    "error": "The teachers could not be loaded.",
+    "emptyTitle": "No teachers yet",
+    "emptyDescription": "Register the teachers of your school here."
+  },
+  "register": {
+    "crumb": "Register",
+    "title": "Register a teacher",
+    "description": "The teacher is linked to your school.",
+    "identityTitle": "Teacher",
+    "nameHint": "Exactly three names: first name, father's name and grandfather's name.",
+    "phoneHint": "Used to sign in to QSMS.",
+    "accountTitle": "About the teacher's account",
+    "accountRules": "If this phone number has no account yet, one is created: they sign in with this phone number, the first password is its last four digits, and it must be changed at the first sign-in. If the phone number already has an account, that account is used only when its name is exactly the name you enter; its name and password are not changed, nor a password change it still has to make.",
+    "submit": "Register teacher",
+    "done": "{{name}} is registered.",
+    "outcome": {
+      "new-account": {
+        "title": "A new account was created",
+        "body": "The teacher signs in with their phone number. The first password is the last four digits of that number, and they must change it at their first sign-in."
+      },
+      "existing-account": {
+        "title": "An existing account was linked",
+        "body": "This phone number already had an account with the same name. It is now linked to your school; its name and password were not changed."
+      }
+    }
+  },
+  "details": {
+    "crumb": "Teacher",
+    "recordTitle": "Teacher",
+    "registeredAt": "Registered",
+    "accountNote": "The name and phone number belong to the teacher's account and are not changed here.",
+    "unavailableTitle": "This teacher is not available",
+    "unavailableDescription": "They may not exist, or may not be linked to the school you are working in.",
+    "backToList": "Back to teachers",
+    "error": "The teacher could not be loaded."
+  },
+  "unlink": {
+    "open": "Remove from school",
+    "title": "Remove {{name}} from this school?",
+    "description": "This ends the teacher's link to this school. It is refused while they have groups here. Their account is not deleted.",
+    "confirm": "Remove from school",
+    "done": "{{name}} is no longer linked to this school.",
+    "hasGroups_one": "This teacher still teaches {{formatted}} active group here. Assign it another teacher, or remove them from it, first; otherwise the removal is refused.",
+    "hasGroups_other": "This teacher still teaches {{formatted}} active groups here. Assign them another teacher, or remove them from them, first; otherwise the removal is refused.",
+    "sectionTitle": "Remove from this school",
+    "sectionDescription": "Ends the teacher's link to this school. Their account is not deleted, and the history stays.",
+    "blocked_one": "They teach {{formatted}} active group here: give it another teacher first.",
+    "blocked_other": "They teach {{formatted}} active groups here: give them another teacher first."
+  },
+  "picker": {
+    "placeholder": "Choose a teacher",
+    "search": "Search by name or phone",
+    "empty": "No teachers are linked to this school yet.",
+    "noGroups": "No groups · {{phone}}",
+    "groups_one": "{{formatted}} group · {{phone}}",
+    "groups_other": "{{formatted}} groups · {{phone}}"
+  },
+  "groups": {
+    "title": "Groups in this school",
+    "description": "The groups this teacher teaches here.",
+    "allGroups": "All groups",
+    "emptyTitle": "Not teaching any group here",
+    "emptyDescription": "A teacher is assigned from a group's page.",
+    "error": "This teacher's groups could not be loaded.",
+    "students_one": "{{formatted}} student",
+    "students_other": "{{formatted}} students",
+    "archived_one": "{{formatted}} archived group",
+    "archived_other": "{{formatted}} archived groups",
+    "studentsLabel": "Students"
+  },
+  "profile": {
+    "role": "Teacher",
+    "live": "Teaching now",
+    "registeredOn": "Registered {{date}}",
+    "call": "Call"
+  }
+}

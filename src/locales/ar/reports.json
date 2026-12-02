@@ -1,0 +1,293 @@
+{
+  "loading": "جارٍ التحميل…",
+  "separator": "، ",
+  "allRowsNote": "كل صفوف التقرير.",
+  "pagedRowsNote": "الصفوف على صفحات، والإجماليات أعلاه تشملها كلها.",
+  "emptyDescription": "لم يُسجَّل شيء لهذه التصفية. جرّب فترة أخرى أو أزل أحد عوامل التصفية.",
+  "unnamed": {
+    "school": "مدرسة بلا اسم",
+    "person": "الاسم غير مسجّل",
+    "group": "حلقة بلا اسم"
+  },
+  "hub": {
+    "title": "التقارير",
+    "description": "بيانات المؤسسة التي تعمل فيها للفترة التي تختارها. أعداد فقط، بلا درجات أو ترتيب.",
+    "back": "كل التقارير",
+    "aggregatedTitle": "على مستوى المؤسسة",
+    "aggregatedDescription": "لكل المدارس، أو لمدرسة أو منطقة واحدة.",
+    "detailedTitle": "طالب أو حلقة أو معلّم",
+    "detailedDescription": "كل ما يخص شخصًا واحدًا أو حلقة واحدة في الفترة التي تختارها.",
+    "scopeNote": "تغطي التقارير المؤسسة التي تعمل فيها فقط. بدّل المؤسسة لعرض تقارير غيرها."
+  },
+  "kinds": {
+    "payment": {
+      "title": "الاشتراكات والمدفوعات",
+      "description": "حالات الاشتراكات والدفعات المسجّلة لكل مدرسة وشهر فوترة. أعداد لا مبالغ."
+    },
+    "attendance": {
+      "title": "الحضور",
+      "description": "أعداد الحضور والغياب للطلاب والمعلمين في كل حلقة."
+    },
+    "memorization": {
+      "title": "الحفظ",
+      "description": "سجلات الحفظ حسب مطابقتها للمطلوب."
+    },
+    "revision": {
+      "title": "المراجعة",
+      "description": "سجلات المراجعة حسب مطابقتها للمطلوب."
+    },
+    "evaluation": {
+      "title": "التقييمات",
+      "description": "عدد التقييمات ومتوسط كل فئة."
+    },
+    "student": {
+      "title": "تقرير طالب",
+      "description": "حضور طالب واحد وحفظه ومراجعته وتقييماته وامتحاناته واشتراكاته وحلقاته."
+    },
+    "group": {
+      "title": "تقرير حلقة",
+      "description": "كل طلاب حلقة واحدة مع إجمالياتها وحضور معلّمها."
+    },
+    "teacher": {
+      "title": "تقرير معلّم",
+      "description": "كل حلقة درّسها المعلّم في الفترة مع حضوره وأرقام الحلقة."
+    },
+    "parents": {
+      "title": "أولياء الأمور",
+      "description": "كل ولي أمر مرتبط بمدارس المؤسسة، مع أبنائه فيها."
+    },
+    "parent": {
+      "title": "تقرير ولي أمر",
+      "description": "ولي أمر واحد والتقرير الكامل لكل ابن من أبنائه للفترة التي تختارها."
+    }
+  },
+  "period": {
+    "label": "الفترة",
+    "start": "من",
+    "end": "إلى",
+    "completeDates": "اختر تاريخَي الفترة لعرض التقرير.",
+    "kinds": {
+      "THIS_MONTH": "هذا الشهر",
+      "LAST_MONTH": "الشهر الماضي",
+      "ACROSS_TIME": "كل الوقت",
+      "CUSTOM": "تواريخ مخصّصة"
+    },
+    "problems": {
+      "invalidDate": "أدخل تاريخًا صحيحًا.",
+      "startAfterEnd": "يجب أن يكون تاريخ النهاية في يوم البداية أو بعده."
+    }
+  },
+  "filters": {
+    "label": "تصفية التقرير",
+    "school": "المدرسة",
+    "schoolHint": "اتركها فارغة لكل مدارس المؤسسة.",
+    "allSchools": "كل المدارس",
+    "areaHint": "اختياري: مدارس هذه المنطقة وكل ما يتبعها فقط.",
+    "areaNarrowHint": "اختياري: تضييق أكثر.",
+    "reset": "إعادة ضبط التصفية"
+  },
+  "covered": {
+    "range": "يغطي من {{from}} إلى {{to}}",
+    "allTime": "يغطي كل الوقت",
+    "generated": "أُنشئ {{time}}",
+    "currentLinks": "الارتباطات كما هي الآن"
+  },
+  "export": {
+    "label": "تنزيل التقرير",
+    "csv": "CSV",
+    "xlsx": "Excel",
+    "failed": "تعذّر تنزيل الملف."
+  },
+  "errors": {
+    "title": "تعذّر إنشاء التقرير.",
+    "scope": "المدرسة أو المنطقة أو الشخص المختار خارج المؤسسة التي تعمل فيها.",
+    "notAllowed": "التقارير غير متاحة لدورك أو مؤسستك الحالية.",
+    "period": "الفترة غير صحيحة. راجع التواريخ وحاول مرة أخرى."
+  },
+  "figures": {
+    "label": "الإجماليات"
+  },
+  "breakdown": {
+    "summary": "{{title}}: {{parts}}"
+  },
+  "columns": {
+    "school": "المدرسة",
+    "month": "الشهر",
+    "person": "الشخص",
+    "group": "الحلقة",
+    "student": "الطالب"
+  },
+  "payment": {
+    "paid": "مدفوع",
+    "unpaid": "غير مدفوع",
+    "waived": "معفى",
+    "subscriptions": "الاشتراكات",
+    "paymentsRecorded": "الدفعات المسجّلة",
+    "paymentsReversed": "الدفعات الملغاة",
+    "reversedHint": "محفوظة في السجل",
+    "statusTitle": "الاشتراكات حسب الحالة",
+    "statusDescription": "الحالات المسجّلة الآن لأشهر الفوترة في الفترة.",
+    "noSubscriptions": "لا توجد اشتراكات في هذه الفترة.",
+    "rowsTitle": "حسب المدرسة والشهر",
+    "emptyTitle": "لا توجد اشتراكات أو دفعات"
+  },
+  "attendance": {
+    "title": "الحضور",
+    "present": "حاضر",
+    "absent": "غائب",
+    "total": "المسجّل",
+    "students": "الطلاب",
+    "teachers": "المعلمون",
+    "studentsPresent": "حضور الطلاب",
+    "studentsAbsent": "غياب الطلاب",
+    "teachersPresent": "حضور المعلمين",
+    "teachersAbsent": "غياب المعلمين",
+    "breakdownTitle": "الحضور والغياب",
+    "noRecords": "لم يُسجَّل حضور.",
+    "rowsTitle": "حسب الشخص والحلقة",
+    "emptyTitle": "لم يُسجَّل حضور",
+    "subjectType": {
+      "STUDENT": "طالب",
+      "TEACHER": "معلّم"
+    }
+  },
+  "fulfilment": {
+    "records": "السجلات",
+    "fulfilled": "مطابق للمطلوب",
+    "notFulfilled": "غير مطابق",
+    "unscheduled": "بلا مطلوب",
+    "breakdownTitle": "السجلات حسب المطابقة",
+    "breakdownDescription": "كما خُزّنت عند إنشاء كل سجل. لا تُحسب درجة أو نسبة إنجاز.",
+    "noRecords": "لا توجد سجلات في هذه الفترة.",
+    "rowsTitle": "حسب الطالب والحلقة",
+    "emptyTitle": "لا توجد سجلات"
+  },
+  "evaluation": {
+    "evaluations": "التقييمات",
+    "scoresOf": "درجات {{category}}",
+    "averagesTitle": "المتوسط لكل فئة",
+    "averagesDescription": "كل فئة على مقياسها من 0 إلى 10 كما يحسبها النظام. لا توجد درجة إجمالية.",
+    "rowsTitle": "حسب الطالب والحلقة",
+    "emptyTitle": "لا توجد تقييمات"
+  },
+  "scores": {
+    "MEMORIZATION": "الحفظ",
+    "REVISION": "المراجعة",
+    "PERFORMANCE": "الأداء",
+    "TAJWEED": "التجويد",
+    "none": "لا درجات",
+    "average": "{{average}} من {{max}}",
+    "count_zero": "لا درجات",
+    "count_one": "درجة واحدة",
+    "count_two": "درجتان",
+    "count_few": "{{formatted}} درجات",
+    "count_many": "{{formatted}} درجة",
+    "count_other": "{{formatted}} درجة",
+    "label": "{{category}}: المتوسط {{average}} من 10",
+    "noneLabel": "{{category}}: لا درجات"
+  },
+  "cells": {
+    "attendance": "{{present}} حاضر من {{total}}",
+    "fulfilment": "{{fulfilled}} مطابق من {{records}}"
+  },
+  "subject": {
+    "school": "المدرسة",
+    "schoolHint": "المدرسة التي تُعرض طلابها أو حلقاتها.",
+    "student": "الطالب",
+    "group": "الحلقة",
+    "teacher": "المعلّم",
+    "chooseSchoolFirst": "اختر مدرسة أولًا",
+    "studentPlaceholder": "اختر طالبًا",
+    "groupPlaceholder": "اختر حلقة",
+    "teacherPlaceholder": "اختر معلّمًا",
+    "searchName": "ابحث بالاسم",
+    "searchNameOrPhone": "الاسم أو رقم الهاتف",
+    "noMatch": "لا نتائج مطابقة.",
+    "noStudents": "لا يوجد طلاب في هذه المدرسة.",
+    "noGroups": "لا توجد حلقات في هذه المدرسة.",
+    "noTeachers": "لا يوجد معلمون في المؤسسة.",
+    "chooseStudent": "اختر مدرسة وطالبًا لعرض تقريره.",
+    "chooseGroup": "اختر مدرسة وحلقة لعرض تقريرها.",
+    "chooseTeacher": "اختر معلّمًا لعرض تقريره.",
+    "studentStatus": {
+      "ACTIVE": "نشط",
+      "INACTIVE": "غير نشط",
+      "ARCHIVED": "مؤرشف"
+    },
+    "groupStatus": {
+      "ACTIVE": "نشطة",
+      "ARCHIVED": "مؤرشفة"
+    }
+  },
+  "student": {
+    "joined": "تاريخ الالتحاق",
+    "countedFrom": "يُحسب من",
+    "sinceJoining": "منذ الالتحاق",
+    "memorizationRecords": "سجلات الحفظ",
+    "revisionRecords": "سجلات المراجعة",
+    "memorizationTitle": "الحفظ",
+    "revisionTitle": "المراجعة",
+    "subscriptionsTitle": "الاشتراكات",
+    "subscriptionsNow": "الحالة المسجّلة الآن لكل شهر فوترة.",
+    "noSubscriptions": "لا توجد أشهر فوترة في هذه الفترة.",
+    "groupHistoryTitle": "الحلقات",
+    "noGroups": "لا توجد حلقة في هذه الفترة.",
+    "period": "من {{from}} إلى {{to}}",
+    "periodOpen": "اليوم",
+    "current": "الحالية"
+  },
+  "exams": {
+    "title": "نتائج الامتحانات",
+    "counts": "امتُحن في {{examined}}، وغاب عن {{absent}}.",
+    "date": "التاريخ",
+    "outcome": "النتيجة",
+    "score": "الدرجة",
+    "scoreOf": "{{total}} من {{max}}",
+    "noScore": "بلا درجة",
+    "none": "لا امتحانات في هذه الفترة.",
+    "examined": "امتحانات مؤدّاة",
+    "outcomes": {
+      "EXAMINED": "امتُحن",
+      "ABSENT": "غائب"
+    }
+  },
+  "group": {
+    "teacher": "المعلّم",
+    "noTeacher": "بلا معلّم",
+    "students": "الطلاب",
+    "teacherAttendance": "حضور المعلّم",
+    "rosterTitle": "الطلاب",
+    "rosterDescription": "كل من أُسند إلى الحلقة خلال الفترة. الإجماليات أعلاه تشملهم جميعًا.",
+    "noStudents": "لا يوجد طلاب في هذه الفترة."
+  },
+  "teacher": {
+    "schools": "المدارس: {{schools}}",
+    "noSchools": "غير مرتبط حاليًا بمدرسة في هذه المؤسسة.",
+    "groupsTitle": "الحلقات التي درّسها",
+    "groupsDescription": "صف لكل مرة درّس فيها المعلّم حلقة خلال الفترة.",
+    "noGroups": "لم يدرّس حلقة في هذه الفترة.",
+    "taught": "فترة التدريس",
+    "stillTeaching": "ما زال يدرّس",
+    "ownAttendance": "حضور المعلّم",
+    "studentsAttendance": "حضور الطلاب"
+  },
+  "parents": {
+    "parent": "ولي الأمر",
+    "children": "الأبناء",
+    "noChildren": "لا أبناء مسجّلين",
+    "schools": "المدارس",
+    "childrenCount": "الأبناء",
+    "total": "أولياء الأمور",
+    "rowsTitle": "أولياء الأمور",
+    "rowsDescription": "صف لكل ولي أمر، تظهر فيه مدارسه وأبناؤه في هذه المؤسسة فقط. افتح ولي الأمر لعرض تقريره.",
+    "emptyTitle": "لا يوجد أولياء أمور",
+    "emptyDescription": "لا يوجد ولي أمر مرتبط بمدارس هذه التصفية."
+  },
+  "parent": {
+    "back": "أولياء الأمور",
+    "chooseParent": "افتح ولي أمر من تقرير أولياء الأمور لعرض تقريره.",
+    "openList": "الذهاب إلى تقرير أولياء الأمور",
+    "childrenNote": "أبناؤه في هذه المؤسسة، ويلي ذلك تقرير كل ابن.",
+    "noChildren": "لا أبناء له في هذه المؤسسة."
+  }
+}

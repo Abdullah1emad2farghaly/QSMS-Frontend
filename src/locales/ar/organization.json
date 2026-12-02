@@ -1,0 +1,149 @@
+{
+  "profile": {
+    "title": "ملف المؤسسة",
+    "description": "البيانات المسجّلة في QSMS للمؤسسة التي تعمل فيها.",
+    "detailsHeading": "بيانات المؤسسة",
+    "name": "الاسم",
+    "code": "الرقم المرجعي",
+    "status": "الحالة",
+    "address": "العنوان",
+    "createdAt": "تاريخ التسجيل",
+    "updatedAt": "آخر تحديث",
+    "noAddress": "لا يوجد عنوان مسجّل.",
+    "loading": "جارٍ تحميل بيانات المؤسسة…",
+    "switchOrganization": "تغيير المؤسسة",
+    "unavailableTitle": "هذه المؤسسة لم تعد متاحة لك",
+    "unavailableDescription": "ربما لم تعد مديرًا لها. اختر مؤسسة تديرها للمتابعة.",
+    "chooseOrganization": "اختيار مؤسسة"
+  },
+  "status": {
+    "ACTIVE": "مفعّلة",
+    "INACTIVE": "غير مفعّلة"
+  },
+  "schoolStatus": {
+    "ACTIVE": "مفعّلة",
+    "PENDING": "بانتظار الموافقة",
+    "INACTIVE": "موقوفة",
+    "REJECTED": "مرفوضة"
+  },
+  "dashboard": {
+    "title": "لوحة المتابعة",
+    "description": "ملخص المؤسسة التي تعمل فيها.",
+    "loading": "جارٍ التحميل…",
+    "refresh": "تحديث",
+    "updated": "آخر تحديث {{time}}",
+    "sectionError": "تعذّر تحميل هذا القسم.",
+    "figures": {
+      "heading": "الأرقام الرئيسية",
+      "schools": "المدارس",
+      "schoolsHint": "المفعّلة منها {{active}}",
+      "students": "الطلاب",
+      "groups": "المجموعات",
+      "activeSchoolsOnly": "في المدارس المفعّلة",
+      "pendingRequests": "طلبات بانتظار القرار",
+      "pendingHint": "بانتظار قرارك",
+      "nothingPending": "لا شيء بالانتظار",
+      "unavailable": "غير متاح"
+    },
+    "status": {
+      "title": "المدارس حسب الحالة",
+      "description": "كل مدارس المؤسسة، أيًّا كانت مرحلتها.",
+      "total": "الإجمالي {{total}}",
+      "summary": "{{total}} مدرسة: {{parts}}",
+      "separator": "، ",
+      "emptyTitle": "لا توجد مدارس بعد",
+      "emptyDescription": "تظهر المدارس هنا بمجرد إنشاء مدرسة أو إرسال طلب مدرسة إلى هذه المؤسسة."
+    },
+    "requests": {
+      "title": "طلبات المدارس",
+      "description": "أحدث الطلبات التي تنتظر قرارًا.",
+      "waiting_zero": "لا طلبات بالانتظار",
+      "waiting_one": "طلب واحد بالانتظار",
+      "waiting_two": "طلبان بالانتظار",
+      "waiting_few": "{{formatted}} طلبات بالانتظار",
+      "waiting_many": "{{formatted}} طلبًا بالانتظار",
+      "waiting_other": "{{formatted}} طلب بالانتظار",
+      "more_zero": "لا طلبات أخرى",
+      "more_one": "وطلب آخر بالانتظار",
+      "more_two": "وطلبان آخران بالانتظار",
+      "more_few": "و{{formatted}} طلبات أخرى بالانتظار",
+      "more_many": "و{{formatted}} طلبًا آخر بالانتظار",
+      "more_other": "و{{formatted}} طلب آخر بالانتظار",
+      "submittedBy": "مقدّم الطلب: {{name}}",
+      "placeSeparator": "، ",
+      "emptyTitle": "لا توجد طلبات بالانتظار",
+      "emptyDescription": "تظهر هنا طلبات المدارس الجديدة المرسلة إلى هذه المؤسسة.",
+      "viewAll": "عرض كل الطلبات"
+    },
+    "activity": {
+      "title": "آخر النشاط",
+      "description": "أحدث التغييرات المسجّلة في هذه المؤسسة.",
+      "system": "النظام",
+      "unknownActor": "مستخدم غير معروف",
+      "summary": "{{entity}}: {{action}}",
+      "actions": {
+        "CREATE": "إنشاء",
+        "UPDATE": "تعديل",
+        "DELETE": "حذف",
+        "ACTIVATE": "تفعيل",
+        "DEACTIVATE": "إيقاف",
+        "ROLE_CHANGE": "تغيير دور",
+        "APPROVE": "موافقة",
+        "REJECT": "رفض",
+        "PAYMENT": "تسجيل دفعة",
+        "WAIVER": "إعفاء",
+        "RELATIONSHIP_CHANGE": "تغيير ارتباط",
+        "STATUS_CHANGE": "تغيير حالة",
+        "CORRECTION": "تصحيح"
+      },
+      "entityTypes": {
+        "School": "مدرسة",
+        "Organization": "مؤسسة",
+        "Student": "طالب",
+        "Teacher": "معلّم",
+        "Parent": "ولي أمر",
+        "Group": "مجموعة",
+        "Subscription": "اشتراك",
+        "Payment": "دفعة",
+        "Exam": "اختبار"
+      },
+      "emptyTitle": "لا يوجد نشاط بعد",
+      "emptyDescription": "ستظهر هنا التغييرات التي تتم في هذه المؤسسة.",
+      "viewAll": "عرض سجل النشاط"
+    },
+    "shortcuts": {
+      "title": "الأقسام",
+      "notYet": "غير متاح بعد",
+      "profile": {
+        "label": "ملف المؤسسة",
+        "description": "الاسم والرقم المرجعي والعنوان"
+      },
+      "schools": {
+        "label": "المدارس",
+        "description": "كل مدارس المؤسسة"
+      },
+      "requests": {
+        "label": "طلبات المدارس",
+        "description": "الموافقة على المدارس المقدَّمة أو رفضها"
+      },
+      "activity": {
+        "label": "سجل النشاط",
+        "description": "كل ما سُجّل في المؤسسة"
+      }
+    }
+  },
+  "users": {
+    "placeholder": "اختر شخصًا",
+    "searchPlaceholder": "الاسم أو رقم الهاتف",
+    "typeToSearch": "اكتب حرفين على الأقل من الاسم أو رقم الهاتف.",
+    "noMatch": "لا يوجد شخص مرتبط بالمؤسسة يطابق البحث.",
+    "separator": "، ",
+    "links": {
+      "ORGANIZATION_MANAGER": "مدير مؤسسة",
+      "SCHOOL_MANAGER": "مدير مدرسة",
+      "REGION_MANAGER": "مدير منطقة",
+      "TEACHER": "معلّم",
+      "PARENT": "ولي أمر"
+    }
+  }
+}

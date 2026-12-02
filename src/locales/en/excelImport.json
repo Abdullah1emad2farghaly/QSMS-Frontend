@@ -1,0 +1,176 @@
+{
+  "title": "Import from Excel",
+  "description": "Add students with their parents, teachers, groups and weekly schedules from one workbook. You review a preview first; nothing is written until you confirm.",
+  "crumb": "Preview",
+  "loading": "Loading…",
+  "error": "The preview could not be loaded.",
+  "steps": {
+    "label": "Import steps",
+    "template": "Template",
+    "upload": "Upload",
+    "review": "Review and confirm"
+  },
+  "template": {
+    "title": "1. Download the template",
+    "description": "Fill in one row per student. Required columns are marked with *; the instructions sheet lists every accepted value. Both templates are recognized.",
+    "ar": "Arabic template",
+    "en": "English template",
+    "failed": "The template could not be downloaded."
+  },
+  "upload": {
+    "title": "2. Upload the filled workbook",
+    "description": "The file is checked and analysed against your school's data. You will see what would be created or reused, and every problem found.",
+    "choose": "Choose a .xlsx file or drop it here",
+    "limits": "One .xlsx file, up to 10 MB and {{rows}} data rows.",
+    "remove": "Remove {{name}}",
+    "submit": "Upload and preview",
+    "checking": "Checking the file…",
+    "failed": "The file could not be previewed.",
+    "problems": {
+      "type": "Only Excel .xlsx files can be imported.",
+      "empty": "The file is empty.",
+      "size": "The file is larger than 10 MB.",
+      "many": "Upload one file at a time."
+    }
+  },
+  "rules": {
+    "title": "Good to know",
+    "nothingWritten": "Uploading only creates a preview. No student, parent, teacher or group is written until you confirm.",
+    "allOrNothing": "Confirming imports every row or none: if any row fails, everything is rolled back.",
+    "kept": "A preview is kept for 24 hours. Keep its page address to come back to it.",
+    "school": "Everything is imported into your current school. Existing students, groups and accounts are reused, never changed."
+  },
+  "header": {
+    "uploaded": "Uploaded {{time}}"
+  },
+  "status": {
+    "PENDING": "Waiting for confirmation",
+    "CONFIRMED": "Imported",
+    "CANCELLED": "Cancelled",
+    "EXPIRED": "Expired"
+  },
+  "banner": {
+    "readyTitle": "Ready to import",
+    "ready": "No errors or conflicts were found. Nothing has been written yet. This preview can be confirmed until {{time}}.",
+    "blockedTitle_one": "{{formatted}} error or conflict blocks the import",
+    "blockedTitle_other": "{{formatted}} errors and conflicts block the import",
+    "blocked": "The import is all or nothing, so it cannot be confirmed. Fix the rows listed below in your file and upload it again. This preview is kept until {{time}}.",
+    "confirmedTitle": "Imported",
+    "confirmed": "The system imported the file into your school. Here is what it wrote.",
+    "cancelledTitle": "Cancelled",
+    "cancelled": "This preview was cancelled. Nothing was imported.",
+    "expiredTitle": "This preview has expired",
+    "expired": "Previews are kept for 24 hours. Upload the file again; nothing was changed."
+  },
+  "summary": {
+    "rowsTitle": "Rows of the file",
+    "totalRows_one": "{{formatted}} data row",
+    "totalRows_other": "{{formatted}} data rows",
+    "rows": {
+      "ok": "Ready",
+      "warnings": "With warnings",
+      "conflicts": "With conflicts",
+      "errors": "With errors"
+    }
+  },
+  "plan": {
+    "title": "If you confirm",
+    "description": "What the system found in the file: records it would create, and existing ones it would reuse unchanged.",
+    "students": "Students",
+    "parents": "Parents",
+    "teachers": "Teachers",
+    "groups": "Groups",
+    "accounts": "Sign-in accounts",
+    "new": "new",
+    "existing": "existing, reused"
+  },
+  "result": {
+    "createdReused": "{{created}} created · {{reused}} reused",
+    "slots": "Schedule slots created",
+    "assignments": "Students placed in groups"
+  },
+  "findings": {
+    "title": "What the system found",
+    "description": "Errors and conflicts block the import; warnings do not. Messages come from the system.",
+    "filter": "Show findings",
+    "all": "All",
+    "file": "File",
+    "row": "Row {{row}}",
+    "column": "Column",
+    "none": "Nothing to show.",
+    "more_one": "Show {{formatted}} more",
+    "more_other": "Show {{formatted}} more"
+  },
+  "severity": {
+    "ERROR": "Error",
+    "CONFLICT": "Conflict",
+    "WARNING": "Warning"
+  },
+  "severityPlural": {
+    "ERROR": "Errors",
+    "CONFLICT": "Conflicts",
+    "WARNING": "Warnings"
+  },
+  "rowStatus": {
+    "OK": "Ready",
+    "WARNING": "Warning",
+    "CONFLICT": "Conflict",
+    "ERROR": "Error"
+  },
+  "decision": {
+    "NEW": "New",
+    "EXISTING": "Existing",
+    "unknown": "Not checked"
+  },
+  "columns": {
+    "studentName": "Student name",
+    "studentNationalId": "Student National ID",
+    "parentName": "Parent name",
+    "parentPhone": "Parent phone",
+    "parentAddress": "Parent address",
+    "groupName": "Group name",
+    "teacherName": "Teacher name",
+    "teacherPhone": "Teacher phone",
+    "learningMode": "Learning mode",
+    "progression": "Progression",
+    "startingSurah": "Starting surah",
+    "groupSchedule": "Group schedule"
+  },
+  "rows": {
+    "title": "Rows",
+    "description": "Each row as the system read it, with what it would do for each record.",
+    "row": "Row",
+    "status": "Status",
+    "student": "Student",
+    "parent": "Parent",
+    "teacher": "Teacher",
+    "group": "Group",
+    "empty": "No rows.",
+    "findings_one": "{{formatted}} finding",
+    "findings_other": "{{formatted}} findings"
+  },
+  "confirm": {
+    "open": "Import",
+    "title_one": "Import {{formatted}} row into your school?",
+    "title_other": "Import {{formatted}} rows into your school?",
+    "description": "Everything is imported in one step, or nothing is: if any row fails, the whole import is rolled back. Existing students, groups and accounts are reused, never changed. This cannot be undone here.",
+    "confirm": "Import now",
+    "done": "The file was imported."
+  },
+  "cancel": {
+    "open": "Cancel preview",
+    "title": "Cancel this preview?",
+    "description": "The preview and the uploaded file are discarded. Nothing was imported, and nothing will be.",
+    "confirm": "Cancel preview",
+    "done": "The preview was cancelled."
+  },
+  "actions": {
+    "uploadAnother": "Upload a file",
+    "openStudents": "Open the students",
+    "openGroups": "Open the groups"
+  },
+  "unavailable": {
+    "title": "This preview is not available",
+    "description": "It does not exist, belongs to another school, or was uploaded by someone else."
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "title": "مديرو المناطق",
+  "description": "أشخاص يتابعون مدارس منطقة من مناطق المؤسسة، وكل ما يتبعها.",
+  "loading": "جارٍ التحميل…",
+  "noName": "الاسم غير مسجّل",
+  "accountNotListed": "الحساب غير مدرج",
+  "areaUnavailable": "المنطقة غير متاحة",
+  "pathSeparator": " / ",
+  "activeTitle": "التكليفات الحالية",
+  "activeCount_zero": "لا توجد تكليفات",
+  "activeCount_one": "تكليف واحد",
+  "activeCount_two": "تكليفان",
+  "activeCount_few": "{{formatted}} تكليفات",
+  "activeCount_many": "{{formatted}} تكليفًا",
+  "activeCount_other": "{{formatted}} تكليف",
+  "activeError": "تعذّر تحميل التكليفات.",
+  "emptyTitle": "لا يوجد مديرو مناطق بعد",
+  "emptyDescription": "كلّف شخصًا بمتابعة منطقة من مناطق المؤسسة.",
+  "historyTitle": "التكليفات المنتهية",
+  "historyError": "تعذّر تحميل السجل.",
+  "historyEmpty": "لم ينتهِ أي تكليف بعد.",
+  "ended": "منتهٍ",
+  "period": "من {{from}} إلى {{to}}",
+  "unknownEnd": "تاريخ غير مسجّل",
+  "columns": {
+    "person": "المدير",
+    "area": "المنطقة",
+    "since": "منذ",
+    "actions": "الإجراءات"
+  },
+  "area": {
+    "fallback": "المنطقة",
+    "hint": "يتابع المدير هذه المنطقة وكل ما يتبعها.",
+    "narrowHint": "اختر لتضييق المنطقة، أو اتركها فارغة.",
+    "placeholder": "اختر: {{type}}",
+    "none": "لا توجد مناطق هنا.",
+    "notAssignable": "لا يمكن أن تكون منطقة إدارة"
+  },
+  "assign": {
+    "open": "تكليف مدير منطقة",
+    "title": "تكليف مدير منطقة",
+    "description": "اختر شخصًا مرتبطًا بالمؤسسة والمنطقة التي سيتابعها.",
+    "user": "الشخص",
+    "userRequired": "اختر الشخص المطلوب تكليفه.",
+    "areaRequired": "اختر المنطقة.",
+    "summary": "سيتابع {{name}} منطقة {{area}} وكل ما يتبعها.",
+    "confirm": "تكليف",
+    "done": "أصبح {{name}} يتابع {{area}}."
+  },
+  "revoke": {
+    "open": "إنهاء",
+    "title": "إنهاء تكليف {{name}} لمنطقة {{area}}؟",
+    "description": "يفقد الوصول إلى هذه المنطقة فورًا. يبقى التكليف في السجل، ولا يُحذف الحساب.",
+    "confirm": "إنهاء التكليف",
+    "done": "لم يعد {{name}} يتابع {{area}}."
+  }
+}

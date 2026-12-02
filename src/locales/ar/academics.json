@@ -1,0 +1,218 @@
+{
+  "loading": "جارٍ التحميل…",
+  "session": {
+    "crumb": "الجلسة",
+    "role": "جلسة دراسية",
+    "time": "الوقت",
+    "group": "المجموعة",
+    "teacher": "المعلم",
+    "range": "{{start}} – {{end}}",
+    "teacherNotListed": "معلم لم يعد في هذه المدرسة",
+    "tabsLabel": "سجلات الجلسة",
+    "tabs": {
+      "attendance": "الحضور",
+      "memorization": "الحفظ",
+      "revision": "المراجعة",
+      "evaluations": "التقييمات"
+    },
+    "cancelledTitle": "أُلغيت هذه الجلسة",
+    "cancelledByTeacher": "ألغاها المعلم: {{reason}}",
+    "cancelledBySystem": "ألغاها النظام لتغيّر موعدها الأسبوعي أو لأرشفة المجموعة.",
+    "unavailableTitle": "هذه الجلسة غير متاحة",
+    "unavailableDescription": "ربما لا توجد، أو لا تتبع هذه المجموعة في المدرسة التي تعمل فيها.",
+    "backToGroup": "العودة إلى المجموعة",
+    "error": "تعذّر تحميل الجلسة."
+  },
+  "attendance": {
+    "status": {
+      "PRESENT": "حاضر",
+      "ABSENT": "غائب",
+      "UNMARKED": "لم يُسجَّل"
+    },
+    "mark": {
+      "PRESENT": "حاضر",
+      "ABSENT": "غائب"
+    },
+    "role": {
+      "TEACHER": "المعلم",
+      "SCHOOL_MANAGER": "مدير المدرسة",
+      "SYSTEM": "النظام"
+    },
+    "summaryTitle": "حضور الحلقة",
+    "markedOf": "سُجّل {{marked}} من {{total}} طالب",
+    "teacherTitle": "المعلم",
+    "teacherNotListed": "معلم لم يعد في هذه المدرسة",
+    "studentsTitle": "الطلاب",
+    "studentsDescription": "طلاب المجموعة الحاليون، ومن سُجّل هنا ثم غادر المجموعة. لا يُسجَّل أحد تلقائيًا.",
+    "filterLabel": "عرض الطلاب",
+    "filter": {
+      "ALL": "الكل",
+      "PRESENT": "حاضر",
+      "ABSENT": "غائب",
+      "UNMARKED": "لم يُسجَّل"
+    },
+    "of": "حضور {{name}}",
+    "thisStudent": "هذا الطالب",
+    "notMarkedYet": "لم يُسجَّل بعد",
+    "markedBy": "سجّله {{role}}، {{date}}",
+    "correctedBy": "صحّحه {{role}}، {{date}}",
+    "leftGroup": "غادر المجموعة",
+    "unknownStudent": "طالب في هذه المدرسة",
+    "recorded": "سُجّل {{name}}: {{status}}.",
+    "corrected": "صُحّح {{name}} إلى: {{status}}.",
+    "failed": "تعذّر تسجيل {{name}}.",
+    "cancelledNotice": "أُلغيت هذه الجلسة: لم يعد ممكنًا تسجيل الحضور أو تصحيحه.",
+    "emptyTitle": "لا يوجد طلاب للتسجيل",
+    "emptyDescription": "لا يوجد طلاب في المجموعة، ولم يُسجَّل أحد في هذه الجلسة.",
+    "noMatch": "لا يوجد طالب يطابق هذا الاختيار.",
+    "error": "تعذّر تحميل الحضور."
+  },
+  "correction": {
+    "title": "تصحيح حضور {{name}}",
+    "description": "من «{{from}}» إلى «{{to}}». يُحفظ السبب في سجل الحضور.",
+    "reason": "السبب",
+    "reasonHint": "{{used}} من {{max}} حرفًا.",
+    "reasonRequired": "أدخل سبب التصحيح.",
+    "confirm": "حفظ التصحيح"
+  },
+  "range": {
+    "sameSurah": "{{surah}} {{from}} – {{to}}",
+    "acrossSurahs": "{{fromSurah}} {{from}} ← {{toSurah}} {{to}}",
+    "surahNumber": "سورة رقم {{number}}",
+    "ayahs_zero": "لا آيات",
+    "ayahs_one": "آية واحدة",
+    "ayahs_two": "آيتان",
+    "ayahs_few": "{{formatted}} آيات",
+    "ayahs_many": "{{formatted}} آية",
+    "ayahs_other": "{{formatted}} آية",
+    "backward": "تنازلي",
+    "unit": {
+      "SURAHS_zero": "لا سور",
+      "SURAHS_one": "سورة واحدة",
+      "SURAHS_two": "سورتان",
+      "SURAHS_few": "{{formatted}} سور",
+      "SURAHS_many": "{{formatted}} سورة",
+      "SURAHS_other": "{{formatted}} سورة",
+      "AYAHS_zero": "لا آيات",
+      "AYAHS_one": "آية واحدة",
+      "AYAHS_two": "آيتان",
+      "AYAHS_few": "{{formatted}} آيات",
+      "AYAHS_many": "{{formatted}} آية",
+      "AYAHS_other": "{{formatted}} آية",
+      "QUARTERS_zero": "لا أرباع",
+      "QUARTERS_one": "ربع واحد",
+      "QUARTERS_two": "ربعان",
+      "QUARTERS_few": "{{formatted}} أرباع",
+      "QUARTERS_many": "{{formatted}} ربعًا",
+      "QUARTERS_other": "{{formatted}} ربع",
+      "PAGES_zero": "لا صفحات",
+      "PAGES_one": "صفحة واحدة",
+      "PAGES_two": "صفحتان",
+      "PAGES_few": "{{formatted}} صفحات",
+      "PAGES_many": "{{formatted}} صفحة",
+      "PAGES_other": "{{formatted}} صفحة",
+      "LINES_zero": "لا أسطر",
+      "LINES_one": "سطر واحد",
+      "LINES_two": "سطران",
+      "LINES_few": "{{formatted}} أسطر",
+      "LINES_many": "{{formatted}} سطرًا",
+      "LINES_other": "{{formatted}} سطر"
+    }
+  },
+  "study": {
+    "readOnly": "يضع معلم المجموعة التكليفات ويسجّلها أثناء الجلسة، وتظهر هنا كما سُجّلت.",
+    "scheduledTitle": "المقرر لهذه الجلسة",
+    "scheduledEmpty": "لم يُقرَّر شيء لهذه الجلسة.",
+    "definedTitle": "المحدد للجلسة التالية",
+    "definedDescription": "ما حدده المعلم أثناء هذه الجلسة للجلسة التالية للمجموعة.",
+    "definedEmpty": "لم يُحدَّد شيء للجلسة التالية.",
+    "recordsTitle": "المسجّل في هذه الجلسة",
+    "wholeGroup": "المجموعة كلها",
+    "cancelled": "أُلغي",
+    "match": {
+      "yes": "مطابق للتكليف",
+      "no": "مختلف عن التكليف",
+      "none": "لا يوجد تكليف"
+    },
+    "memorization": {
+      "scheduledDescription": "الحفظ المقرر قبل بدء هذه الجلسة.",
+      "recordsDescription": "ما حفظه كل طالب، وهل هو مطابق تمامًا للتكليف.",
+      "recordsEmpty": "لم يُسجَّل حفظ في هذه الجلسة.",
+      "error": "تعذّر تحميل الحفظ."
+    },
+    "revision": {
+      "scheduledDescription": "المراجعة المقررة قبل بدء هذه الجلسة.",
+      "recordsDescription": "ما راجعه كل طالب، وهل هو مطابق تمامًا للتكليف.",
+      "recordsEmpty": "لم تُسجَّل مراجعة في هذه الجلسة.",
+      "error": "تعذّر تحميل المراجعة."
+    }
+  },
+  "evaluations": {
+    "readOnly": "يسجّل معلم المجموعة الدرجات. لا يظهر إلا الطلاب الذين لهم تقييم.",
+    "category": {
+      "MEMORIZATION": "الحفظ",
+      "REVISION": "المراجعة",
+      "PERFORMANCE": "الأداء",
+      "TAJWEED": "التجويد"
+    },
+    "score": "{{score}} / {{max}}",
+    "recordedAt": "سُجّل {{date}}",
+    "emptyTitle": "لا توجد تقييمات في هذه الجلسة",
+    "emptyDescription": "لا تُنشأ درجة افتراضية: الطالب بلا تقييم ليس له درجة.",
+    "error": "تعذّر تحميل التقييمات."
+  },
+  "record": {
+    "crumb": "السجل",
+    "role": "سجل الطالب",
+    "nationalId": "الرقم القومي",
+    "group": "المجموعة",
+    "noGroup": "بلا مجموعة",
+    "unnamedGroup": "مجموعة بلا اسم",
+    "profile": "ملف الطالب",
+    "tabsLabel": "أقسام السجل",
+    "tabs": {
+      "attendance": "الحضور",
+      "memorization": "الحفظ",
+      "revision": "المراجعة",
+      "evaluations": "التقييمات",
+      "exams": "الامتحانات"
+    },
+    "unavailableTitle": "هذا الطالب غير متاح",
+    "unavailableDescription": "ربما لا يوجد، أو لا يتبع المدرسة التي تعمل فيها.",
+    "backToStudents": "العودة إلى الطلاب",
+    "error": "تعذّر تحميل الطالب."
+  },
+  "history": {
+    "sortLabel": "الترتيب",
+    "sort": {
+      "-scheduledStart": "الأحدث أولًا",
+      "scheduledStart": "الأقدم أولًا"
+    },
+    "count_zero": "لا سجلات",
+    "count_one": "سجل واحد",
+    "count_two": "سجلان",
+    "count_few": "{{formatted}} سجلات",
+    "count_many": "{{formatted}} سجلًا",
+    "count_other": "{{formatted}} سجل",
+    "separator": " · ",
+    "unknownGroup": "مجموعة في هذه المدرسة",
+    "recordedOn": "سُجّل {{date}}",
+    "attendance": {
+      "empty": "لم يُسجَّل حضور بعد.",
+      "error": "تعذّر تحميل الحضور.",
+      "corrected": "صحّحه {{role}}"
+    },
+    "memorization": {
+      "empty": "لم يُسجَّل حفظ بعد.",
+      "error": "تعذّر تحميل الحفظ."
+    },
+    "revision": {
+      "empty": "لم تُسجَّل مراجعة بعد.",
+      "error": "تعذّر تحميل المراجعة."
+    },
+    "evaluations": {
+      "empty": "لا توجد تقييمات بعد.",
+      "error": "تعذّر تحميل التقييمات."
+    }
+  }
+}

@@ -1,0 +1,1084 @@
+# QSMS Frontend Architecture
+
+This document describes how the codebase is organized and the rules that keep it that way.
+Where a rule is enforced by tooling, the tool is named.
+
+## 1. Architecture pattern
+
+**Feature-based modular monolith.** QSMS is one deployable application for every role. Inside it,
+business capabilities (auth, schools, students, attendance, …) are isolated **feature modules**
+that own their UI, logic and data access. They sit on a shared, business-agnostic foundation.
+
+- **One app for all roles.** Roles are expressed through routing, layouts and (later) permissions.
+  Roles never get separate apps or duplicated features.
+- **Features are organized by business responsibility**, not by role or technical layer.
+  A feature used by several roles is written once and reused.
+- **Dependencies flow in one direction:** `app → features → shared`.
+
+```text
+          ┌──────────────────────────────┐
+          │  src/app  (composition)      │  providers, router, layouts, config
+          └──────────────┬───────────────┘
+                         │ registers routes, composes
+          ┌──────────────▼───────────────┐
+          │  src/features/<name>         │  business modules
+          │  (talk to each other only    │
+          │   through index.ts)          │
+          └──────────────┬───────────────┘
+                         │ uses
+          ┌──────────────▼───────────────┐
+          │  shared layer                │  components, hooks, lib, services,
+          │  (knows nothing about        │  stores, types, utils, constants,
+          │   features or app)           │  locales, styles
+          └──────────────────────────────┘
+```
+
+## 2. Folder structure
+
+```text
+qsms-frontend/
+├── public/                     static files served as-is (favicon)
+├── scripts/
+│   └── create-feature.mjs      feature scaffolding (npm run feature:create)
+├── tests/
+│   ├── e2e/                    Playwright specs (*.spec.ts)
+│   ├── integration/            Vitest tests across modules (*.test.tsx)
+│   └── setup/                  vitest.setup.ts, test-utils.tsx
+├── src/
+│   ├── app/
+│   │   ├── providers/          AppProviders, QueryProvider, ThemeProvider, I18nProvider
+│   │   ├── router/             index.tsx, routes.ts, route-config.ts, RouteErrorBoundary.tsx
+│   │   ├── layouts/            RootLayout (future: public layout, app shell)
+│   │   ├── pages/              app-level pages: HomeRedirect, NotFoundPage
+│   │   ├── config/             app.config.ts
+│   │   └── App.tsx
+│   ├── assets/{images,icons,fonts}/
+│   ├── components/
+│   │   ├── ui/                 primitives: Button, inputs, FormField, Alert, Stepper, Combobox…
+│   │   ├── shared/             app-level components reused across features
+│   │   └── feedback/           PageLoader, ErrorState
+│   ├── features/
+│   │   ├── auth/               sign-in, session lifecycle, role/entity context, devices, passwords
+│   │   ├── reference-data/     public lookups: administrative geography, organization lookup
+│   │   └── public-creation/    organization registration, school submission
+│   ├── hooks/                  useLanguage, useTheme
+│   ├── lib/
+│   │   ├── api/                Swagger envelopes, pagination, error messages
+│   │   ├── axios/              HTTP client, interceptors, HttpError, auth bridge
+│   │   ├── query/              QueryClient factory, defaults, query-key factory
+│   │   ├── env/                validated environment access
+│   │   ├── i18n/               i18next instance, language config, document sync
+│   │   ├── theme/              theme types, resolution, document application
+│   │   ├── forms/              Zod resolver re-export, Zod message localization
+│   │   ├── router/             lazyRoute helper (usable by features)
+│   │   └── utils/              cn(), logger
+│   ├── locales/{en,ar}/        <namespace>.json translation resources + index.ts
+│   ├── services/               shared application services (empty for now)
+│   ├── stores/                 global Zustand stores (theme.store.ts)
+│   ├── styles/                 globals.css (Tailwind entry), theme.css (tokens)
+│   ├── types/                  vite-env.d.ts, i18next.d.ts
+│   ├── utils/                  storage.ts
+│   ├── constants/              storage-keys.ts
+│   └── main.tsx
+├── index.html                  includes the pre-paint theme/direction script
+├── .env.example  .editorconfig  .gitignore  .nvmrc  .prettierignore
+├── eslint.config.js  prettier.config.js
+├── tsconfig.json  tsconfig.app.json  tsconfig.node.json
+├── vite.config.ts  vitest.config.ts  playwright.config.ts
+├── package.json
+├── README.md
+└── ARCHITECTURE.md
+```
+
+Additions to the baseline structure, and why:
+
+| Addition                                   | Reason                                                                                               |
+| ------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
+| `src/app/pages/`                           | App-level pages that belong to no feature (404, temporary placeholder)                               |
+| `src/app/router/RouteErrorBoundary.tsx`    | Router error handling                                                                                |
+| `src/lib/{env,i18n,theme,forms,router}/`   | Infrastructure for each concern. It is in `lib` so features can use it without importing `app`       |
+| `tsconfig.app.json`, `tsconfig.node.json`  | Browser code and Node tooling need different `lib`/`types`. The root `tsconfig.json` references both |
+| `vitest.config.ts`, `playwright.config.ts` | Test runner configuration                                                                            |
+| `index.html`                               | Vite entry document                                                                                  |
+| `scripts/create-feature.mjs`               | Creates new features in the standard structure                                                       |
+| `features/<name>/routes.ts`                | Second public entry point of a feature, used only by the router (see §4)                             |
+
+## 3. Directory responsibilities
+
+| Directory                        | Owns                                                                        | Must not contain                                |
+| -------------------------------- | --------------------------------------------------------------------------- | ----------------------------------------------- |
+| `app/`                           | Bootstrapping: providers, router, layouts, app config, feature registration | Business logic; anything other code imports     |
+| `features/<name>/`               | Everything for one business capability                                      | Imports of other features' internals            |
+| `components/ui/`                 | Presentational primitives (Tailwind + Radix)                                | HTTP, services, server state, business rules    |
+| `components/shared/`             | App-level composites used by 2+ features                                    | Feature-specific business logic                 |
+| `components/feedback/`           | Loading, error and empty states                                             | Data fetching                                   |
+| `lib/`                           | Configuration and wrappers for third-party libraries                        | Business logic, React screens                   |
+| `services/`                      | Truly shared, business-agnostic services                                    | Feature-specific logic (put it in the feature)  |
+| `stores/`                        | Global client state (theme today; later e.g. sidebar state)                 | Server data, feature-specific state             |
+| `hooks/`                         | Hooks that several features use                                             | Feature-specific hooks                          |
+| `types/`, `utils/`, `constants/` | Definitions that are genuinely shared                                       | Feature-specific definitions, catch-all modules |
+| `locales/`                       | Translation JSON per language and namespace                                 | Code other than the resource index              |
+| `styles/`                        | Tailwind entry, theme tokens, base layer                                    | Component styles (use utilities in JSX)         |
+
+**Rule of thumb:** code starts inside the feature that needs it. Move it to the shared layer only
+when a second feature needs it, and remove anything feature-specific when you move it.
+
+## 4. Feature module conventions
+
+```text
+src/features/<feature-name>/       kebab-case, named after the business capability
+├── api/          HTTP calls with http.get/post/… from @/lib/axios (thin, typed)
+├── components/   feature UI components
+├── hooks/        hooks, including TanStack Query hooks (useThings, useCreateThing)
+├── pages/        route-level components, default export, lazy-loaded
+├── schemas/      Zod schemas (forms, payload validation) + inferred types
+├── services/     feature business logic that is not React and not HTTP
+├── stores/       feature-local Zustand stores (only if really needed)
+├── types/        feature types
+├── utils/        feature helpers
+├── constants/    feature constants, route paths, query keys
+├── routes.ts     RouteObject[] for this feature (router-only entry point)
+└── index.ts      public API for other features
+```
+
+**Data flow inside a feature:** `pages → components → hooks (TanStack Query) → api → @/lib/axios`.
+Components never call Axios directly.
+
+**Two public entry points:**
+
+- `index.ts` holds what other features may use. It is kept small and deliberate.
+- `routes.ts` holds route objects. Only `src/app/router/route-config.ts` imports it. It is
+  separate so that registering routes never pulls a feature's components into the main bundle.
+
+Tests sit next to the code they test (`thing.utils.test.ts`). Translations for a feature go in
+`src/locales/{en,ar}/<feature-name>.json`.
+
+## 5. Dependency rules
+
+1. `app` composes the application and registers features. **Nothing imports from `app`.**
+2. Features may depend on the shared layer (`components`, `hooks`, `lib`, `services`, `stores`,
+   `types`, `utils`, `constants`, `locales`).
+3. Features must not import another feature's internals: `@/features/x/components/…` is forbidden.
+4. Cross-feature use goes through the public `@/features/x` (index.ts) only.
+5. Shared code must not import features and must not contain feature business logic.
+6. `components/ui` must not touch infrastructure (Axios, services, TanStack Query).
+7. No circular dependencies. Following rules 1 to 6 makes cycles between layers impossible.
+   Inside a module, keep imports one-way (for example `api` never imports `hooks`).
+8. No duplicated functionality. Check `lib/` and the shared layer before writing a helper.
+9. No giant shared utility modules. Use one focused file per concern (`storage.ts`, `cn.ts`),
+   never `utils/index.ts` catch-alls.
+10. Import style: use `@/…` across module boundaries and relative `./…` inside a module
+    (inside a feature, or inside one `lib/<x>` folder).
+
+**Enforcement (ESLint `no-restricted-imports`, `eslint.config.js`):**
+
+| Files                  | Forbidden imports                                                         |
+| ---------------------- | ------------------------------------------------------------------------- |
+| all `src/**`           | `@/features/*/*` except `@/features/*/routes`                             |
+| `src/features/**`      | the above + `@/app/**`                                                    |
+| shared layers          | `@/features/**`, `@/app/**`                                               |
+| `src/components/ui/**` | the above + `axios`, `@/lib/axios`, `@/services`, `@tanstack/react-query` |
+
+Relative imports that cross feature folders (`../../other-feature/…`) are not caught by the
+linter and are forbidden by convention. Use `@/` across modules.
+
+## 6. Routing architecture
+
+React Router 7 in data mode (`createBrowserRouter`).
+
+- `routes.ts` holds app-level path constants (`ROUTES`). Feature paths live in the feature.
+  Build URLs with `generatePath`.
+- `route-config.ts` holds the route tree and the **feature registry** (`featureRoutes`). It is the
+  only file that changes to register a feature.
+- `index.tsx` creates the router and exports `<AppRouter />`.
+- **Lazy loading:** every page is a separate chunk via `lazy: lazyRoute(() => import('./pages/XPage'))`.
+  Page modules use a default export. `HydrateFallback` shows `PageLoader` while the first route loads.
+- **Error handling:** the root route's `ErrorBoundary` (`RouteErrorBoundary`) catches render and
+  loader errors, including failed chunk downloads after a deployment, and offers a reload.
+  404 responses render `NotFoundPage`. Unknown paths hit the `*` route.
+- **Session gate:** every feature route renders inside `AuthBootstrap` (a pathless layout route),
+  which restores the stored session once before any guard decides where the user may go.
+- **Guards** (from the auth feature, used as layout routes):
+  `GuestOnlyRoute` (sign-in, recovery: a signed-in user moves on), and
+  `RequireAuth allow={[…steps]}` (signed-out users go to `/login?redirect=…`; signed-in users who
+  still owe a step are sent to it). See §17.
+- **Future integration:** the authenticated application shell becomes a pathless layout route in
+  `route-config.ts` wrapping the business feature routes, under `RequireAuth allow={['ready']}`.
+
+## 7. State management strategy
+
+| State kind                                                | Tool                           | Where                     |
+| --------------------------------------------------------- | ------------------------------ | ------------------------- |
+| Server data (anything fetched or mutated)                 | **TanStack Query**             | feature `hooks/` + `api/` |
+| Global client/UI state (theme, sidebar)                   | **Zustand**                    | `src/stores/`             |
+| Feature client state shared across a feature's components | **Zustand**                    | `features/<name>/stores/` |
+| Form state                                                | **React Hook Form**            | the form component        |
+| URL state (filters, page, tab)                            | **React Router** search params | the page                  |
+| Local component state                                     | `useState` / `useReducer`      | the component             |
+
+**Use Zustand only for client-owned state.** Never copy server data into a Zustand store. That
+creates two sources of truth and stale data. If the value comes from the backend, it belongs in
+TanStack Query. If it is shareable via URL, keep it in the URL.
+
+**Zustand conventions** (see `stores/theme.store.ts`):
+
+- One store per concern, file `<name>.store.ts`, hook `use<Name>Store`.
+- `create<State>()(devtools(persist(…)))`. Add `persist` only when the state must survive reloads,
+  and use `partialize` to store only durable fields. `devtools` is enabled in development only.
+- Name actions `<store>/<action>` for Redux DevTools.
+- Consumers subscribe with selectors (`useThemeStore((s) => s.preference)`), never the whole store.
+- Expose a friendly hook in `hooks/` when consumers need derived behavior (`useTheme`).
+
+**TanStack Query conventions** (`src/lib/query`):
+
+- Defaults: `staleTime` 60 s, `gcTime` 5 min, no refetch on window focus, refetch on reconnect,
+  mutations never retried. Queries retry up to 2 times for network/5xx/408/429 and never for other 4xx.
+- `STALE_TIME` presets (`none`, `short`, `default`, `long`, `static`) choose freshness per query.
+- **Query keys** come from `createQueryKeys('<scope>')`, defined once per feature in
+  `constants/query-keys.ts`. The hierarchy (`all → lists → list(params)`, `all → details → detail(id)`)
+  makes invalidation precise.
+- `QueryCache`/`MutationCache` log failures centrally. UI handles errors per query.
+
+## 8. HTTP client infrastructure
+
+`src/lib/axios` holds generic HTTP only: no endpoints, no token storage, no feature types.
+`src/lib/api` adds the platform-wide contract documented in Swagger (success/error envelopes,
+pagination) on top of it.
+
+- `createHttpClient()` sets `baseURL` and `timeout` from env and `Accept: application/json`.
+  `httpClient` is the shared instance.
+- `http.get/post/put/patch/delete<T>()` are typed helpers that return `response.data`.
+- **Request interceptor:** sets `Accept-Language` from `<html lang>` (the API localizes messages
+  and geography names from it), an `X-Request-Id` for tracing, and `Authorization: Bearer` from
+  the registered auth bridge (skipped for requests with `skipAuth: true`).
+- **Response interceptor:** normalizes every failure into **`HttpError`**
+  (`kind`, `status`, plus the API's stable `code`, localized `serverMessage`, `fieldErrors`,
+  `details`, `requestId`, `retryAfterSeconds`). On `401 ACCESS_TOKEN_EXPIRED/INVALID` it asks the
+  bridge for a new token and retries the request once; other session failures (`401` after retry,
+  `403 ACCOUNT_INACTIVE`, `403 PASSWORD_CHANGE_REQUIRED`) are reported to the bridge.
+- **Auth bridge (`lib/axios/auth-bridge.ts`):** lib cannot import features, so the auth feature
+  registers `{ getAccessToken, recoverFromUnauthorized, handleAuthFailure }` at startup
+  (`initAuth()` in `App.tsx`). The client stays testable without any auth.
+- **Envelope helpers (`lib/api`):** `api.get/getPage/post/postNoContent/deleteNoContent` unwrap
+  `data` (and `meta` for pages); `fetchAllPages()` loads short paginated reference lists.
+- **Error messages:** `getErrorMessage(error)` returns, in order: our wording for codes the UI
+  explains (`common:errors.codes.<CODE>`), the API's localized message, then a message per failure
+  kind (offline, timeout, rate-limited with seconds, server). Field errors go onto form fields with
+  `applyServerFieldErrors()` (`lib/forms`), including business codes mapped to a field.
+
+## 9. Internationalization architecture
+
+- **Languages:** `en` (LTR, fallback) and `ar` (RTL). Configuration is in `src/lib/i18n/config.ts`.
+- **Resources:** `src/locales/<lang>/<namespace>.json`, bundled statically and registered in
+  `src/locales/index.ts`. `common` is the shared namespace. Features add their own namespace
+  named after the feature. English is the source of truth: `satisfies typeof enCommon` fails the
+  build if Arabic is missing a key.
+- **Type-safe keys:** `src/types/i18next.d.ts` types `t()` against the English resources.
+- **Initial language:** the saved choice (`localStorage['qsms.language']`), then `VITE_DEFAULT_LANGUAGE`.
+- **Switching:** `useLanguage().setLanguage(lang)` calls `changeLanguage()`, which changes the
+  language and saves it.
+- **Synchronization (`I18nProvider`):** on every change, before paint, it sets `<html lang>` and
+  `<html dir>`, updates Radix `Direction.Provider` (so Radix components flip correctly), and
+  localizes Zod's built-in messages (`applyZodLocale`).
+- **No flash:** an inline script in `index.html` applies the saved `lang`/`dir` before React loads.
+- Number, date and currency formatting should use `Intl.*` with the active language.
+
+## 10. Theme architecture
+
+- **Preferences:** `light`, `dark`, `system` (default). Stored in the Zustand `useThemeStore` and
+  persisted to `localStorage['qsms.theme']`. Only the preference is saved.
+- **Resolution (`ThemeProvider`):** resolves `system` with `prefers-color-scheme`, follows OS
+  changes live, and applies the result to `<html>` as the `dark` class, `data-theme` and
+  `color-scheme`. The resolved value is also exposed as `useTheme().resolvedTheme`.
+- **Tokens:** `src/styles/theme.css` defines semantic CSS variables (`--background`, `--primary`,
+  `--muted-foreground`, …) on `:root` (light) and `.dark`. It maps them to Tailwind with
+  `@theme inline`.
+- **No flash:** the same inline script in `index.html` applies the saved theme before first paint.
+- The full palette, typography scale and component tokens belong to the Design System phase.
+
+## 11. Tailwind CSS v4 conventions
+
+- **Setup:** the official `@tailwindcss/vite` plugin and CSS-first configuration. `globals.css`
+  starts with `@import 'tailwindcss'`. **There is no `tailwind.config.js`.** Tokens go in `@theme`.
+- **Dark mode:** `@custom-variant dark (&:where(.dark, .dark *))`, driven by the class.
+  Semantic tokens already switch with the theme, so `dark:` is only needed for exceptions.
+- **Use semantic tokens** (`bg-surface`, `text-muted-foreground`, `border-border`), never raw
+  palette colors (`bg-indigo-600`) in components.
+- **RTL/LTR: use logical utilities.** `ms-*`/`me-*` instead of `ml-*`/`mr-*`; `ps-*`/`pe-*`;
+  `start-*`/`end-*` instead of `left-*`/`right-*`; `text-start`/`text-end`; `rounded-s-*`/`rounded-e-*`;
+  `border-s`/`border-e`. Use `rtl:`/`ltr:` variants only for true exceptions (for example
+  `rtl:rotate-180` on directional icons).
+- **Mobile-first:** unprefixed utilities target mobile. Add `sm: md: lg: xl:` upward.
+  Use `min-h-dvh` rather than `h-screen`.
+- **Class composition:** `cn()` from `@/lib/utils/cn` (clsx + tailwind-merge). The Prettier plugin
+  sorts classes, including inside `cn()`/`clsx()`.
+- **No parallel styling systems:** no CSS Modules, styled-components or Emotion. Custom CSS is
+  limited to tokens and the base layer.
+- **Fonts:** `--font-sans` switches to an Arabic-optimized stack under `:lang(ar)`. Self-hosted
+  font files go in `src/assets/fonts/` (Design System phase).
+
+## 12. Forms
+
+React Hook Form handles form state and Zod handles validation:
+
+```ts
+// features/<name>/schemas/thing.schema.ts
+export const thingSchema = z.object({ title: z.string().min(1) });
+export type ThingFormValues = z.infer<typeof thingSchema>;
+
+// features/<name>/components/ThingForm.tsx
+import { zodResolver } from '@/lib/forms';
+const form = useForm({ resolver: zodResolver(thingSchema), defaultValues: { title: '' } });
+```
+
+- One schema per form in the feature's `schemas/`. Types are inferred, never duplicated.
+- Zod's built-in messages follow the UI language automatically. Custom messages should be
+  translation keys that the UI resolves with `t()`.
+
+## 13. Testing strategy
+
+| Level       | Tool                           | Location                       | Scope                                      |
+| ----------- | ------------------------------ | ------------------------------ | ------------------------------------------ |
+| Unit        | Vitest                         | next to code: `*.test.ts(x)`   | pure logic, hooks, components in isolation |
+| Integration | Vitest + React Testing Library | `tests/integration/*.test.tsx` | modules together (providers, router)       |
+| End-to-end  | Playwright                     | `tests/e2e/*.spec.ts`          | real browser against the production build  |
+
+- `tests/setup/vitest.setup.ts` registers jest-dom matchers, cleans the DOM and storage after
+  each test, and polyfills `matchMedia`/`scrollTo` for jsdom.
+- `tests/setup/test-utils.tsx` provides `renderWithProviders()`, which uses the real
+  `AppProviders` with a fresh, no-retry `QueryClient`.
+- HTTP is tested with a custom Axios `adapter`. No real network calls in unit or integration tests.
+- Playwright runs on a mobile (Pixel 7) and a desktop project. `webServer` builds and serves the app.
+- Query by role and accessible name. Use `data-testid` only when no accessible query exists.
+
+## 14. Naming conventions
+
+| Item                     | Convention                          | Example                            |
+| ------------------------ | ----------------------------------- | ---------------------------------- |
+| Feature folders          | kebab-case                          | `student-groups/`                  |
+| React components / pages | PascalCase `.tsx`, named export     | `ErrorState.tsx`                   |
+| Route page modules       | PascalCase + `Page`, default export | `NotFoundPage.tsx`                 |
+| Hooks                    | camelCase `use*`                    | `useLanguage.ts`                   |
+| Zustand stores           | `<name>.store.ts`, `use<Name>Store` | `theme.store.ts`                   |
+| Zod schemas              | `<name>.schema.ts`, `<name>Schema`  | `thing.schema.ts`                  |
+| Other modules            | kebab-case `.ts`                    | `query-client.ts`, `http-error.ts` |
+| Types / interfaces       | PascalCase, no `I` prefix           | `ThemePreference`                  |
+| Constants                | `UPPER_SNAKE_CASE`                  | `STORAGE_KEYS`, `ROUTES`           |
+| Tests                    | `*.test.ts(x)`; e2e `*.spec.ts`     | `env.test.ts`                      |
+| Translation keys         | nested camelCase                    | `feedback.notFoundTitle`           |
+| Storage keys             | `qsms.<name>`                       | `qsms.theme`                       |
+
+**Imports:** type-only imports use `import type` / inline `type` (enforced by
+`@typescript-eslint/consistent-type-imports` and `verbatimModuleSyntax`). Order imports as
+external packages, then `@/…`, then relative, with blank lines between groups.
+
+## 15. Creating and registering a feature
+
+1. **Scaffold:** `npm run feature:create -- attendance`. This creates the standard folders,
+   `index.ts` and `routes.ts`.
+2. **Build inside the feature:** schemas, then `api/`, then query hooks (keys from
+   `createQueryKeys('attendance')` in `constants/`), then components, then pages.
+3. **Declare routes** in `features/attendance/routes.ts`:
+
+   ```ts
+   export const routes: RouteObject[] = [
+     { path: 'attendance', lazy: lazyRoute(() => import('./pages/AttendancePage')) },
+   ];
+   ```
+
+4. **Register** in `src/app/router/route-config.ts`:
+
+   ```ts
+   import { routes as attendanceRoutes } from '@/features/attendance/routes';
+   export const featureRoutes: RouteObject[] = [...attendanceRoutes];
+   ```
+
+5. **Translations (optional):** add `src/locales/{en,ar}/attendance.json` and register the
+   namespace in `src/locales/index.ts`.
+6. **Expose** only what other features need from `index.ts`.
+7. Run `npm run validate`.
+
+## 16. Configuration reference
+
+- **TypeScript:** `strict` plus `noUncheckedIndexedAccess`, `noImplicitOverride`,
+  `noImplicitReturns` (app), `noUnused*`, `verbatimModuleSyntax`, `erasableSyntaxOnly`.
+  Alias `@/*` → `src/*` is defined in tsconfig and in `vite.config.ts`.
+- **ESLint:** flat config with `typescript-eslint` type-checked rules, React Hooks,
+  React Refresh, the boundary rules above, and `eslint-config-prettier` last.
+- **Prettier:** single quotes, semicolons, trailing commas, 100 columns, and the Tailwind
+  class-sorting plugin.
+- **Environment:** `src/lib/env` (Zod-validated). See README.
+
+## 17. Authentication (feature `auth`)
+
+All contracts come from Swagger tags "Authentication" and "Password recovery".
+
+**Tokens and storage.** Login and refresh return a short-lived JWT access token and an opaque,
+single-use refresh token (`POST /auth/refresh { refreshToken }` rotates both). There is no cookie
+mode and no "current user" endpoint, so the client keeps the session itself:
+`services/token-storage.ts` stores `{ tokens, user, roles, role/entity context }` in
+`localStorage['qsms.auth.session']`, validated with Zod on read (a corrupt entry is discarded).
+Trade-off: storage is readable by script on this origin, so XSS hygiene and a strict CSP at
+deployment are required. Logout and every terminal failure clear it.
+
+**Lifecycle (`services/session-manager.ts`, the only writer of `stores/auth.store.ts`):**
+
+| Event                                         | Behaviour                                                                                                                                                                                                             |
+| --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| App start                                     | `AuthBootstrap` → `bootstrapSession()`: no usable stored session → signed out; otherwise one refresh, which also reloads roles and context. Offline/5xx → keep the stored session.                                    |
+| Outgoing request                              | Token expiring within 30 s → refresh first.                                                                                                                                                                           |
+| `401 ACCESS_TOKEN_EXPIRED/INVALID`            | Refresh once, retry once.                                                                                                                                                                                             |
+| Concurrent refreshes                          | One in-flight promise per tab + Web Locks across tabs; inside the lock the stored pair is re-read and adopted if another tab already rotated it (a reused refresh token revokes the session: `REFRESH_TOKEN_REUSED`). |
+| Refresh `409 SESSION_CONCURRENT_MODIFICATION` | Retried once, as Swagger advises.                                                                                                                                                                                     |
+| Refresh `401` / `403 ACCOUNT_INACTIVE`        | Session cleared; sign-in shows the reason.                                                                                                                                                                            |
+| `403 PASSWORD_CHANGE_REQUIRED`                | `mustChangePassword` set; guards route to the change-password page.                                                                                                                                                   |
+| Other tab signs in/out/rotates                | `storage` event mirrors it.                                                                                                                                                                                           |
+| Logout / logout-all / revoke current device   | API call (best effort for logout), then local clear and `queryClient.clear()`.                                                                                                                                        |
+
+**The auth flow (`utils/auth-flow.ts → getAuthStep`)**, in the backend's order:
+`change-password` (everything else answers 403 until done) → `select-role` (several roles,
+`activeRole` null) → `select-entity` (`selectionRequired`, or an entity-bound role with no active
+entity) → `ready`. Guards and post-login navigation are derived from this single function.
+
+**Role vs entity.** Two levels, two calls. The role belongs to the session (`switch-role`);
+`availableEntities` are those of the ACTIVE role only, so entities are shown after the role is
+chosen. One valid entity is selected by the backend (`autoSelected`); several require
+`switch-entity`; none blocks the role with an empty state (nothing is invented). Entity names are
+resolved from public endpoints only (organization lookup, administrative units); schools have no
+public name endpoint, so they show a short reference plus their organization.
+
+**Screens:** `/login`, `/forgot-password` (phone → OTP → new password), `/select-context`,
+`/account`, `/account/sessions` (my devices, revoke, sign out everywhere), `/account/change-password`.
+
+## 18. Public creation (features `public-creation` and `reference-data`)
+
+- `POST /organizations` and `POST /schools/submissions` accept an optional token. The forms adapt:
+  signed out → name, phone, password (a new account is created); signed in → the account's phone,
+  read-only, and no password. A signed-in organization registration refreshes the session
+  afterwards so the new `ORGANIZATION_MANAGER` role appears.
+- A school submission is **PENDING**: the success screen says no access exists until the
+  organization's manager approves it; nothing is granted client-side.
+- **Geography:** both requests require `administrativeUnitId` = the last formal administrative
+  unit (`nextStep = ENTER_LOCALITY`), so the address picker uses the administrative module
+  (`/countries` → `/countries/{id}/administrative-units` → `/administrative-units/{id}/children`…),
+  labels each level with the real division type from the API, and shows the free-text locality
+  only at the end. The older `/geography/*` endpoints return governorates, which neither request
+  accepts, so they are not used.
+- `reference-data` owns these public lookups (+ `GET /organizations/lookup`, all pages) because
+  both `auth` (entity names) and `public-creation` need them. Geography query keys include the
+  language: names are localized by the API.
+- Multi-step forms (`WizardFrame`): per-step validation with `trigger()`, data kept across steps,
+  a review step, server field errors mapped back to the right step, double submission blocked.
+
+## 19. Design system (current scope)
+
+- **Tokens** (`styles/theme.css`): deep green primary, gold reserved for line work, cool
+  green-tinted neutrals; dark mode is a separate palette. Semantic utilities only
+  (`bg-surface`, `text-muted-foreground`, `border-border`, `shadow-card`).
+- **Type:** IBM Plex Sans + IBM Plex Sans Arabic (one family across scripts, self-hosted via
+  Fontsource); Arabic is preferred under `:lang(ar)`.
+- **Signature element:** the eight-point-star lattice (`components/shared/GeometricPattern`) in
+  the brand panel of `AuthShell`. Nothing else is decorative.
+- **Motion:** only for user-triggered changes (popovers, dialog, step transitions);
+  `prefers-reduced-motion` disables it.
+- **Primitives** (`components/ui`): `Button`, `Input`, `PasswordInput`, `FormField`, `Alert`,
+  `Badge`, `Stepper`, `ConfirmDialog`, `Combobox`. **Shared** (`components/shared`): `AuthShell`,
+  `BrandMark`, `PreferenceControls`.
+
+### Combobox
+
+One searchable select for every list (`components/ui/Combobox.tsx`), built on Radix Popover:
+single or multiple selection; Arabic-aware matching (diacritics, alef/ya/ta-marbuta variants,
+hidden `keywords`) with highlighted matches; keyboard support (arrows, Home/End, PageUp/PageDown,
+Enter, Escape, type-to-open); loading, error-with-retry, empty and no-results states; clear button;
+custom option rendering; incremental rendering (60 options per batch) for long lists; optional
+server-side search via `onSearchChange` + `filter="none"`. Accessibility: the search input is a
+`combobox` controlling a `listbox` with `aria-activedescendant`; focus stays in the input.
+
+## 20. App shell and active context (Organization Manager, phase 1)
+
+**Shell (`app/layouts/AppShell.tsx`).** Every signed-in business area renders inside it: a sidebar
+(collapsible on desktop, remembered in `stores/shell.store.ts`; a drawer from the inline-start
+edge below `lg`), a header with breadcrumbs, the context switcher, language/theme controls and
+the account menu, and the page in `<main>` (with a skip link). The sidebar lists only the pages of
+the ACTIVE role (`app/layouts/navigation.ts`); each later phase adds its items there.
+
+**Routing and guards.** `/org/*` is wrapped by `RequireAuth allow={['ready']}` (password changed,
+role and entity chosen), then `RequireRole role="ORGANIZATION_MANAGER" entityKind="ORGANIZATION"`.
+A signed-in user with another active role sees an explanation, with a "switch to this role" link
+when they hold it. `/` (`HomeRedirect`) sends a ready session to its role's home
+(`app/router/role-home.ts`): `/org` for an Organization Manager, `/account` for roles whose area
+does not exist yet. Pages declare `handle.crumb` (a translation key) for the breadcrumbs.
+
+**Role and entity switching (`features/auth/components/ContextSwitcher.tsx`).** Two separate
+lists, as in the API: the account's roles (`POST /auth/switch-role`) and the active role's
+`availableEntities` (`POST /auth/switch-entity`), labelled with `AvailableEntity.name`. Entities of
+other roles are only known after switching to that role, which the switcher says. Nothing
+changes locally until the backend answers: the confirmed `ActiveRoleResult` replaces the session
+context (`applySessionContext`), and in the same tick the user is sent to `/`, which picks the new
+home. While that navigation loads, `RequireRole` shows a loader rather than a wrong-role message.
+
+**One active organization.** The only organization id the area may send comes from
+`useActiveOrganizationId()`, read from the confirmed session (never from the URL). Query keys
+start with that id, and every switch clears the whole query cache, so data of two organizations
+can never be on screen together.
+
+**Shared UI added:** `PageContainer`, `PageHeader`, `Dialog`, `Sheet`, `DropdownMenu`,
+`Popover`, `Tooltip`, `DataTable` (TanStack Table, server-paged), `Pagination`, `Skeleton`,
+`StatusBadge`, `EmptyState`, `Toaster` + `toast` (`stores/toast.store.ts`), and an in-page variant
+of `ErrorState`. `DataTable` and `Pagination` have no screen yet; the first list screens will use them.
+
+## 21. Organization dashboard (Organization Manager, phase 2)
+
+`/org` (index route of the area, `pages/OrganizationDashboardPage.tsx`) is the Organization
+Manager's home; the profile stays at `/org/organization`. Everything on it is for the session's
+ACTIVE organization only, from four endpoints:
+
+| Section                        | Endpoint                                                                 | Fields shown                                                                                         |
+| ------------------------------ | ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
+| Key figures: schools, requests | `GET /organizations/{id}/dashboard`                                      | `schools.total`, `schools.active`, `schoolRequests.pending`                                          |
+| Key figures: students, groups  | `GET /organizations/{id}/statistics`                                     | `studentsCount`, `groupsCount` (ACTIVE in ACTIVE schools)                                            |
+| Schools by status              | `GET /organizations/{id}/dashboard`                                      | `schools.active/pending/inactive/rejected` (share = count / `total`)                                 |
+| School requests                | `GET /schools?filter[status]=PENDING&sort=-createdAt&pageSize=5`         | `name`, `code`, `administrativeUnit.name`, `villageName`, `applicantName`, `createdAt`, `meta.total` |
+| Recent activity                | `GET /audit-logs?filter[organizationId]={id}&sort=-timestamp&pageSize=6` | `actorName` (`actorUserId` null → "System"), `action`, `entityType`, `timestamp`                     |
+
+**Scoping.** The id comes from `useActiveOrganizationId()` (confirmed session, never the URL).
+The two organization endpoints answer 403 for any other id; `/schools` and `/audit-logs` are
+scoped server-side to the active entity, and the audit call also names the organization. Query
+keys are `['organizations', id, 'dashboard', section]`, and a switch clears the whole cache and
+remounts the page, so nothing of the previous organization can stay on screen.
+
+**States.** Each section has its own query (stale time 30 s), skeleton, empty state and error
+with a retry; a failed source shows "Not available", never 0. A 403 `ACCESS_DENIED` /
+`ORGANIZATION_NOT_FOUND` shows the shared `OrganizationUnavailable` page. The header's Refresh
+refetches every dashboard query at once (`useRefreshDashboard`).
+
+**Not yet linked.** School requests and Activity log are listed under "Sections" without
+a link until their phases ship (`ShortcutsPanel`); add the route there and in
+`app/layouts/navigation.ts`.
+
+## 22. Schools (Organization Manager, phase 3)
+
+`features/schools` owns `/org/schools` (list), `/org/schools/new` (add) and
+`/org/schools/:schoolId` (details), registered as children of the area's shell route. The area's
+route map stays in `features/organizations/constants/routes.ts` (`ORGANIZATION_ROUTES.SCHOOLS`,
+`.school(id)`), so the dashboard links to schools without importing the schools feature.
+
+| Capability                       | Endpoint                                                                                                                                       | UI                                                                                     |
+| -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| List, search, filter, sort, page | `GET /schools` (`search`, `filter[status]`, `filter[administrativeUnitId]` + `filter[includeDescendants]=true`, `sort`, `page`, `pageSize=20`) | List page; state in the URL (`q`, `status`, `area`, `sort`, `page`)                    |
+| Details                          | `GET /schools/{id}`                                                                                                                            | Details page (location, record)                                                        |
+| Add                              | `POST /schools` (`organizationId` = active organization)                                                                                       | Add page; starts PENDING                                                               |
+| Deactivate / reactivate          | `POST /schools/{id}/deactivate` · `/reactivate`                                                                                                | ACTIVE → INACTIVE, INACTIVE → ACTIVE, with confirmation                                |
+| Change address                   | `PUT /schools/{id}/administrative-unit`                                                                                                        | Dialog; units of the school's country down to the last formal level (not for REJECTED) |
+| Current manager, history         | `GET /schools/{id}/manager` · `/manager/history`                                                                                               | Read-only section                                                                      |
+
+**Manager operations** (appoint, end) were added in phase 5 (§24). The API has no
+operation to rename a school, change its locality, or delete it, so the UI offers none.
+
+**Scoping.** The organization id comes from the session only (`useActiveOrganizationId`), leads
+every key (`['schools', orgId, …]`), and is the `organizationId` of `POST /schools`. The URL holds
+only the school id and list filters. The list never uses another organization's page as a
+placeholder; a school answered with 403, 404, or with another `organizationId` is shown as
+"not available". After a change the API's school replaces the cached details, and the lists and
+the dashboard counts of the same organization are refetched.
+
+**Shared pieces.** `LocationFields` gained `showCountry` / `showLocality` and is exported, with
+`GpsField` and the address/GPS schemas, from `features/public-creation`; `lib/api` gained `api.put`;
+`lib/utils/format-date` gained `formatDate`.
+
+### No sideways scrolling on phones and tablets
+
+Below `lg` nothing scrolls horizontally. `DataTable` renders its rows as stacked cards there (first
+column as the card title, the others as labelled values; `hooks/useMediaQuery` with
+`COMPACT_LAYOUT_QUERY`) and as a real table from `lg` up, without a scroll wrapper. Long names wrap
+(`PageHeader` title, table cells, detail rows), `Pagination` and header actions wrap, and the shell's
+`<main>` is `min-w-0`. The e2e helper `tests/e2e/layout.ts` fails a test if the document or ANY inner
+scroll container is wider than its box, on the mobile, tablet and desktop projects.
+
+## 23. School requests (Organization Manager, phase 4)
+
+A school request IS a PENDING school (Swagger), so the workflow reuses the schools feature's API,
+types, keys and hooks. Pages: `/org/school-requests` (list) and `/org/school-requests/:schoolId`
+(review). The dashboard's pending requests open the review page; "View all requests" and the
+"School requests" shortcut open the list.
+
+| Operation   | Endpoint                                                                 | Body                                                        | Answer                               | UI                                                         |
+| ----------- | ------------------------------------------------------------------------ | ----------------------------------------------------------- | ------------------------------------ | ---------------------------------------------------------- |
+| List        | `GET /schools?filter[status]=PENDING` (+ `search`, area, `sort`, `page`) | —                                                           | page of `School`                     | Status fixed by the page; oldest first by default          |
+| Details     | `GET /schools/{id}`                                                      | —                                                           | `School`                             | Request, location                                          |
+| Approve     | `POST /schools/{id}/approve`                                             | none                                                        | `SchoolApproval { school, manager }` | Confirmation; the requester (if any) becomes manager       |
+| Reject      | `POST /schools/{id}/reject`                                              | `{ reason }` (required, 1–500 after trim)                   | `School` (REJECTED, final)           | Dialog with a validated reason                             |
+| Correct GPS | `PATCH /schools/{id}/gps`                                                | `{ gps: { latitude, longitude, accuracyMeters } }` (≤ 20 m) | `School`                             | Device reading only (`GpsField`); the address is untouched |
+
+All three operations are offered only while the school is PENDING (the API answers 422 otherwise:
+`SCHOOL_INVALID_STATUS_TRANSITION`, `SCHOOL_GPS_LOCKED`). Buttons are disabled while a request is
+in flight, so nothing is sent twice. On success the API's school replaces the cached details, the
+lists and dashboard counts of the organization are refetched (and, after an approval, the school's
+manager). When a review is refused because the school changed meanwhile, the school and lists are
+reloaded, so the page shows its real state. A school answered with 403/404 or with another
+`organizationId` is neither shown nor acted on.
+
+**Not offered (no API):** re-opening a rejected request, editing a request's name or locality,
+typing coordinates by hand (the API needs a real accuracy, which only a device reading provides).
+
+### Clickable rows
+
+`DataTable` takes `getRowHref`: the whole row (table) or card (phones and tablets) shows a pointer
+and opens that address on click; Ctrl/⌘-click or the middle button opens a new tab. Clicks on the
+row's own links and buttons, and clicks that end a text selection, are left alone. Each row still
+holds a real link to the same page, which keyboard and screen reader users follow. `DataTable`
+therefore renders inside the router.
+
+## 24. Managers and assignments (Organization Manager, phase 5)
+
+| Capability               | Endpoint                                                                                                                                     | UI                                                                                |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| Candidates               | `GET /organizations/{id}/users?search=` (ACTIVE accounts linked to the organization, by name or phone, not paginated)                        | `OrganizationUserPicker` (organizations feature): server search from 2 characters |
+| Appoint a school manager | `PUT /schools/{id}/manager` `{ userId }` (ACTIVE school without a manager)                                                                   | School details → manager section → "Assign manager"                               |
+| End a school manager     | `DELETE /schools/{id}/manager`                                                                                                               | "End assignment" with confirmation (the account stays)                            |
+| Region managers          | `GET /organizations/{id}/region-managers` (active, by name), `/history`, `POST` `{ userId, administrativeUnitId }`, `DELETE /{assignmentId}` | `/org/region-managers` (`features/region-managers`)                               |
+
+**Rules followed from the contract.** A school has at most one manager: there is no replace,
+the current one is ended first (`409 SCHOOL_ALREADY_HAS_MANAGER`). Eligibility is never guessed:
+any linked account is offered and the operation answers `SCHOOL_MANAGER_NOT_ELIGIBLE` /
+`REGION_MANAGER_NOT_ELIGIBLE`. Region areas are any non-terminal unit of the organization's country
+(terminal ones are disabled; the API checks `ADMINISTRATIVE_UNIT_NOT_ASSIGNABLE` and overlaps,
+`REGION_ASSIGNMENT_OVERLAP`). Region assignments carry ids only; names come from the users list
+and areas from `GET /administrative-units/{id}`; a person not in the list shows "Account not listed".
+
+**Not built:** an organization teachers directory (`GET /teachers/organizations/{id}`): it has no
+search and lists teachers only, while appointments accept any linked account through the users
+endpoint, which the API documents for this purpose.
+
+## 25. Reports and activity log (Organization Manager, phase 6)
+
+Swagger 0.73.0. Reports of an Organization Manager always cover the **active organization only**;
+`administrativeUnitId` narrows (to that unit and every unit below it) and never widens.
+
+| Route                                                   | Endpoint                                    | Paging                                        |
+| ------------------------------------------------------- | ------------------------------------------- | --------------------------------------------- |
+| `/org/reports`                                          | hub (no call)                               | –                                             |
+| `/org/reports/payment`                                  | `GET /reports/payment` (`/csv`, `/xlsx`)    | none: every row, no page params               |
+| `/org/reports/attendance`                               | `GET /reports/attendance` (`/csv`, `/xlsx`) | none                                          |
+| `/org/reports/memorization` · `revision` · `evaluation` | `GET /reports/{kind}` (`/csv`, `/xlsx`)     | `page`, `pageSize=20`; totals cover every row |
+| `/org/reports/student`                                  | `GET /reports/student?studentId=`           | paged sections                                |
+| `/org/reports/group`                                    | `GET /reports/group?groupId=`               | paged roster                                  |
+| `/org/reports/teacher`                                  | `GET /reports/teacher?teacherId=`           | paged groups                                  |
+| `/org/activity-log` (`?record={id}` opens an entry)     | `GET /audit-logs`, `GET /audit-logs/{id}`   | `page`, `pageSize=20`                         |
+
+**Filters (`features/reports/utils/report-query.ts`).** `period` = `THIS_MONTH | LAST_MONTH |
+ACROSS_TIME | CUSTOM`; `startDate`/`endDate` are sent only for `CUSTOM` and only once both are valid
+and in order (otherwise the report waits and says what is missing). `schoolId` is sent only to the five
+aggregated reports; `administrativeUnitId` to every report. The subject pickers use the documented
+selectors: `/reports/schools/{schoolId}/students` and `/groups` (server search), and
+`/teachers/organizations/{orgId}` (no search: all pages are loaded once, then filtered locally).
+
+**Exports.** `GET /reports/{kind}/{csv|xlsx}` with the same query minus `page`/`pageSize` (the file is
+the complete report). Fetched as a Blob through `httpClient`, saved through an object URL with the
+`Content-Disposition` name (fallback `qsms-{kind}-report-{period}.{ext}`). Error bodies arrive as
+Blobs and are parsed back into `HttpError` so the usual messages apply. One export runs at a time.
+
+**Display rules.** Counts are shown exactly as returned (a real 0 is 0). A missing value is never 0:
+a category without scores reads "No scores", an absent exam "No score", an unnamed record a
+neutral label. No percentages, ranks or totals are computed by the client (the teacher report does
+not sum its groups). Every query key starts with `['reports' | 'activity', organizationId]`, and
+placeholder data is only kept within the same organization.
+
+**Activity log.** Filters: action (multi), actor (`OrganizationUserPicker`), school (`SchoolPicker`),
+from/to, sort by timestamp. **Not offered:** module and entity type (no documented values) and
+free-text search (none in the API). Entity type, id and module are shown as stored, left-to-right.
+
+### 25.1 Swagger 0.74.0 update
+
+| Route                           | Endpoint                                 | Notes                                                                                                                                                                         |
+| ------------------------------- | ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/org/reports/parents`          | `GET /reports/parents` (`/csv`, `/xlsx`) | one row per Parent of the active organization; **no period**; `schoolId`, `administrativeUnitId`; `page`, `pageSize=20`; `totals.parents` counts every Parent                 |
+| `/org/reports/parent?parentId=` | `GET /reports/parent` (`/csv`, `/xlsx`)  | `period` (+ dates), `parentId`, `administrativeUnitId`; pages of **children**; each child is a complete `StudentReport`, rendered with the student report's `StudentSections` |
+
+The Parents list is the only documented source of a `parentId`, so the Parent report is opened
+from a row of the list (the whole row is clickable, the name is a link). The id in the address is
+only a request: the API checks it against the active organization (`403 REPORT_SCOPE_FORBIDDEN`).
+The list has no search, sort or period in the contract, so none is offered and nothing is filtered
+or sorted on the client. The exports drop `page`/`pageSize` (the complete report); the Parents
+file has no period in its fallback name.
+
+**Activity log names.** Each record now carries `entityTypeName { ar, en }`, `entityName`,
+`organizationName` and `schoolName`. The table shows the type in the interface language (the stored
+`entityType` only when the label is null), the record name and the school when present; nothing
+replaces a missing name (never the id). The details show every name, or "Not available", and keep
+the stored type, id and module as technical details. The dashboard's recent-activity panel is
+unchanged (it keeps its own labels).
+
+**Not built:** reports for a Region Manager (the frontend has no Region Manager area yet).
+
+## 26. School Manager area (phase 1: foundation and dashboard)
+
+Swagger 0.77.2. The School Manager works in **one school: the session's ACTIVE entity**.
+
+**Routing and guards.** `/school/*` sits next to `/org/*` in `route-config.ts` under the same
+`RequireAuth allow={['ready']}`, then `RequireRole role="SCHOOL_MANAGER" entityKind="SCHOOL"`, then
+the shared `AppShell`. `homeForSession()` sends a ready School Manager with an active school to
+`/school`. A School Manager with several schools picks one first (`select-entity` step); another
+active role sees the "belongs to another role" message, with a switch link when the role is held.
+The sidebar (`navigationFor`) lists only built pages: phase 1 has the dashboard alone.
+
+**Where it lives.** `features/schools` (features are organized by capability, and the dashboard
+endpoint serves both the School Manager and the Organization Manager): `SCHOOL_AREA_ROUTES`
+(`constants/routes.ts`), `useActiveSchoolId()` (`hooks/useActiveSchool.ts`, the ONLY school id the
+area may send, read from the confirmed session, never the URL), `schoolAreaRoutes` (`routes.tsx`).
+Query keys start with that id (`activeSchoolKeys`: `['active-school', schoolId, …]`); a switch
+clears the whole cache.
+
+| Route     | Endpoint                                             | Shown                                                                                                                                    |
+| --------- | ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `/school` | `GET /schools/{id}/dashboard` (`getSchoolDashboard`) | school name, code, status; business `date`; `generatedAt` in `timeZone`; the four `statistics`; `teacherAttendance`, `studentAttendance` |
+
+**Display rules.** Every count, total and percentage is shown as returned; the client computes
+none (the attendance ring draws the API's `presentPercentage` and `absentPercentage`; the rest of the
+ring is "not recorded yet", which has no percentage in the contract). `total = 0` is said in words
+("Nothing to count yet today"), never as 0%. A missing record is pending, never an absence, and the
+page says so. The business date is the API's `date` (formatted as a calendar date, never shifted by
+the browser) and the time is `generatedAt` read in the API's `timeZone` (`formatCalendarDate`,
+`formatTimeInZone` in `lib/utils/format-date`; `formatPercent` in `lib/utils/format-number`).
+
+**States.** Loading skeleton; a failure with no data shows the error and a retry (never zeros); a
+failed refresh keeps the last figures with a warning that names the time they are from. `403
+ACCESS_DENIED`, `404 SCHOOL_NOT_FOUND`, an answer for another school, or no active school show
+`ActiveSchoolUnavailable` (choose another school). `401` and `403 ACCOUNT_INACTIVE` are handled by
+the global auth bridge (refresh once, or end the session).
+
+**Not built in phase 1:** every other School Manager module (students, teachers, parents, groups,
+schedules, sessions, attendance recording, memorization, revision, evaluations, exams,
+subscriptions, payments, Excel import, reports, activity log, notifications). Their endpoints exist
+in Swagger; they belong to later phases and have no navigation entry.
+
+## 27. People of the school (School Manager, phase 2)
+
+Swagger 0.77.2. Three features, one per capability: `features/students`, `features/parents`,
+`features/teachers`. Dependencies run one way: `students → parents` (the Parent picker, the Parent's
+card and address) and every feature → `schools` (`SCHOOL_AREA_ROUTES`, `useActiveSchoolId`,
+`activeSchoolKeys`). `parents` reads a Parent's children itself (`GET /students/parents/{id}`), so it
+never imports `students`.
+
+| Route                                       | Endpoints (all SCHOOL_MANAGER per `x-authorization`)                                                                                                                    |
+| ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/school/students` · `/new` · `/:studentId` | `GET /students/schools/{schoolId}`, `POST /students`, `GET`/`PATCH /students/{id}`, `GET /students/{id}/history`, `POST /students/{id}/{deactivate,reactivate,archive}` |
+| `/school/parents` · `/new` · `/:parentId`   | `GET /parents/schools/{schoolId}`, `POST /parents`, `GET`/`PATCH /parents/{id}`, `DELETE /parents/{id}/schools/{schoolId}`, `GET /students/parents/{parentId}`          |
+| `/school/teachers` · `/new` · `/:teacherId` | `GET /teachers/schools/{schoolId}`, `POST /teachers`, `GET /teachers/{id}`, `DELETE /teachers/{id}/schools/{schoolId}`                                                  |
+
+**Scope.** The school id sent (path or body) is always `useActiveSchoolId()`; query keys start with
+it (`['students' | 'parents' | 'teachers', schoolId, …]`). A record is shown only when it belongs to the
+active school (`student.schoolId`, `parent.schoolIds`, `teacher.schoolIds`), because the API also
+serves the caller's other schools; otherwise (or on 403/404) `UnavailableRecord` is shown. A Parent's
+children are filtered to the active school. `?parent=` on the student form only preselects a Parent
+of the active school's list.
+
+**Lists.** Only what each endpoint supports: page and `sort=createdAt|-createdAt` for Parents and
+Teachers (the name lives on the account and cannot be sorted or searched), plus `filter[status]` and
+`sort` by `createdAt`, `joinDate` or `fullName` for students. No list has a search in the API, so none
+is offered. Page, sort and filters live in the URL (`hooks/useListSearchParams`).
+
+**Registration.** Parents and Teachers: a three-part name (`accountNameSchema`), a phone, and for a
+Parent an optional locality (the area is the school's). `accountCreated` decides the message: a new
+account signs in with the phone and its last four digits and must change the password; a reused
+account (same name) is unchanged. No password is ever shown. Business codes go on their field
+(`*_IDENTITY_CONFLICT`, `*_ORGANIZATION_CONFLICT`, `*_ACCOUNT_INACTIVE`, `*_ALREADY_LINKED_TO_SCHOOL`
+→ phone). Students: the Parent is chosen from the active school's Parents (every page loaded, then
+filtered locally: the API has no search); the name is typed as the student's own first name plus
+optional further parts, and the Parent's first and second names are inserted as parts 2 and 3, so
+the documented rule holds by construction; the National ID is 14 digits (Arabic-Indic digits
+converted); an empty join date is sent as `null` (the API uses today, Africa/Cairo).
+
+**Student lifecycle.** ACTIVE → deactivate or archive; INACTIVE → reactivate or archive; ARCHIVED is
+read-only (no edit, no action). Each transition takes an optional reason (≤ 500). `PATCH` sends only the
+changed name and/or join date. The Parent, school and National ID never change (V1), so no
+relationship editing exists. A refused change (`STUDENT_INVALID_STATUS_TRANSITION`, `STUDENT_ARCHIVED`,
+concurrent change) reloads the student. History is shown newest first; the API returns the actor's
+id only, so no actor name is shown.
+
+**Not offered (no API):** search in any list, a Parent/Teacher name or phone change, a global
+deactivation or deletion of a Parent or Teacher, a student transfer or Parent change, restoring an
+archived student, and anything about groups (a later phase).
+
+**Shared additions.** `components/shared`: `DetailSection` + `DetailRow`, `UnavailableRecord`;
+`hooks/useListSearchParams` (page, sort and extra filters in the URL); `lib/utils/format-date`:
+`formatCalendarDate(value, language, 'medium')` and `isCalendarDate`; `features/auth`:
+`accountNameSchema` (exactly three parts) and `nameParts`; `features/schools`: `useActiveSchool()`
+(`GET /schools/{id}` of the active school, whose address every Parent takes) and `addressUnits`.
+
+## 28. Groups (School Manager, phase 3)
+
+Swagger 0.77.2. `features/groups` owns groups, membership, the weekly schedule and the (read-only)
+class sessions; `features/quran` owns the surah list. Dependencies: `groups → students, teachers,
+quran, schools`. Neither `students` nor `teachers` imports `groups` (no cycle), so a student's
+periods are read inside the group page (`GET /groups/students/{id}/assignments`, in a dialog).
+Schedules and sessions have no route or menu entry of their own: they are tabs of the group page.
+
+| Route / place             | Endpoints (all SCHOOL_MANAGER per `x-authorization`)                                                                                                      |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/school/groups`          | `GET /groups/schools/{schoolId}` (`filter[status]`, `sort=createdAt\|name`)                                                                               |
+| `/school/groups/new`      | `POST /groups`, `GET /quran/surahs`, `GET /teachers/schools/{schoolId}` (picker)                                                                          |
+| `/school/groups/:groupId` | `GET`/`PATCH /groups/{id}`, `POST /groups/{id}/archive`, `PUT`/`DELETE /groups/{id}/teacher`                                                              |
+| … `?tab=students`         | `GET`/`POST /groups/{id}/students`, `DELETE /groups/{id}/students/{studentId}`, `POST …/{studentId}/move`, `GET /groups/students/{studentId}/assignments` |
+| … `?tab=schedule`         | `GET`/`POST /group-schedules/{id}/slots`, `PATCH`/`DELETE …/slots/{slotId}`, `GET …/slots/history`                                                        |
+| … `?tab=sessions`         | `GET /sessions/groups/{groupId}` (`filter[status]`, `sort=scheduledStart`)                                                                                |
+| … `?tab=history`          | `GET /groups/{id}/history`                                                                                                                                |
+
+**Scope.** Query keys are `['groups', schoolId, …]`; the school sent is `useActiveSchoolId()`; a group
+is shown only when `group.schoolId` is the active school (otherwise, or on 403/404, `UnavailableRecord`),
+and its tabs are not loaded. Sessions not of this group are dropped.
+
+**Rules shown, not re-implemented.** One teacher at most (assign/change/remove; the API checks the
+teacher's other slots: `TEACHER_SCHEDULE_CONFLICT`). One student in one group at a time (the picker lists
+the school's ACTIVE students, every page, minus the current members; `GROUP_STUDENT_ALREADY_ASSIGNED`
+links to the student). Moving needs another ACTIVE group of the school and a reason (≤ 500). One slot per
+weekday (taken days are disabled), `HH:MM` local wall-clock, end after start; a change is a `PATCH` of
+what changed (the API retires the slot and answers its replacement). Archiving is final: the dialog says
+it unassigns every student and retires the schedule; an archived group is read-only.
+
+**Sessions** are created and moved by the system; the only state-changing operation
+(`POST /sessions/{id}/cancel`) is TEACHER-only, so the tab is read-only. Times are shown in
+Africa/Cairo (the API's business zone), dates from `occurrenceDate`.
+
+**Not offered (no API or not SCHOOL_MANAGER):** search in any list, deleting a group or slot history,
+restoring an archived group, creating/starting/cancelling a session, `GET /groups/teacher/{id}` (not
+needed), anything about attendance, memorization, revision, evaluation or exams (later phases).
+
+**Shared additions.** `components/ui/Tabs` (wraps, never scrolls sideways); `lib/utils/format-date`:
+`formatWallClock(hhmm, language)` and `formatTimeInZone(…, { zoneName })`; `features/teachers`:
+`TeacherPicker`, `useSchoolTeachers`; `features/students`: `StudentPicker`, `useActiveSchoolStudents`;
+`features/quran`: `SurahPicker`, `SurahName`, `useSurahs`.
+
+**Swagger update (still 0.77.2, 1 December 2026).** Read fields added to existing operations, all used:
+
+- `GET /groups/schools/{schoolId}` items are `GroupWithSessionState` (`sessionState` required): the
+  list has a "Session now" column (a pulsing `LiveBadge` while OPEN), move targets name it, and the
+  group page links its badge to the Sessions tab.
+- `GET /groups/teacher/{id}` (`groups.group.list-by-teacher`, SCHOOL_MANAGER) feeds the Teacher page
+  (`teachers/components/TeacherGroupsSection`): every page, ACTIVE and ARCHIVED, sorted by name, kept
+  to the active school (the API also returns the caller's other schools). The `teachers` feature reads
+  it itself (its own `TeacherGroup` type, key `['teachers', schoolId, 'groups', teacherId]`), so it
+  never imports `groups`. The removal dialog warns while the Teacher has active groups here.
+- Students (`StudentWithGroup`: `groupId` / `groupName` on the list, `GET /students/{id}` and
+  `GET /students/parents/{parentId}`): a Group column, a Group section on the student page, the group
+  named in the archive dialog (archiving ends the period), the group of each Parent's child, and the
+  Student picker (a student already in a group cannot be added; they are moved from their group).
+  The change operations still answer a plain `Student`, so the known group is kept (cleared on archive).
+- Parents (`ParentWithChildrenCount` on `GET /parents/schools/{schoolId}`): a Children column and the
+  count in the Parent picker.
+
+Invalidation follows the data: group and membership changes refresh `studentKeys.all`, `parentKeys.all`
+and `teacherKeys.allGroups`; archiving a student refreshes `['groups', schoolId]` (the key the groups
+feature owns; `students` cannot import it) and the Teachers' groups.
+
+**Teacher page and the "session now" filter.** The Teacher page is a profile: a header (initials,
+name as `h1`, phone with a call link, registration date, "Teaching now" while one of their groups is in
+session), four figures computed from the answers (active groups, their students, in session now, other
+schools), the groups as cards (in session first; archived on demand), the account card and a separate
+"Remove from this school" card that says when the removal would be refused. The groups list filters by
+session (`?session=OPEN|CLOSED`): the API has no such parameter, so `useGroupListBySession` reads every
+group of the status filter (`groupsApi.every`, 100 per page, the API's sort), filters by `sessionState`
+and pages the result here with the same page size. Lists showing `sessionState` refresh every minute
+while open.
+
+**People pages: one profile layout, this school only.** Teacher, Parent and Student pages share
+`components/shared`: `ProfileHeader` (pattern band, initials from `lib/utils/initials`, role and
+badges, the name as `h1`, a line of facts, actions such as `CallLink`) and `DangerZone` (the removal
+card, with the reason it would be refused now). Teacher and Parent pages: under the header, the cards
+side by side (account; address for a Parent; removal), then what the person has here at full width (a
+Teacher's groups, a Parent's children). Student page: record and history in the main column; group,
+Parent and address on the side. Nothing outside
+the active school is shown: the "other schools" row and figure were removed (`schoolIds` is only used
+to decide whether the record belongs to the active school), and every figure is computed from data
+already kept to this school (`useTeacherGroups`, `useParentChildren`), e.g. the removal warnings.
+
+## 29. Attendance and academic records (School Manager, phase 4)
+
+Swagger 0.77.2. `features/academics` owns attendance, memorization, revision and evaluations for the
+School Manager. Dependencies: `academics → groups, students, teachers, quran, schools`; none of them
+imports `academics`. Its pages belong to a record of another feature, so the app nests them there:
+`groups/routes` and `students/routes` export `createRoutes({ groupChildren | studentChildren })`, and
+`route-config` passes `groupSessionRoutes` and `studentRecordRoutes`. There is no school-wide
+attendance or academic list in the API, so there is no menu entry: a session is opened from its
+group's Sessions tab, a record from the student's page.
+
+| Page                                          | Endpoints (SCHOOL_MANAGER per `x-authorization`)                                                                                                                                                                                                                                                                       |
+| --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/school/groups/:groupId/sessions/:sessionId` | `GET /sessions/{id}`, `GET /groups/{id}`, `GET /groups/{id}/students` (every page), `GET /attendance/sessions/{id}`, `PUT /attendance/sessions/{id}/teacher`, `PUT /attendance/sessions/{id}/students/{studentId}`, `GET /memorization/sessions/{id}`, `GET /revision/sessions/{id}`, `GET /evaluations/sessions/{id}` |
+| `/school/students/:studentId/record`          | `GET /students/{id}`, `GET /attendance/students/{id}`, `GET /memorization/students/{id}/records`, `GET /revision/students/{id}/records`, `GET /evaluations/students/{id}` (`sort=scheduledStart`, paged)                                                                                                               |
+
+**Attendance.** The roster is the group's current students plus anyone with a record here who has
+left since (named through `GET /students/{id}`). A choice is sent at once for ONE subject: a first
+marking without a reason; a change opens a dialog that requires a reason (≤ 500, kept in the API's
+history). `UNCHANGED` sends nothing new. A cancelled session cannot be marked; a former member can only
+be corrected. Refusals caused by a change meanwhile (`ATTENDANCE_CONCURRENT_CHANGE`,
+`…_SESSION_CANCELLED`, `…_STUDENT_NOT_IN_GROUP`, `…_CORRECTION_REASON_REQUIRED`) reload the
+attendance and the session. Success replaces the record, refreshes the student's attendance history
+and the dashboard's attendance counts. The summary counts only what was returned (present, absent,
+not marked); nothing is marked or estimated by the page.
+
+**Memorization, revision, evaluations** are read-only (every write is TEACHER only): scheduled
+assignments, records with the API's `matchesAssignment`, what was set for the next session, and
+scores on the 0–10 scale with the one note. Ranges are shown as the API calculated them (first and
+last ayah with the surah names, ayah count, unit and amount).
+
+**Not offered:** recording a whole class, the Teacher's GPS check-in, assignments, memorization or
+revision records and evaluations (TEACHER only); cancelling a session (TEACHER only); attendance
+correction history (no read endpoint); attendance rates or progress statistics (no endpoint, and
+nothing is computed from partial pages); `GET /memorization/ayahs` and `GET /revision/ayahs` (used only
+to enter ranges); exams, reports, notifications (later modules).
+
+## 30. Exams (School Manager, phase 5)
+
+Swagger 0.77.2, Module 30. `features/exams` owns exams. Dependencies: `exams → groups, students,
+teachers, schools`; `academics → exams` (the student record's Exams tab uses `StudentExamHistory`);
+`exams` imports none of them back. `DateTile` moved to `components/shared` (used by both).
+
+| Page / place              | Endpoints (SCHOOL_MANAGER per `x-authorization`)                                                                                                                                                                                                                         |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `/school/exams`           | `GET /exams/schools/{schoolId}` (`status`, `sort=startAt`, paged)                                                                                                                                                                                                        |
+| `/school/exams/new`       | `POST /exams`                                                                                                                                                                                                                                                            |
+| `/school/exams/:examId`   | `GET`/`PATCH`/`DELETE /exams/{id}`, `POST /exams/{id}/{schedule,cancel,complete,end}`, `PUT /exams/{id}/end-time`, `POST`/`DELETE /exams/{id}/examiners[/{teacherId}]`, `GET /exams/{id}/groups`, `GET /exams/{id}/groups/{groupId}/students`, `GET /exams/{id}/results` |
+| student record, Exams tab | `GET /exams/students/{id}`                                                                                                                                                                                                                                               |
+
+**Lifecycle.** Actions follow the status the API returns (`utils/exam-display.examActions`): edit,
+cancel and delete before STARTED; schedule from DRAFT; change the end time while STARTED; complete
+only STARTED without an end; end only COMPLETED; examiners until ENDED (not CANCELLED). Automatic moves
+(start, completion at the end time) are never simulated: the exam and the list refresh every minute.
+Each action is confirmed with its consequence; refusals caused by a status change reload the exam.
+
+**Times.** Entered and shown in Africa/Cairo (`utils/cairo-time`: wall time ↔ UTC with the zone's
+offset, DST included), sent in UTC.
+
+**Read-only results.** The School Manager reads results and absences; recording a result
+(`POST /exams/{id}/results`) is the assigned examiner's (TEACHER) and is not offered. Nothing is
+ranked, averaged or computed; `maxTotal` is shown as returned.
+
+**Not offered:** `GET /exams/schedule` (PARENT), `GET /exams/assigned` (TEACHER),
+`POST /exams/{id}/results` (TEACHER). The exam has no name in the API, so it is named by its date.
+
+## 31. Subscriptions & payments (School Manager, phase 6)
+
+Swagger 0.77.2, Modules 33 and 34. `features/billing` owns subscriptions, payments and the school's
+Collectors. Dependencies: `billing → students, schools, auth`; nothing imports `billing` back. One
+sidebar item (`nav.billing`) opens the area; its sections are links (`BillingNav`), each with its URL.
+
+| Page                                       | Endpoints (SCHOOL_MANAGER per `x-authorization`)                                                                                                                                                                                                  |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/school/billing`                          | `GET /subscriptions/schools/{schoolId}/groups` (`filter[month]`, `sort=name`, paged), `GET …/groups/{groupId}/students`, `POST …/monthly`, `POST …/students/{studentId}`, `POST /payments/subscriptions/{id}`, `POST /subscriptions/{id}/waive` |
+| `/school/billing/subscriptions`            | `GET /subscriptions/schools/{schoolId}` (`filter[month]`, `filter[status]`, `filter[studentId]`, `sort=month`, paged), record and waive as above                                                                                                  |
+| `/school/billing/subscriptions/:id`        | `GET /subscriptions/{id}`, `GET /payments/schools/{schoolId}?filter[subscriptionId]`, record, waive, `POST /payments/{id}/reverse`                                                                                                                |
+| `/school/billing/payments`                 | `GET /payments/schools/{schoolId}` (`filter[month]`, `filter[status]`, `filter[studentId]`, `filter[subscriptionId]`, `sort=recordedAt`, paged)                                                                                                   |
+| `/school/billing/payments/:id`             | `GET /payments/{id}`, `POST /payments/{id}/reverse`                                                                                                                                                                                               |
+| `/school/billing/collectors`               | `GET`/`POST /subscriptions/schools/{schoolId}/collectors`, `DELETE …/collectors/{userId}`                                                                                                                                                        |
+
+**Months.** A billing month is `YYYY-MM` in Africa/Cairo (`utils/month`). Bulk and single creation
+are for the current month only (the API decides it; nothing is sent). The month stepper never goes
+past the current month. Statistics are shown exactly as returned (`paid`, `unpaid`, `waived`,
+`withoutSubscription`, `total`); a student without a subscription is never shown as unpaid.
+
+**No amounts.** The API has none: no price, currency, balance or total is shown or invented.
+Payments are `CASH` only (`{ method: 'CASH' }`).
+
+**Server truth.** No optimistic update. Every change (and every refusal caused by a change meanwhile,
+e.g. `SUBSCRIPTION_ALREADY_PAID`, `*_CONCURRENT_MODIFICATION`) invalidates `['billing', schoolId]`
+and everything is read again. The Oldest-Unpaid Rule (`OLDER_UNPAID_SUBSCRIPTIONS_EXIST`) and its
+reverse (`NEWER_PAID_SUBSCRIPTIONS_EXIST`) are the API's: the confirmations explain them and the
+refusal is shown as the API states it. Reversed payments stay listed as history.
+
+**People.** Payments carry a student id only: names come from `GET /students/{id}`. "Recorded by"
+is "You" for the signed-in account, the Collector's name when currently linked, otherwise "another
+account" (never guessed). Collector registration reuses the account name/phone schemas; the outcome
+(`accountCreated`) is explained like Teachers', and no password is ever shown. Ending a link affects
+this school only (the account, role and other schools are untouched), and the dialog says so.
+
+**Not offered:** `GET /subscriptions/collectors/me` (SUBSCRIPTION_COLLECTOR only) and any Collector
+portal.
+
+## 32. Reports (School Manager, phase 7)
+
+Swagger 0.77.2, Reports module (Report Modules 37/38; no Module 12 permission id: `x-authorization`
+names the roles and the reporting scope). `features/school-reports` holds the School Manager's pages;
+it reuses the `reports` feature's endpoints, types and presentational parts (tables, figures,
+breakdowns, score bars, the student sections, the CSV/Excel buttons) through its index, and leaves the
+Organization Manager's pages unchanged (one additive change: `StudentSections` takes an optional
+`groupHref`). Dependencies: `school-reports → reports, schools, groups, teachers, parents`; nothing
+depends on it (detail pages link with `SCHOOL_AREA_ROUTES.reportOn`, from `schools`).
+
+| Page                                         | Endpoints (all `GET`, roles include SCHOOL_MANAGER)                                       |
+| -------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `/school/reports` (overview)                 | `/reports/attendance`, `/memorization`, `/revision`, `/evaluation`, `/payment` (totals)   |
+| `/school/reports/{attendance,memorization,revision,evaluation,payment}` | the same, full; `/{kind}/csv`, `/{kind}/xlsx`                |
+| `/school/reports/group?groupId=`             | `/reports/group` (+ csv/xlsx); choice from `GET /groups/schools/{schoolId}`               |
+| `/school/reports/student?studentId=`         | `/reports/student` (+ csv/xlsx); choice from `GET /students/schools/{schoolId}`           |
+| `/school/reports/teacher?teacherId=`         | `/reports/teacher` every page (+ csv/xlsx); choice from `GET /teachers/schools/{schoolId}` |
+| `/school/reports/parents`                    | `/reports/parents` (+ csv/xlsx)                                                           |
+| `/school/reports/parent?parentId=`           | `/reports/parent` every page (+ csv/xlsx); choice from `GET /parents/schools/{schoolId}`  |
+
+**Active school only.** For this role the API's scope is every school the manager actively runs. So
+`schoolId` = the active school is ALWAYS sent where the API takes it (payment, attendance,
+memorization, revision, evaluation, parents); `administrativeUnitId` is never sent. The student and
+group reports are shown only when the answer's `schoolId` is the active school. The teacher and
+parent reports take no `schoolId`: they are read whole (every page, 100 per page, at most 50 pages
+or nothing is shown) and only the active school's stints/children are kept by their documented
+`schoolId`; when anything was set aside, a notice says so and the files are not offered (they would
+include the other school). Keys start with `['school-reports', schoolId]`; placeholders only within
+the same school and report.
+
+**Filters in the address.** `period` (THIS_MONTH default, LAST_MONTH, ACROSS_TIME, CUSTOM with
+`from`/`to`, Africa/Cairo business dates, checked before sending), `group` (the API's `groupId`
+filter of the four learning reports), `page`, and the subject (`studentId`, `groupId`, `teacherId`,
+`parentId`). Every link between reports keeps the period: school → group → student, teacher → group,
+parents → parent → child.
+
+**Exact figures only.** Overview and figures use the API's `totals` (documented to cover every row,
+not the page). Charts (Recharts) are drawn only from complete answers: the payment report's rows
+(one per billing month that has data; months without data are not drawn as zeros) and the attendance
+report's student rows summed per group (the attendance report is never paged). Averages are the
+API's; a missing average is "No scores", never 0. No amount, rate, grade or ranking is created.
+
+**Files.** `GET /reports/{kind}/csv|xlsx` with the report's query minus `page`/`pageSize` (the file is
+the complete report); the file name comes from `Content-Disposition`.
+
+**Not offered:** `GET /reports/schools/{schoolId}/groups|students` (not authorized for this role;
+the school's own lists are used instead), `administrativeUnitId` (refused for this role), and any
+report not in the Reports module (for example exam statistics across a school: the API has none).
+
+## 33. Excel import and activity log (School Manager, phase 8)
+
+Swagger 0.77.2. Two features, each a sidebar item: `excel-import` (`/school/import`, also linked from
+the students list) and `school-activity` (`/school/activity`). Dependencies: `excel-import → schools,
+reports` (the file-name and Blob-error helpers); `school-activity → activity-log, schools, auth,
+teachers, billing`. The Organization Manager's activity log is unchanged; its record dialog now wraps
+an exported `ActivityRecordView` that takes the record query, so each area reads in its own scope.
+
+| Page                                | Endpoints (SCHOOL_MANAGER, permission id)                                          |
+| ----------------------------------- | ---------------------------------------------------------------------------------- |
+| `/school/import`                    | `GET /excel-imports/template?language=ar\|en` (`excel-import.template.download`), `POST /excel-imports/previews?schoolId=` multipart `file` (`excel-import.preview.create`) |
+| `/school/import/:previewId?page=`   | `GET /excel-imports/previews/{id}?page=&pageSize=50` (`…preview.read`), `POST …/{id}/confirm` (`…preview.confirm`), `POST …/{id}/cancel` (`…preview.cancel`) |
+| `/school/activity?action=&actor=&from=&to=&sort=&page=&record=` | `GET /audit-logs` (`audit.log.list`), `GET /audit-logs/{id}` (`audit.log.read`) |
+
+**Import workflow, as the API defines it.** The upload is checked here only for what is documented
+(one `.xlsx`, not empty, ≤ 10 MB); the API validates the content and the 10,000-row limit. Its answer
+is a PENDING preview (nothing written), kept 24 hours; the preview id is in the address (there is no
+list endpoint). The page shows the API's summary, plan (new/existing), every finding with the API's
+own message in the UI language, and the rows paged by the API. "Import" is offered only when
+`canConfirm`; confirming is all or nothing; the page says "imported" only when the API returns
+CONFIRMED with its `result`. Refusals that mean the preview changed (`…NOT_PENDING`, `…STALE`,
+`…COMMIT_FAILED`, `…EXPIRED`, `…CONFIRMATION_BLOCKED`) read it again. After a confirmed import the
+caches of students, parents, teachers, groups, the dashboard and the reports of the school are read
+again. `schoolId` is always the active school; a preview of another school is not shown.
+`EXCEL_IMPORT_MISSING_COLUMNS` / `…DUPLICATE_COLUMNS` show the API's message (it names the columns).
+
+**Activity log.** The API limits a School Manager to the ACTIVE school; `filter[schoolId]` names it
+too. Documented filters only: actions (`filter[action]`), the person (`filter[actorUserId]`: you, the
+school's teachers and collectors by their account id), days (`filter[from]`/`filter[to]`, inclusive,
+UTC, said on the page) and `sort=timestamp|-timestamp`; pages from the API. Entries are a timeline
+grouped by Cairo day; names are the API's (a missing name is said, never replaced by an id). The open
+entry is `?record=`; 404 `AUDIT_RECORD_NOT_FOUND` is a neutral "not available".
+
+**Not offered:** a downloadable error report (no endpoint: findings come inside the preview), a list
+of past previews (no endpoint), `filter[module]` / `filter[entityType]` (no documented values),
+`filter[organizationId]` (meaningless for this role), and the manager/region-manager history endpoints
+(ORGANIZATION_MANAGER only).

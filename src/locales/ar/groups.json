@@ -1,0 +1,346 @@
+{
+  "loading": "جارٍ التحميل…",
+  "status": {
+    "ACTIVE": "نشطة",
+    "ARCHIVED": "مؤرشفة"
+  },
+  "sessionState": {
+    "OPEN": "في جلسة الآن",
+    "CLOSED": "لا جلسة الآن"
+  },
+  "days": {
+    "SATURDAY": "السبت",
+    "SUNDAY": "الأحد",
+    "MONDAY": "الاثنين",
+    "TUESDAY": "الثلاثاء",
+    "WEDNESDAY": "الأربعاء",
+    "THURSDAY": "الخميس",
+    "FRIDAY": "الجمعة"
+  },
+  "fields": {
+    "name": "اسم المجموعة",
+    "learningMode": "طريقة التعلم",
+    "progression": "اتجاه التقدم",
+    "startingSurah": "سورة البداية",
+    "teacher": "المعلم",
+    "student": "الطالب",
+    "targetGroup": "النقل إلى",
+    "day": "اليوم",
+    "startTime": "يبدأ في",
+    "endTime": "ينتهي في"
+  },
+  "learningMode": {
+    "GROUP": {
+      "label": "جماعي",
+      "description": "تكليف واحد لكل طلاب الجلسة."
+    },
+    "INDIVIDUAL": {
+      "label": "فردي",
+      "description": "لكل طالب تكليفه الخاص."
+    }
+  },
+  "progression": {
+    "FORWARD": {
+      "label": "تصاعدي",
+      "description": "تتقدم المجموعة في السور إلى الأمام."
+    },
+    "BACKWARD": {
+      "label": "تنازلي",
+      "description": "تتقدم المجموعة في السور إلى الخلف."
+    }
+  },
+  "form": {
+    "startingSurahHint": "السورة التي تبدأ منها المجموعة.",
+    "teacherHint": "معلم مرتبط بمدرستك، ويمكن تحديده لاحقًا."
+  },
+  "validation": {
+    "learningModeRequired": "اختر طريقة التعلم.",
+    "progressionRequired": "اختر اتجاه التقدم.",
+    "surahRequired": "اختر سورة البداية.",
+    "teacherRequired": "اختر معلمًا.",
+    "studentRequired": "اختر طالبًا.",
+    "targetRequired": "اختر المجموعة المنقول إليها.",
+    "reasonRequired": "أدخل السبب.",
+    "dayRequired": "اختر اليوم.",
+    "time": "أدخل وقتًا.",
+    "endAfterStart": "يجب أن يكون وقت الانتهاء بعد البداية في اليوم نفسه."
+  },
+  "list": {
+    "title": "المجموعات",
+    "description": "مجموعات المدرسة التي تعمل فيها.",
+    "add": "إنشاء مجموعة",
+    "caption": "مجموعات المدرسة",
+    "count_zero": "لا توجد مجموعات",
+    "count_one": "مجموعة واحدة",
+    "count_two": "مجموعتان",
+    "count_few": "{{formatted}} مجموعات",
+    "count_many": "{{formatted}} مجموعة",
+    "count_other": "{{formatted}} مجموعة",
+    "matching_zero": "لا توجد مجموعات مطابقة",
+    "matching_one": "مجموعة واحدة مطابقة",
+    "matching_two": "مجموعتان مطابقتان",
+    "matching_few": "{{formatted}} مجموعات مطابقة",
+    "matching_many": "{{formatted}} مجموعة مطابقة",
+    "matching_other": "{{formatted}} مجموعة مطابقة",
+    "separator": " · ",
+    "filters": {
+      "status": "الحالة",
+      "anyStatus": "أي حالة",
+      "sort": "الترتيب",
+      "clear": "مسح عوامل التصفية",
+      "session": "الجلسة الآن",
+      "sessionChoice": {
+        "ALL": "الكل",
+        "OPEN": "في جلسة",
+        "CLOSED": "بلا جلسة"
+      }
+    },
+    "sort": {
+      "-createdAt": "الأحدث أولًا",
+      "createdAt": "الأقدم أولًا",
+      "name": "الاسم (أ إلى ي)",
+      "-name": "الاسم (ي إلى أ)"
+    },
+    "columns": {
+      "group": "المجموعة",
+      "teacher": "المعلم",
+      "students": "الطلاب",
+      "status": "الحالة",
+      "now": "الجلسة الآن"
+    },
+    "error": "تعذّر تحميل المجموعات.",
+    "emptyTitle": "لا توجد مجموعات بعد",
+    "emptyDescription": "أنشئ أول مجموعة في مدرستك.",
+    "noMatchTitle": "لا توجد مجموعات مطابقة",
+    "noMatchDescription": "لا توجد مجموعة بالحالة المختارة.",
+    "notApplicable": "—",
+    "noMatchSession": {
+      "OPEN": "لا توجد مجموعة في جلسة الآن.",
+      "CLOSED": "كل المجموعات في جلسة الآن."
+    }
+  },
+  "create": {
+    "crumb": "إنشاء",
+    "title": "إنشاء مجموعة",
+    "description": "يجب أن يكون الاسم فريدًا بين مجموعات المدرسة النشطة. يُحدَّد الجدول الأسبوعي من صفحة المجموعة.",
+    "sectionTitle": "المجموعة",
+    "submit": "إنشاء المجموعة",
+    "done": "تم إنشاء {{name}}.",
+    "doneDetail": "أضف طلابها وجدولها الأسبوعي."
+  },
+  "details": {
+    "crumb": "المجموعة",
+    "quranTitle": "إعدادات القرآن",
+    "studentsNow": "الطلاب حاليًا",
+    "createdOn": "أُنشئت في {{date}}",
+    "tabsLabel": "أقسام المجموعة",
+    "tabs": {
+      "students": "الطلاب",
+      "schedule": "الجدول الأسبوعي",
+      "sessions": "الجلسات",
+      "history": "السجل"
+    },
+    "archivedNotice": "هذه المجموعة مؤرشفة. الأرشفة نهائية: يمكن الاطلاع عليها لكن لا يمكن تغييرها.",
+    "unavailableTitle": "هذه المجموعة غير متاحة",
+    "unavailableDescription": "ربما لا توجد، أو لا تتبع المدرسة التي تعمل فيها.",
+    "backToList": "العودة إلى المجموعات",
+    "error": "تعذّر تحميل المجموعة.",
+    "viewSessions": "عرض الجلسات"
+  },
+  "edit": {
+    "open": "تعديل",
+    "title": "تعديل {{name}}",
+    "description": "يسري تغيير طريقة التعلم أو اتجاه التقدم من الآن فصاعدًا ولا يغيّر ما سبق.",
+    "save": "حفظ",
+    "done": "تم حفظ {{name}}.",
+    "nothingChanged": "لم يتغيّر شيء."
+  },
+  "archive": {
+    "open": "أرشفة",
+    "title": "أرشفة {{name}}؟",
+    "description": "لا تُحذف المجموعات أبدًا. الأرشفة تحتفظ بالمجموعة وسجلها.",
+    "finalTitle": "هذا نهائي. وفي الخطوة نفسها:",
+    "students_zero": "لا يوجد طلاب في المجموعة.",
+    "students_one": "يغادر طالب واحد المجموعة (يبقى الطالب وسجله).",
+    "students_two": "يغادر طالبان المجموعة (يبقى الطلاب وسجلاتهم).",
+    "students_few": "يغادر {{formatted}} طلاب المجموعة (يبقى الطلاب وسجلاتهم).",
+    "students_many": "يغادر {{formatted}} طالبًا المجموعة (يبقى الطلاب وسجلاتهم).",
+    "students_other": "يغادر {{formatted}} طالب المجموعة (يبقى الطلاب وسجلاتهم).",
+    "slots": "يُوقف جدولها الأسبوعي ويُحفظ في السجل.",
+    "readOnly": "تصبح المجموعة للاطلاع فقط، ويصبح اسمها متاحًا لمجموعة جديدة.",
+    "reason": "السبب",
+    "confirm": "أرشفة المجموعة",
+    "done": "تمت أرشفة {{name}}."
+  },
+  "reason": {
+    "counter": "{{used}} من {{max}} حرفًا."
+  },
+  "teacher": {
+    "none": "بلا معلم",
+    "assign": "تعيين معلم",
+    "change": "تغيير المعلم",
+    "remove": "إزالة المعلم",
+    "assignTitle": "تعيين معلم لـ {{name}}",
+    "changeTitle": "تغيير معلم {{name}}",
+    "dialogDescription": "للمجموعة معلم واحد من المعلمين المرتبطين بمدرستك. يجب ألا تتعارض مواعيد مجموعات المعلم الجديد الأخرى مع جدول هذه المجموعة.",
+    "assigned": "أصبح {{teacher}} معلم {{name}}.",
+    "removeTitle": "إزالة {{teacher}} من هذه المجموعة؟",
+    "removeDescription": "يمكن أن تبقى المجموعة بلا معلم لفترة، ويُحفظ التغيير في سجلها.",
+    "removed": "أصبحت {{name}} بلا معلم."
+  },
+  "members": {
+    "count_zero": "لا يوجد طلاب في هذه المجموعة",
+    "count_one": "طالب واحد في هذه المجموعة",
+    "count_two": "طالبان في هذه المجموعة",
+    "count_few": "{{formatted}} طلاب في هذه المجموعة",
+    "count_many": "{{formatted}} طالبًا في هذه المجموعة",
+    "count_other": "{{formatted}} طالب في هذه المجموعة",
+    "sortLabel": "الترتيب",
+    "sort": {
+      "assignedAt": "الأقدم انضمامًا أولًا",
+      "-assignedAt": "الأحدث انضمامًا أولًا"
+    },
+    "caption": "طلاب {{name}}",
+    "columns": {
+      "student": "الطالب",
+      "status": "الحالة",
+      "assignedAt": "في المجموعة منذ",
+      "actions": "الإجراءات"
+    },
+    "actionsFor": "إجراءات {{student}}",
+    "add": "إضافة طالب",
+    "addTitle": "إضافة طالب إلى {{name}}",
+    "addDescription": "لا يظهر إلا طلاب مدرستك النشطون. الطالب في مجموعة واحدة في كل وقت: من كان في مجموعة يُنقل منها.",
+    "added": "أصبح {{student}} في {{name}}.",
+    "openStudent": "فتح الطالب",
+    "move": "النقل إلى مجموعة أخرى",
+    "moveTitle": "نقل {{student}}",
+    "moveDescription": "يغادر الطالب {{name}} وينضم إلى المجموعة المختارة في خطوة واحدة.",
+    "moveReason": "السبب",
+    "moveReasonHint": "مطلوب، ويُبلَّغ به أولياء أمور الطالب.",
+    "targetPlaceholder": "اختر مجموعة",
+    "noTargets": "لا توجد مجموعة نشطة أخرى في مدرستك.",
+    "moved": "أصبح {{student}} في {{name}}.",
+    "remove": "إخراج من المجموعة",
+    "removeTitle": "إخراج {{student}} من هذه المجموعة؟",
+    "removeDescription": "يبقى الطالب طالبًا في المدرسة، وتبقى الفترة في سجله.",
+    "removed": "لم يعد {{student}} في {{name}}.",
+    "periods": "سجل المجموعات",
+    "periodsTitle": "مجموعات {{student}}",
+    "periodsDescription": "كل فترات الطالب في المجموعات، الأحدث أولًا.",
+    "noPeriods": "لا توجد فترات بعد.",
+    "unnamedGroup": "مجموعة بلا اسم",
+    "current": "حالية",
+    "periodSince": "منذ {{from}}",
+    "periodRange": "من {{from}} إلى {{to}}",
+    "endReason": {
+      "MANUAL": "أُخرج",
+      "MOVED": "نُقل",
+      "GROUP_ARCHIVED": "أُرشفت المجموعة",
+      "STUDENT_ARCHIVED": "أُرشف الطالب"
+    },
+    "emptyTitle": "لا يوجد طلاب في هذه المجموعة",
+    "emptyDescription": "أضف طلاب مدرستك النشطين إلى هذه المجموعة.",
+    "archivedEmptyTitle": "لا يوجد طلاب",
+    "archivedEmptyDescription": "غادر الطلاب المجموعة عند أرشفتها.",
+    "error": "تعذّر تحميل الطلاب.",
+    "targetStudents_zero": "لا طلاب",
+    "targetStudents_one": "طالب واحد",
+    "targetStudents_two": "طالبان",
+    "targetStudents_few": "{{formatted}} طلاب",
+    "targetStudents_many": "{{formatted}} طالبًا",
+    "targetStudents_other": "{{formatted}} طالب"
+  },
+  "schedule": {
+    "intro": "موعد واحد على الأكثر لكل يوم، بالتوقيت المحلي لمدرستك. ينشئ النظام الجلسات منه.",
+    "weekLabel": "الجدول الأسبوعي",
+    "range": "{{start}} – {{end}}",
+    "add": "إضافة موعد",
+    "addShort": "إضافة",
+    "addFor": "إضافة موعد يوم {{day}}",
+    "noSlot": "لا يوجد موعد",
+    "addTitle": "إضافة موعد أسبوعي",
+    "addDescription": "يتكرر الموعد كل أسبوع في اليوم المختار.",
+    "changeTitle": "تغيير موعد يوم {{day}}",
+    "changeLabel": "تغيير موعد يوم {{day}}",
+    "changeDescription": "يُستبدل الموعد الحالي بموعد جديد، ويبقى القديم في السجل.",
+    "saveChange": "حفظ التغيير",
+    "dayPlaceholder": "اختر يومًا",
+    "dayTaken": "له موعد بالفعل",
+    "rules": "الأوقات بنظام 24 ساعة. إن كان للمجموعة معلم فيجب ألا يتعارض الموعد مع مواعيده في مجموعات أخرى، ويُسمح بالأوقات المتلاصقة.",
+    "added": "أُضيف موعد يوم {{day}}.",
+    "changed": "تغيّر موعد يوم {{day}}.",
+    "nothingChanged": "لم يتغيّر شيء.",
+    "remove": "إزالة الموعد",
+    "removeLabel": "إزالة موعد يوم {{day}}",
+    "removeTitle": "إزالة موعد يوم {{day}}؟",
+    "removeDescription": "يُحفظ الموعد في السجل، ويلغي النظام جلسات هذا الموعد التي لم تبدأ بعد.",
+    "removed": "أُزيل موعد يوم {{day}}.",
+    "pastTitle": "المواعيد السابقة",
+    "pastEmpty": "لا توجد مواعيد سابقة.",
+    "retireReason": {
+      "REPLACED": "استُبدل",
+      "REMOVED": "أُزيل",
+      "GROUP_ARCHIVED": "أُرشفت المجموعة"
+    },
+    "emptyArchived": "لم يكن لهذه المجموعة جدول عند أرشفتها.",
+    "error": "تعذّر تحميل الجدول."
+  },
+  "sessions": {
+    "intro": "ينشئ النظام الجلسات من الجدول الأسبوعي وتنتقل بين حالاتها تلقائيًا. المعلم وحده يمكنه إلغاء جلسة.",
+    "count_zero": "لا توجد جلسات",
+    "count_one": "جلسة واحدة",
+    "count_two": "جلستان",
+    "count_few": "{{formatted}} جلسات",
+    "count_many": "{{formatted}} جلسة",
+    "count_other": "{{formatted}} جلسة",
+    "caption": "جلسات {{name}}",
+    "status": {
+      "SCHEDULED": "مجدولة",
+      "OPEN": "مفتوحة",
+      "IN_PROGRESS": "جارية",
+      "COMPLETED": "مكتملة",
+      "CANCELLED": "ملغاة"
+    },
+    "filters": {
+      "status": "الحالة",
+      "anyStatus": "أي حالة",
+      "sort": "الترتيب",
+      "clear": "مسح عوامل التصفية"
+    },
+    "sort": {
+      "-scheduledStart": "الأحدث أولًا",
+      "scheduledStart": "الأقدم أولًا"
+    },
+    "columns": {
+      "date": "التاريخ والوقت",
+      "status": "الحالة",
+      "teacher": "المعلم"
+    },
+    "teacherNotListed": "معلم لم يعد في هذه المدرسة",
+    "cancelledByTeacher": "ألغاها المعلم: {{reason}}",
+    "cancelledBySystem": "ألغاها النظام.",
+    "cancelledBySlot": {
+      "REPLACED": "ألغاها النظام: تغيّر موعدها قبل أن تبدأ.",
+      "REMOVED": "ألغاها النظام: أُزيل موعدها قبل أن تبدأ.",
+      "GROUP_ARCHIVED": "ألغاها النظام: أُرشفت المجموعة قبل أن تبدأ."
+    },
+    "emptyTitle": "لا توجد جلسات بعد",
+    "emptyDescription": "تظهر الجلسات بعد أن يصبح للمجموعة جدول أسبوعي.",
+    "noMatchTitle": "لا توجد جلسات مطابقة",
+    "error": "تعذّر تحميل الجلسات."
+  },
+  "history": {
+    "title": "السجل",
+    "actions": {
+      "CREATED": "الإنشاء",
+      "UPDATED": "التعديل",
+      "TEACHER_CHANGED": "تغيير المعلم",
+      "ARCHIVED": "الأرشفة"
+    },
+    "reason": "السبب:",
+    "teacherNotListed": "معلم لم يعد في هذه المدرسة",
+    "emptyTitle": "لا يوجد سجل بعد",
+    "error": "تعذّر تحميل السجل."
+  }
+}

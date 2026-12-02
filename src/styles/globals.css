@@ -1,0 +1,32 @@
+/*
+ * Global stylesheet and Tailwind CSS v4 entry point (CSS-first configuration).
+ * There is no tailwind.config.js: tokens live in theme.css under `@theme`.
+ */
+@import 'tailwindcss';
+@import './theme.css';
+
+/* Class-based dark mode: `dark:` utilities apply when <html> has the `dark` class. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  *,
+  ::before,
+  ::after {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    @apply min-h-dvh bg-background font-sans text-foreground antialiased;
+  }
+
+  /* Interactive elements show a pointer; Tailwind v4 preflight defaults to `default`. */
+  button:not(:disabled),
+  [role='button']:not(:disabled) {
+    cursor: pointer;
+  }
+}

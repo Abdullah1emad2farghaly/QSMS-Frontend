@@ -1,0 +1,289 @@
+{
+  "loading": "Loading…",
+  "separator": ", ",
+  "allRowsNote": "Every row of the report.",
+  "pagedRowsNote": "The rows come in pages; the totals above cover them all.",
+  "emptyDescription": "Nothing was recorded for these filters. Try another period or remove a filter.",
+  "unnamed": {
+    "school": "Unnamed school",
+    "person": "Name not recorded",
+    "group": "Unnamed group"
+  },
+  "hub": {
+    "title": "Reports",
+    "description": "Data from the organization you are working in, for the period you choose. Counts only: no grades or rankings are made.",
+    "back": "All reports",
+    "aggregatedTitle": "Across the organization",
+    "aggregatedDescription": "For every school, or narrowed to one school or area.",
+    "detailedTitle": "One student, group or teacher",
+    "detailedDescription": "Everything about one person or group, for the period you choose.",
+    "scopeNote": "Reports only ever cover the organization you are working in. Switch organization to report on another."
+  },
+  "kinds": {
+    "payment": {
+      "title": "Subscriptions and payments",
+      "description": "Subscription statuses and recorded payments per school and billing month. Counts, not amounts."
+    },
+    "attendance": {
+      "title": "Attendance",
+      "description": "Present and absent counts for students and teachers in each group."
+    },
+    "memorization": {
+      "title": "Memorization",
+      "description": "Memorization records by whether they matched the assignment."
+    },
+    "revision": {
+      "title": "Revision",
+      "description": "Revision records by whether they matched the assignment."
+    },
+    "evaluation": {
+      "title": "Evaluations",
+      "description": "How many evaluations, and the average of each category."
+    },
+    "student": {
+      "title": "Student report",
+      "description": "Attendance, memorization, revision, evaluations, exams, subscriptions and groups of one student."
+    },
+    "group": {
+      "title": "Group report",
+      "description": "Every student of one group, with the group's totals and its teacher's attendance."
+    },
+    "teacher": {
+      "title": "Teacher report",
+      "description": "Each group a teacher taught in the period, with their attendance and the group's figures."
+    },
+    "parents": {
+      "title": "Parents",
+      "description": "Every parent linked to the organization’s schools, with their children there."
+    },
+    "parent": {
+      "title": "Parent report",
+      "description": "One parent and the full report of each of their children, for the period you choose."
+    }
+  },
+  "period": {
+    "label": "Period",
+    "start": "From",
+    "end": "To",
+    "completeDates": "Choose both dates of the period to see the report.",
+    "kinds": {
+      "THIS_MONTH": "This month",
+      "LAST_MONTH": "Last month",
+      "ACROSS_TIME": "All time",
+      "CUSTOM": "Custom dates"
+    },
+    "problems": {
+      "invalidDate": "Enter a valid date.",
+      "startAfterEnd": "The end date must be on or after the start date."
+    }
+  },
+  "filters": {
+    "label": "Report filters",
+    "school": "School",
+    "schoolHint": "Leave empty for every school of the organization.",
+    "allSchools": "All schools",
+    "areaHint": "Optional: only the schools of this area and everything below it.",
+    "areaNarrowHint": "Optional: narrow further.",
+    "reset": "Reset filters"
+  },
+  "covered": {
+    "range": "Covers {{from}} to {{to}}",
+    "allTime": "Covers all time",
+    "generated": "produced {{time}}",
+    "currentLinks": "The links as they are now"
+  },
+  "export": {
+    "label": "Download the report",
+    "csv": "CSV",
+    "xlsx": "Excel",
+    "failed": "The file could not be downloaded."
+  },
+  "errors": {
+    "title": "The report could not be produced.",
+    "scope": "The selected school, area or person is outside the organization you are working in.",
+    "notAllowed": "Reports are not available for your current role or organization.",
+    "period": "The period is not valid. Check the dates and try again."
+  },
+  "figures": {
+    "label": "Totals"
+  },
+  "breakdown": {
+    "summary": "{{title}}: {{parts}}"
+  },
+  "columns": {
+    "school": "School",
+    "month": "Month",
+    "person": "Person",
+    "group": "Group",
+    "student": "Student"
+  },
+  "payment": {
+    "paid": "Paid",
+    "unpaid": "Unpaid",
+    "waived": "Waived",
+    "subscriptions": "Subscriptions",
+    "paymentsRecorded": "Payments recorded",
+    "paymentsReversed": "Payments reversed",
+    "reversedHint": "Kept as history",
+    "statusTitle": "Subscriptions by status",
+    "statusDescription": "The statuses recorded now for the billing months of the period.",
+    "noSubscriptions": "No subscriptions in this period.",
+    "rowsTitle": "By school and month",
+    "emptyTitle": "No subscriptions or payments"
+  },
+  "attendance": {
+    "title": "Attendance",
+    "present": "Present",
+    "absent": "Absent",
+    "total": "Recorded",
+    "students": "Students",
+    "teachers": "Teachers",
+    "studentsPresent": "Students present",
+    "studentsAbsent": "Students absent",
+    "teachersPresent": "Teachers present",
+    "teachersAbsent": "Teachers absent",
+    "breakdownTitle": "Present and absent",
+    "noRecords": "No attendance recorded.",
+    "rowsTitle": "By person and group",
+    "emptyTitle": "No attendance recorded",
+    "subjectType": {
+      "STUDENT": "Student",
+      "TEACHER": "Teacher"
+    }
+  },
+  "fulfilment": {
+    "records": "Records",
+    "fulfilled": "Matched the assignment",
+    "notFulfilled": "Did not match",
+    "unscheduled": "Nothing scheduled",
+    "breakdownTitle": "Records by fulfilment",
+    "breakdownDescription": "As stored when each record was made. No score or completion rate is computed.",
+    "noRecords": "No records in this period.",
+    "rowsTitle": "By student and group",
+    "emptyTitle": "No records"
+  },
+  "evaluation": {
+    "evaluations": "Evaluations",
+    "scoresOf": "{{category}} scores",
+    "averagesTitle": "Average per category",
+    "averagesDescription": "Each category on its own 0–10 scale, as computed by the system. There is no overall score.",
+    "rowsTitle": "By student and group",
+    "emptyTitle": "No evaluations"
+  },
+  "scores": {
+    "MEMORIZATION": "Memorization",
+    "REVISION": "Revision",
+    "PERFORMANCE": "Performance",
+    "TAJWEED": "Tajweed",
+    "none": "No scores",
+    "average": "{{average}} of {{max}}",
+    "count_one": "{{formatted}} score",
+    "count_other": "{{formatted}} scores",
+    "label": "{{category}}: average {{average}} of 10",
+    "noneLabel": "{{category}}: no scores"
+  },
+  "cells": {
+    "attendance": "{{present}} of {{total}} present",
+    "fulfilment": "{{fulfilled}} of {{records}} matched"
+  },
+  "subject": {
+    "school": "School",
+    "schoolHint": "The school whose students or groups to list.",
+    "student": "Student",
+    "group": "Group",
+    "teacher": "Teacher",
+    "chooseSchoolFirst": "Choose a school first",
+    "studentPlaceholder": "Choose a student",
+    "groupPlaceholder": "Choose a group",
+    "teacherPlaceholder": "Choose a teacher",
+    "searchName": "Search by name",
+    "searchNameOrPhone": "Name or phone number",
+    "noMatch": "Nothing matches.",
+    "noStudents": "This school has no students.",
+    "noGroups": "This school has no groups.",
+    "noTeachers": "The organization has no teachers.",
+    "chooseStudent": "Choose a school and a student to see their report.",
+    "chooseGroup": "Choose a school and a group to see its report.",
+    "chooseTeacher": "Choose a teacher to see their report.",
+    "studentStatus": {
+      "ACTIVE": "Active",
+      "INACTIVE": "Inactive",
+      "ARCHIVED": "Archived"
+    },
+    "groupStatus": {
+      "ACTIVE": "Active",
+      "ARCHIVED": "Archived"
+    }
+  },
+  "student": {
+    "joined": "Joined",
+    "countedFrom": "Counted from",
+    "sinceJoining": "Since joining",
+    "memorizationRecords": "Memorization records",
+    "revisionRecords": "Revision records",
+    "memorizationTitle": "Memorization",
+    "revisionTitle": "Revision",
+    "subscriptionsTitle": "Subscriptions",
+    "subscriptionsNow": "The status recorded now for each billing month.",
+    "noSubscriptions": "No billing months in this period.",
+    "groupHistoryTitle": "Groups",
+    "noGroups": "No group in this period.",
+    "period": "{{from}} to {{to}}",
+    "periodOpen": "today",
+    "current": "Current"
+  },
+  "exams": {
+    "title": "Exam results",
+    "counts": "Examined in {{examined}}, absent from {{absent}}.",
+    "date": "Date",
+    "outcome": "Result",
+    "score": "Score",
+    "scoreOf": "{{total}} of {{max}}",
+    "noScore": "No score",
+    "none": "No exams in this period.",
+    "examined": "Exams taken",
+    "outcomes": {
+      "EXAMINED": "Examined",
+      "ABSENT": "Absent"
+    }
+  },
+  "group": {
+    "teacher": "Teacher",
+    "noTeacher": "No teacher",
+    "students": "Students",
+    "teacherAttendance": "Teacher's attendance",
+    "rosterTitle": "Students",
+    "rosterDescription": "Everyone assigned to the group during the period. Totals above cover all of them.",
+    "noStudents": "No students in this period."
+  },
+  "teacher": {
+    "schools": "Schools: {{schools}}",
+    "noSchools": "Not linked to a school of this organization now.",
+    "groupsTitle": "Groups taught",
+    "groupsDescription": "One row per time the teacher taught a group in the period.",
+    "noGroups": "No group taught in this period.",
+    "taught": "Taught",
+    "stillTeaching": "Still teaching",
+    "ownAttendance": "Teacher's attendance",
+    "studentsAttendance": "Students' attendance"
+  },
+  "parents": {
+    "parent": "Parent",
+    "children": "Children",
+    "noChildren": "No children listed",
+    "schools": "Schools",
+    "childrenCount": "Children",
+    "total": "Parents",
+    "rowsTitle": "Parents",
+    "rowsDescription": "One row per parent. Only their schools and children in this organization are shown. Open a parent for their report.",
+    "emptyTitle": "No parents",
+    "emptyDescription": "No parent is linked to the schools of these filters."
+  },
+  "parent": {
+    "back": "Parents",
+    "chooseParent": "Open a parent from the Parents report to see their report.",
+    "openList": "Go to the Parents report",
+    "childrenNote": "Their children in this organization. Each child’s report follows.",
+    "noChildren": "No children in this organization."
+  }
+}

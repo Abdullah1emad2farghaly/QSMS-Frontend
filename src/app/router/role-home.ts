@@ -1,0 +1,26 @@
+import { AUTH_ROUTES, type AuthSession } from '@/features/auth';
+import { ORGANIZATION_ROUTES } from '@/features/organizations';
+import { SCHOOL_AREA_ROUTES } from '@/features/schools';
+
+/**
+ * Landing page of a ready session, decided by its ACTIVE role and entity.
+ * Roles without an area of their own yet land on the account page.
+ * Add each role's home here as its area is built.
+ */
+export function homeForSession(session: AuthSession): string {
+  if (
+    session.activeRole === 'ORGANIZATION_MANAGER' &&
+    session.entityKind === 'ORGANIZATION' &&
+    session.activeEntity !== null
+  ) {
+    return ORGANIZATION_ROUTES.HOME;
+  }
+  if (
+    session.activeRole === 'SCHOOL_MANAGER' &&
+    session.entityKind === 'SCHOOL' &&
+    session.activeEntity !== null
+  ) {
+    return SCHOOL_AREA_ROUTES.HOME;
+  }
+  return AUTH_ROUTES.ACCOUNT;
+}
