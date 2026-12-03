@@ -3,6 +3,7 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router';
 
+import { QueryContent } from '@/components/feedback';
 import { PageContainer, UnavailableRecord } from '@/components/shared';
 import { Button, Skeleton } from '@/components/ui';
 import {
@@ -18,7 +19,6 @@ import {
 } from '@/features/quran';
 import { formatNumber } from '@/lib/utils/format-number';
 
-import { QueryContent } from '../components/QueryContent';
 import { TEACHER_AREA_ROUTES } from '../constants/routes';
 
 const navButton =

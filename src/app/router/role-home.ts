@@ -1,5 +1,6 @@
 import { AUTH_ROUTES, type AuthSession } from '@/features/auth';
 import { ORGANIZATION_ROUTES } from '@/features/organizations';
+import { PARENT_AREA_ROUTES } from '@/features/parent-portal';
 import { SCHOOL_AREA_ROUTES } from '@/features/schools';
 import { TEACHER_AREA_ROUTES } from '@/features/teacher-workspace';
 
@@ -29,6 +30,10 @@ export function homeForSession(session: AuthSession): string {
     session.activeEntity !== null
   ) {
     return TEACHER_AREA_ROUTES.HOME;
+  }
+  // The Parent acts in no entity (`entityKind` null): a ready Parent session has its area.
+  if (session.activeRole === 'PARENT') {
+    return PARENT_AREA_ROUTES.HOME;
   }
   return AUTH_ROUTES.ACCOUNT;
 }

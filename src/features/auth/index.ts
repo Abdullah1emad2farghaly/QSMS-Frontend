@@ -18,7 +18,7 @@ export {
   phoneSchema,
   toAsciiDigits,
 } from './schemas/credentials.schema';
-export { initAuth, refreshSession, signOut } from './services/session-manager';
+export { initAuth, onBeforeSignOut, refreshSession, signOut } from './services/session-manager';
 export type {
   AuthSession,
   AvailableEntity,

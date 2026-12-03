@@ -12,6 +12,8 @@ describe('parseEnv', () => {
       VITE_API_TIMEOUT_MS: 15_000,
       VITE_DEFAULT_LANGUAGE: 'en',
       VITE_ENABLE_QUERY_DEVTOOLS: false,
+      VITE_REALTIME_ENABLED: true,
+      VITE_SOCKET_IO_PATH: '/socket.io',
     });
   });
 
@@ -21,11 +23,15 @@ describe('parseEnv', () => {
       VITE_API_TIMEOUT_MS: '5000',
       VITE_DEFAULT_LANGUAGE: 'ar',
       VITE_ENABLE_QUERY_DEVTOOLS: 'true',
+      VITE_REALTIME_ENABLED: 'false',
+      VITE_SOCKET_IO_PATH: '/realtime',
     });
 
     expect(result.VITE_API_TIMEOUT_MS).toBe(5000);
     expect(result.VITE_DEFAULT_LANGUAGE).toBe('ar');
     expect(result.VITE_ENABLE_QUERY_DEVTOOLS).toBe(true);
+    expect(result.VITE_REALTIME_ENABLED).toBe(false);
+    expect(result.VITE_SOCKET_IO_PATH).toBe('/realtime');
   });
 
   it('reports every invalid variable in one error', () => {

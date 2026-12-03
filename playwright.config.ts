@@ -28,6 +28,8 @@ export default defineConfig({
     env: {
       // E2E tests mock every API call with page.route(); no backend is needed.
       VITE_API_BASE_URL: `${baseURL}/api/v1`,
+      // The live notifications channel (Socket.IO) has no mock there; the REST API covers them.
+      VITE_REALTIME_ENABLED: 'false',
     },
   },
 });

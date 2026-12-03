@@ -1,12 +1,12 @@
 import { CalendarClock, GraduationCap, UsersRound, type LucideIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
+import type { SectionQuery } from '@/components/feedback';
 import { Skeleton } from '@/components/ui';
 import type { GroupWithSessionState } from '@/features/groups';
 import { formatNumber } from '@/lib/utils/format-number';
 
 import type { OwnScheduleItem } from '../types/teacher-workspace.types';
-import type { SectionQuery } from './QueryContent';
 
 type FigureId = 'groups' | 'students' | 'weekly';
 

@@ -2,6 +2,7 @@ import { ArrowLeftRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 
+import type { SectionQuery } from '@/components/feedback';
 import { PageContainer } from '@/components/shared';
 import { Alert } from '@/components/ui';
 import { AUTH_ROUTES, useAuth } from '@/features/auth';
@@ -11,7 +12,6 @@ import { hasErrorCode } from '@/lib/axios';
 import { formatNumber } from '@/lib/utils/format-number';
 
 import { MyGroupsSection } from '../components/MyGroupsSection';
-import type { SectionQuery } from '../components/QueryContent';
 import { TeacherWelcome } from '../components/TeacherWelcome';
 import { TeachingAtAGlance } from '../components/TeachingAtAGlance';
 import { TeachingUnavailable } from '../components/TeachingUnavailable';

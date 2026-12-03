@@ -16,8 +16,11 @@ light and dark themes, and is built mobile-first.
 > **attendance with GPS check-in** (Teacher phase 3), **memorization** (Teacher phase 4),
 > **revision** (Teacher phase 5), **evaluations** (Teacher phase 6), **exams as an examiner**
 > (Teacher phase 7), the **Mushaf** reader (Quran phase A) and the Mushaf in memorization and
-> revision (Quran phase B), integrated with the QSMS API v1 (0.77.2). See
-> [ARCHITECTURE.md](./ARCHITECTURE.md) §17–42.
+> revision (Quran phase B), and the Parent's **area and dashboard** (Parent phase 1) and **a child's
+> page with their group and weekly schedule** (Parent phase 2), **attendance** (Parent phase 3),
+> **memorization and revision** (Parent phase 4), **evaluations** (Parent phase 5), **exams** (Parent
+> phase 6) and **reports** (Parent phase 7), and **live notifications (Socket.IO) with Web Push** for every role,
+> integrated with the QSMS API v1 (0.77.2). See [ARCHITECTURE.md](./ARCHITECTURE.md) §17–50.
 
 ## Technology stack
 
@@ -62,13 +65,15 @@ Variables are read from `.env`, `.env.local`, `.env.[mode]` and `.env.[mode].loc
 ([Vite env files](https://vite.dev/guide/env-and-mode)). Only `VITE_*` variables reach the
 browser, and **everything in them is public**, so never put secrets in them.
 
-| Variable                     | Required | Default | Description                                    |
-| ---------------------------- | -------- | ------- | ---------------------------------------------- |
-| `VITE_API_BASE_URL`          | yes      | none    | API base URL **including `/api/v1`**           |
-| `VITE_APP_NAME`              | no       | `QSMS`  | Application display name                       |
-| `VITE_API_TIMEOUT_MS`        | no       | `15000` | Request timeout in milliseconds                |
-| `VITE_DEFAULT_LANGUAGE`      | no       | `en`    | Language before the user picks one (`en`/`ar`) |
-| `VITE_ENABLE_QUERY_DEVTOOLS` | no       | `false` | TanStack Query Devtools (development only)     |
+| Variable                     | Required | Default      | Description                                    |
+| ---------------------------- | -------- | ------------ | ---------------------------------------------- |
+| `VITE_API_BASE_URL`          | yes      | none         | API base URL **including `/api/v1`**           |
+| `VITE_APP_NAME`              | no       | `QSMS`       | Application display name                       |
+| `VITE_API_TIMEOUT_MS`        | no       | `15000`      | Request timeout in milliseconds                |
+| `VITE_DEFAULT_LANGUAGE`      | no       | `en`         | Language before the user picks one (`en`/`ar`) |
+| `VITE_ENABLE_QUERY_DEVTOOLS` | no       | `false`      | TanStack Query Devtools (development only)     |
+| `VITE_REALTIME_ENABLED`      | no       | `true`       | Live notifications over Socket.IO              |
+| `VITE_SOCKET_IO_PATH`        | no       | `/socket.io` | Socket.IO path on the API's origin             |
 
 Variables are validated at startup by `src/lib/env/env.ts`. A missing or invalid value
 fails fast with one error that lists every problem. Application code reads

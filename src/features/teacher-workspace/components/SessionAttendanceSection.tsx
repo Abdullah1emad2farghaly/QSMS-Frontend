@@ -1,6 +1,7 @@
 import { Info } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
+import { QueryContent, type SectionQuery } from '@/components/feedback';
 import { Alert, Skeleton } from '@/components/ui';
 import type { SessionAttendance } from '@/features/academics';
 import { BUSINESS_TIME_ZONE, type ClassSession, type GroupMember } from '@/features/groups';
@@ -9,7 +10,6 @@ import { formatTimeInZone } from '@/lib/utils/format-date';
 
 import { useGroupRoster, useSessionAttendance } from '../hooks/useSessionAttendance';
 import { attendanceRows } from '../utils/attendance-draft';
-import { QueryContent, type SectionQuery } from './QueryContent';
 import { StudentAttendanceSheet } from './StudentAttendanceSheet';
 import { TeacherCheckInCard } from './TeacherCheckInCard';
 

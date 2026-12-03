@@ -10,7 +10,8 @@
     "sections": {
       "organization": "المؤسسة",
       "school": "المدرسة",
-      "teaching": "التدريس"
+      "teaching": "التدريس",
+      "family": "الأسرة"
     },
     "dashboard": "لوحة المتابعة",
     "schools": "المدارس",
@@ -27,6 +28,7 @@
     "mushaf": "المصحف",
     "billing": "الاشتراكات والمدفوعات",
     "import": "استيراد من Excel",
-    "schedule": "الجدول الأسبوعي"
+    "schedule": "الجدول الأسبوعي",
+    "notifications": "الإشعارات"
   }
 }

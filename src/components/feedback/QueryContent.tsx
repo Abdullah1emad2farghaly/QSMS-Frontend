@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Alert, Button } from '@/components/ui';
 import { getErrorMessage } from '@/lib/api';
 
-/** The parts of a TanStack Query result a dashboard section reads. */
+/** The parts of a TanStack Query result a section reads. */
 export interface SectionQuery<TData> {
   data: TData | undefined;
   error: unknown;
@@ -24,7 +24,7 @@ interface QueryContentProps<TData> {
 }
 
 /**
- * The states of one dashboard section, each section on its own: a skeleton
+ * The states of one section of a page, each section on its own: a skeleton
  * while loading, the failure with a retry (never zeros or an empty list in its
  * place), the data, and, when a later refresh fails, the data that was loaded
  * before with a warning that says so.
@@ -35,7 +35,7 @@ export function QueryContent<TData>({
   skeleton,
   children,
 }: QueryContentProps<TData>) {
-  const { t } = useTranslation('teacherWorkspace');
+  const { t } = useTranslation('common');
   const retry = (
     <Button
       variant="secondary"
@@ -44,7 +44,7 @@ export function QueryContent<TData>({
       loading={query.isFetching}
     >
       {query.isFetching ? null : <RotateCw aria-hidden className="size-3.5" />}
-      {t('actions.retry', { ns: 'common' })}
+      {t('actions.retry')}
     </Button>
   );
 
@@ -62,7 +62,7 @@ export function QueryContent<TData>({
   return (
     <>
       {query.isError ? (
-        <Alert tone="warning" title={t('dashboard.stale')} action={retry} className="mb-4">
+        <Alert tone="warning" title={t('feedback.stale')} action={retry} className="mb-4">
           {getErrorMessage(query.error)}
         </Alert>
       ) : null}

@@ -2,6 +2,7 @@ import { ArrowRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 
+import { QueryContent, type SectionQuery } from '@/components/feedback';
 import { Skeleton } from '@/components/ui';
 import type { DayOfWeek } from '@/features/groups';
 import { cn } from '@/lib/utils/cn';
@@ -10,7 +11,6 @@ import { formatWallClock } from '@/lib/utils/format-date';
 import { TEACHER_AREA_ROUTES } from '../constants/routes';
 import type { OwnScheduleItem } from '../types/teacher-workspace.types';
 import { buildWeek } from '../utils/teaching-day';
-import { QueryContent, type SectionQuery } from './QueryContent';
 
 function WeekSkeleton() {
   const { t } = useTranslation('teacherWorkspace');

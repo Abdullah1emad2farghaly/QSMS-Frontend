@@ -12,6 +12,10 @@ export const envSchema = z.object({
   VITE_API_TIMEOUT_MS: z.coerce.number().int().positive().default(15_000),
   VITE_DEFAULT_LANGUAGE: z.enum(['en', 'ar']).default('en'),
   VITE_ENABLE_QUERY_DEVTOOLS: booleanString.default(false),
+  /** Live notifications over Socket.IO (the API's origin). `false` leaves polling and Web Push. */
+  VITE_REALTIME_ENABLED: booleanString.default(true),
+  /** The Socket.IO path on the API's origin (the server's `SOCKET_IO_PATH`). */
+  VITE_SOCKET_IO_PATH: z.string().startsWith('/').default('/socket.io'),
 });
 
 export type ParsedEnv = z.infer<typeof envSchema>;

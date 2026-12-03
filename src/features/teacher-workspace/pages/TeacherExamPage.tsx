@@ -10,7 +10,7 @@ import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams, useSearchParams } from 'react-router';
 
-import { EmptyState } from '@/components/feedback';
+import { EmptyState, QueryContent } from '@/components/feedback';
 import { PageContainer, PageHeader, UnavailableRecord } from '@/components/shared';
 import { Alert, Button, Pagination, Skeleton } from '@/components/ui';
 import {
@@ -26,7 +26,6 @@ import { cn } from '@/lib/utils/cn';
 import { formatNumber } from '@/lib/utils/format-number';
 
 import { ExamResultDialog } from '../components/ExamResultDialog';
-import { QueryContent } from '../components/QueryContent';
 import { RecordLoadError } from '../components/RecordLoadError';
 import { TEACHER_AREA_ROUTES } from '../constants/routes';
 import { useAssignedExam, useExamGroups, useExamPendingStudents } from '../hooks/useTeacherExams';

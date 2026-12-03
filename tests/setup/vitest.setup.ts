@@ -1,13 +1,18 @@
 import '@testing-library/jest-dom/vitest';
 
 import { cleanup, configure } from '@testing-library/react';
-import { afterEach } from 'vitest';
+import { afterEach, vi } from 'vitest';
 
 import { resetSessionManagerForTests } from '@/features/auth/services/session-manager';
 import { useAuthStore } from '@/features/auth/stores/auth.store';
 import { i18n } from '@/lib/i18n';
 
 import { restoreApi } from './fake-api';
+import { resetSockets } from './fake-socket';
+
+// The live notifications channel never touches the network in tests: every
+// `io()` is a FakeSocket that tests drive as the server would (./fake-socket).
+vi.mock('socket.io-client', () => import('./fake-socket'));
 
 // Pages are lazy route chunks. The first test in a file pays for transforming
 // them, which on a busy machine (parallel workers, Windows) can exceed the
@@ -89,6 +94,7 @@ Element.prototype.scrollIntoView = () => undefined;
 afterEach(async () => {
   cleanup();
   restoreApi();
+  resetSockets();
   resetSessionManagerForTests();
   useAuthStore.setState({ status: 'initializing', session: null, signOutReason: null });
   window.localStorage.clear();

@@ -70,8 +70,11 @@ describe('homeForSession', () => {
     ).toBe('/account');
   });
 
+  it('sends a Parent to the parent area (the role acts in no entity)', () => {
+    expect(homeForSession(session({ activeRole: 'PARENT', roles: ['PARENT'] }))).toBe('/parent');
+  });
+
   it('keeps every other role on the account page until its area exists', () => {
     expect(homeForSession(session({ activeRole: 'MAIN_ADMIN' }))).toBe('/account');
-    expect(homeForSession(session({ activeRole: 'PARENT', roles: ['PARENT'] }))).toBe('/account');
   });
 });

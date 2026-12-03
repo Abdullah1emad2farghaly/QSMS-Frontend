@@ -20,6 +20,7 @@ import {
 
 import type { AuthSession } from '@/features/auth';
 import { ORGANIZATION_ROUTES } from '@/features/organizations';
+import { PARENT_AREA_ROUTES } from '@/features/parent-portal';
 import { SCHOOL_AREA_ROUTES } from '@/features/schools';
 import { TEACHER_AREA_ROUTES } from '@/features/teacher-workspace';
 
@@ -51,7 +52,11 @@ export interface NavItem {
 export interface NavSection {
   id: string;
   /** Key in the `shell` namespace. */
-  labelKey: 'nav.sections.organization' | 'nav.sections.school' | 'nav.sections.teaching';
+  labelKey:
+    | 'nav.sections.organization'
+    | 'nav.sections.school'
+    | 'nav.sections.teaching'
+    | 'nav.sections.family';
   items: NavItem[];
 }
 
@@ -129,6 +134,25 @@ export function navigationFor(session: AuthSession): NavSection[] {
           { to: TEACHER_AREA_ROUTES.SCHEDULE, labelKey: 'nav.schedule', icon: CalendarDays },
           { to: TEACHER_AREA_ROUTES.EXAMS, labelKey: 'nav.exams', icon: ClipboardCheck },
           { to: TEACHER_AREA_ROUTES.MUSHAF, labelKey: 'nav.mushaf', icon: BookOpen },
+        ],
+      },
+    ];
+  }
+  if (session.activeRole === 'PARENT') {
+    // Only built pages are listed; later Parent phases add theirs here.
+    return [
+      {
+        id: 'family',
+        labelKey: 'nav.sections.family',
+        items: [
+          {
+            to: PARENT_AREA_ROUTES.DASHBOARD,
+            labelKey: 'nav.dashboard',
+            icon: LayoutDashboard,
+            end: true,
+          },
+          { to: PARENT_AREA_ROUTES.EXAMS, labelKey: 'nav.exams', icon: ClipboardCheck },
+          { to: PARENT_AREA_ROUTES.REPORTS, labelKey: 'nav.reports', icon: ChartColumn },
         ],
       },
     ];

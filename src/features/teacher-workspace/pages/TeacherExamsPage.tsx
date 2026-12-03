@@ -2,14 +2,13 @@ import { CalendarClock, ClipboardCheck, ListOrdered, Users } from 'lucide-react'
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 
-import { EmptyState } from '@/components/feedback';
+import { EmptyState, QueryContent } from '@/components/feedback';
 import { PageContainer, PageHeader } from '@/components/shared';
 import { Skeleton } from '@/components/ui';
 import { ExamStatusBadge, formatExamScore, useExamWhen, type Exam } from '@/features/exams';
 import { cn } from '@/lib/utils/cn';
 import { formatNumber } from '@/lib/utils/format-number';
 
-import { QueryContent } from '../components/QueryContent';
 import { TEACHER_AREA_ROUTES } from '../constants/routes';
 import { useAssignedExams } from '../hooks/useTeacherExams';
 import { orderAssignedExams } from '../utils/exam-result';

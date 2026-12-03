@@ -3,7 +3,7 @@ import { useMemo, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 
-import { EmptyState } from '@/components/feedback';
+import { EmptyState, QueryContent } from '@/components/feedback';
 import { PageContainer, PageHeader } from '@/components/shared';
 import { Button, Input, Skeleton, Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui';
 import { toAsciiDigits } from '@/features/auth';
@@ -21,7 +21,6 @@ import {
 } from '@/features/quran';
 import { formatNumber } from '@/lib/utils/format-number';
 
-import { QueryContent } from '../components/QueryContent';
 import { TEACHER_AREA_ROUTES } from '../constants/routes';
 
 const VIEWS = ['surahs', 'juz', 'hizb'] as const;

@@ -1,0 +1,137 @@
+{
+  "dashboard": {
+    "title": "Your children",
+    "role": "Parent",
+    "loading": "Loading your dashboard…",
+    "refresh": "Refresh",
+    "stale": "This section could not be refreshed. It shows what was loaded earlier.",
+    "facts": {
+      "phone": "Phone",
+      "children": "Children",
+      "childrenCount_one": "{{formatted}} child",
+      "childrenCount_other": "{{formatted}} children"
+    },
+    "children": {
+      "heading": "Your children",
+      "description": "Every child the school registered under your name, active first.",
+      "errorTitle": "Your children could not be loaded",
+      "emptyTitle": "No children are registered under your name yet",
+      "emptyDescription": "The school registers each child under their parent. If a child is missing, contact the school.",
+      "group": "Group",
+      "noGroup": "Not in a group now",
+      "joinDate": "Join date",
+      "joined": "Joined {{date}}"
+    },
+    "details": {
+      "heading": "Your details",
+      "description": "As the school recorded them.",
+      "errorTitle": "Your details could not be loaded",
+      "name": "Name",
+      "phone": "Phone",
+      "schools": "Linked schools",
+      "schoolsCount_one": "{{formatted}} school",
+      "schoolsCount_other": "{{formatted}} schools",
+      "readOnly": "Only your child's school can change these details."
+    },
+    "unavailable": {
+      "title": "Your parent profile is not available",
+      "description": "This account has no parent profile to show. Contact your child's school.",
+      "account": "Go to your account"
+    }
+  },
+  "child": {
+    "crumb": "Child",
+    "role": "Your child",
+    "errorTitle": "This child's details could not be loaded",
+    "tabsLabel": "About your child",
+    "tabs": {
+      "overview": "Overview",
+      "attendance": "Attendance",
+      "memorization": "Memorization",
+      "revision": "Revision",
+      "evaluations": "Evaluations",
+      "exams": "Exams"
+    },
+    "unavailable": {
+      "title": "This child is not available",
+      "description": "Only your own children can be opened here. The link may be wrong, or the child is no longer registered under your name.",
+      "back": "Back to your children"
+    },
+    "details": {
+      "heading": "Details",
+      "description": "As the school recorded them. Only the school can change them.",
+      "fullName": "Full name",
+      "nationalId": "National ID",
+      "status": "Status",
+      "joinDate": "Join date"
+    },
+    "group": {
+      "heading": "Group",
+      "name": "Group",
+      "teacher": "Teacher",
+      "noTeacher": "No teacher assigned yet",
+      "noneTitle": "Not in a group now",
+      "noneDescription": "The school places each student in a group. The group and its schedule show here once it does.",
+      "errorTitle": "The group could not be loaded",
+      "refused": "The group's details are shown only while your child is in an active group."
+    },
+    "schedule": {
+      "heading": "Weekly schedule",
+      "description": "When the group meets each week.",
+      "empty": "This group has no weekly schedule yet.",
+      "note": "Times are the school's local time. The school sets the schedule."
+    },
+    "attendance": {
+      "emptyTitle": "No attendance recorded yet",
+      "emptyDescription": "Each session's attendance appears here once the teacher records it."
+    },
+    "history": {
+      "currentGroup": "Current group",
+      "earlierGroup": "An earlier group"
+    },
+    "study": {
+      "corrected": "Corrected",
+      "memorization": {
+        "emptyTitle": "No memorization recorded yet",
+        "emptyDescription": "What your child memorizes in each session appears here once the teacher records it."
+      },
+      "revision": {
+        "emptyTitle": "No revision recorded yet",
+        "emptyDescription": "What your child revises in each session appears here once the teacher records it."
+      }
+    },
+    "evaluations": {
+      "note": "Teacher's note",
+      "emptyTitle": "No evaluations yet",
+      "emptyDescription": "The teacher's evaluation of each session appears here once it is recorded."
+    },
+    "exams": {
+      "emptyTitle": "No exam results yet",
+      "emptyDescription": "Your child's results and absences appear here once the examiner records them."
+    }
+  },
+  "exams": {
+    "title": "Exam schedule",
+    "description": "The exams scheduled at your children's schools.",
+    "count_one": "{{formatted}} exam",
+    "count_other": "{{formatted}} exams",
+    "errorTitle": "The exam schedule could not be loaded",
+    "emptyTitle": "No exams scheduled",
+    "emptyDescription": "Exams the school schedules appear here.",
+    "schoolOf": "At the school of {{names}}",
+    "note": "An exam for specific groups may not include your child: the schedule does not say which groups. Each child's results are on their page, under Exams."
+  },
+  "reports": {
+    "title": "Reports",
+    "description": "Your children's attendance, memorization, revision, evaluations and exams for a period, as the system counts them.",
+    "childrenLine": "Every child in this report. Open one for their report alone.",
+    "childrenLabel": "Children in this report",
+    "noChildrenTitle": "No children in this report",
+    "noChildrenDescription": "Children registered under your name appear here.",
+    "openChild": "Open this child's report",
+    "back": "Back to your report",
+    "childCrumb": "Child report",
+    "childTitle": "Child report",
+    "childDescription": "One child's attendance, memorization, revision, evaluations, exams and groups for a period."
+  }
+}

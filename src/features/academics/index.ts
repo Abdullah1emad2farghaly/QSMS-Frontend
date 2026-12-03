@@ -3,7 +3,8 @@
  * memorization, revision and evaluations of the active school's sessions and
  * students). Its pages are reached through `./routes` (router only). The
  * Teacher area reuses the attendance, study (memorization, revision) and
- * evaluation types, badges, toggle, `RangeView`, `EvaluationScores` and `isCorrected`.
+ * evaluation types, badges, toggle, `RangeView`, `EvaluationScores` and `isCorrected`;
+ * the Parent area reuses the history sorts, the attendance badge, `RangeView` and `MatchBadge`.
  */
 export { AttendanceStatusBadge } from './components/AttendanceStatusBadge';
 export { AttendanceToggle } from './components/AttendanceToggle';
@@ -28,5 +29,13 @@ export type {
   StudyAssignment,
   StudyRecord,
 } from './types/academics.types';
-export { ATTENDANCE_STATUSES, EVALUATION_CATEGORIES, MAX_SCORE } from './types/academics.types';
+export {
+  ATTENDANCE_STATUSES,
+  EVALUATION_CATEGORIES,
+  HISTORY_SORTS,
+  MAX_SCORE,
+  type HistoryParams,
+  type HistorySort,
+  type StudyKind,
+} from './types/academics.types';
 export { isCorrected } from './utils/academics-display';

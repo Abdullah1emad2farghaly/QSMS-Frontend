@@ -3,6 +3,7 @@ import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams, useSearchParams } from 'react-router';
 
+import type { SectionQuery } from '@/components/feedback';
 import { PageContainer, PageHeader, UnavailableRecord } from '@/components/shared';
 import {
   Button,
@@ -25,7 +26,6 @@ import { cn } from '@/lib/utils/cn';
 import { formatCalendarDate, formatTimeInZone } from '@/lib/utils/format-date';
 
 import { CancelSessionDialog } from '../components/CancelSessionDialog';
-import type { SectionQuery } from '../components/QueryContent';
 import { RecordLoadError } from '../components/RecordLoadError';
 import { SessionAttendanceSection } from '../components/SessionAttendanceSection';
 import { SessionCancellationNote } from '../components/SessionCancellationNote';

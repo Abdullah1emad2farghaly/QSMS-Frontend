@@ -42,7 +42,7 @@ export function AddressDetails({
           <span className="text-muted-foreground">{t('address.areaUnavailable')}</span>
         ) : (
           <>
-            <Skeleton className="h-4 w-48" />
+            <Skeleton className="h-4 w-full max-w-48" />
             <span className="sr-only">{t('loading')}</span>
           </>
         )}

@@ -26,14 +26,7 @@ const FEATURES = {
   message: 'Shared code must not depend on features.',
 };
 const INFRASTRUCTURE = {
-  group: [
-    'axios',
-    '@/lib/axios',
-    '@/lib/axios/*',
-    '@/services',
-    '@/services/*',
-    '@tanstack/react-query',
-  ],
+  group: ['axios', '@/lib/axios', '@/lib/axios/*', '@/services', '@/services/*', '@tanstack/react-query'],
   message: 'UI primitives stay presentational: no HTTP, services or server state.',
 };
 
@@ -128,6 +121,12 @@ export default defineConfig([
     files: ['**/*.{js,mjs}'],
     extends: [js.configs.recommended],
     languageOptions: { globals: globals.node },
+  },
+
+  // The Web Push service worker runs in the browser's service worker scope, not in Node.
+  {
+    files: ['public/sw.js'],
+    languageOptions: { globals: globals.serviceworker },
   },
 
   // Must stay last: turns off stylistic rules that conflict with Prettier.

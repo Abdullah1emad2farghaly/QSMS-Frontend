@@ -1,7 +1,7 @@
 import { CalendarClock, Info } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
-import { EmptyState } from '@/components/feedback';
+import { EmptyState, QueryContent } from '@/components/feedback';
 import { Skeleton } from '@/components/ui';
 import { DAYS_OF_WEEK, type GroupWithSessionState } from '@/features/groups';
 import { cn } from '@/lib/utils/cn';
@@ -9,7 +9,6 @@ import { formatWallClock } from '@/lib/utils/format-date';
 
 import { useBusinessNow } from '../hooks/useBusinessNow';
 import { useGroupSlots } from '../hooks/useTeacherGroup';
-import { QueryContent } from './QueryContent';
 
 function ScheduleSkeleton() {
   const { t } = useTranslation('teacherWorkspace');

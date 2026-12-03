@@ -1,6 +1,7 @@
 import { Info } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
+import { QueryContent, type SectionQuery } from '@/components/feedback';
 import { Alert, Skeleton } from '@/components/ui';
 import type { SessionStudy } from '@/features/academics';
 import {
@@ -16,7 +17,6 @@ import { useGroupRoster } from '../hooks/useSessionAttendance';
 import type { StudyKit, TeacherStudyKind } from '../types/study-kit.types';
 import { studyRows } from '../utils/study';
 import { NextAssignmentPanel } from './NextAssignmentPanel';
-import { QueryContent, type SectionQuery } from './QueryContent';
 import { RangeInMushaf } from './RangeInMushaf';
 import { StudyRecordsSheet } from './StudyRecordsSheet';
 

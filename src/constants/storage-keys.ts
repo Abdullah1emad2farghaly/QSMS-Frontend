@@ -13,6 +13,8 @@ export const STORAGE_KEYS = {
   SHELL: 'qsms.shell',
   /** Mushaf reader preferences (text size) and the last place read on this browser. */
   MUSHAF: 'qsms.mushaf',
+  /** Which account turned on Web Push in this browser (see features/notifications/services/web-push.ts). */
+  PUSH: 'qsms.push',
 } as const;
 
 export type StorageKey = (typeof STORAGE_KEYS)[keyof typeof STORAGE_KEYS];

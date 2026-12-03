@@ -10,7 +10,8 @@
     "sections": {
       "organization": "Organization",
       "school": "School",
-      "teaching": "Teaching"
+      "teaching": "Teaching",
+      "family": "Family"
     },
     "dashboard": "Dashboard",
     "schools": "Schools",
@@ -27,6 +28,7 @@
     "mushaf": "Mushaf",
     "billing": "Subscriptions & payments",
     "import": "Import from Excel",
-    "schedule": "Weekly schedule"
+    "schedule": "Weekly schedule",
+    "notifications": "Notifications"
   }
 }

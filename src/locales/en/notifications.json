@@ -1,0 +1,88 @@
+{
+  "title": "Notifications",
+  "description": "What happened in your account, newest first. Reading or deleting a notification applies on every device you use.",
+  "loading": "Loading your notifications…",
+  "count_one": "{{formatted}} notification",
+  "count_other": "{{formatted}} notifications",
+  "bell": {
+    "label": "Notifications",
+    "labelWithCount_one": "Notifications, {{formatted}} unread",
+    "labelWithCount_other": "Notifications, {{formatted}} unread",
+    "panel": "Latest notifications",
+    "latest": "Latest notifications",
+    "seeAll": "See all notifications"
+  },
+  "actions": {
+    "markAllRead": "Mark all as read",
+    "clearAll": "Clear all"
+  },
+  "filter": {
+    "label": "Show",
+    "all": "All",
+    "unread": "Unread",
+    "unreadCount": "Unread ({{formatted}})"
+  },
+  "item": {
+    "unread": "Unread:",
+    "markRead": "Mark as read",
+    "markReadOf": "Mark “{{title}}” as read",
+    "delete": "Delete",
+    "deleteOf": "Delete “{{title}}”"
+  },
+  "empty": {
+    "allTitle": "No notifications yet",
+    "allDescription": "Notifications about your account appear here as they come.",
+    "unreadTitle": "You're all caught up",
+    "unreadDescription": "Every notification has been read."
+  },
+  "errors": {
+    "list": "Your notifications could not be loaded",
+    "action": "The notification could not be changed"
+  },
+  "done": {
+    "deleted": "Notification deleted.",
+    "cleared": "All notifications cleared."
+  },
+  "clear": {
+    "title": "Clear every notification?",
+    "description": "This permanently deletes every notification of your account, on every device. It cannot be undone.",
+    "confirm": "Clear all"
+  },
+  "push": {
+    "title": "Browser notifications",
+    "description": "See your notifications on this device even when QSMS is closed.",
+    "turnOn": "Turn on",
+    "turnOff": "Turn off",
+    "failed": "Browser notifications could not be changed",
+    "permissionRefused": "The browser did not allow notifications. Allow them for this site in the browser's settings, then try again.",
+    "status": {
+      "checking": "Checking…",
+      "unsupported": "Not supported",
+      "insecure": "Needs a secure connection",
+      "not-configured": "Not available",
+      "blocked": "Blocked in the browser",
+      "on": "On",
+      "off": "Off"
+    },
+    "explain": {
+      "checking": "Checking this browser…",
+      "unsupported": "This browser cannot show notifications while QSMS is closed. Your notifications still appear here.",
+      "insecure": "Browser notifications need a secure (https) connection. Your notifications still appear here.",
+      "not-configured": "Browser notifications are not set up on the server yet. Your notifications still appear here.",
+      "blocked": "Notifications are blocked for this site in your browser. Allow them in the browser's site settings to turn them on.",
+      "on": "This browser shows your notifications, even while QSMS is closed, until you turn them off or sign out.",
+      "off": "Turn on to see your notifications on this device even while QSMS is closed. The browser asks for your permission first."
+    },
+    "devices": {
+      "title": "Browsers receiving your notifications",
+      "none": "No browser receives your notifications yet.",
+      "thisSignIn": "This sign-in",
+      "other": "Another sign-in",
+      "current": "This browser",
+      "since": "Since {{time}}",
+      "lastDelivered": "last delivered {{time}}",
+      "neverDelivered": "nothing delivered yet",
+      "note": "A browser stops receiving notifications when its sign-in ends. Signing in again on this browser turns them back on for you."
+    }
+  }
+}

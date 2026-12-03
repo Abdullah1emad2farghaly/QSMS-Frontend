@@ -1,10 +1,10 @@
 import { useTranslation } from 'react-i18next';
 
+import { QueryContent } from '@/components/feedback';
 import { PageContainer, PageHeader } from '@/components/shared';
 import { formatNumber } from '@/lib/utils/format-number';
 
 import { GroupCards, GroupsSkeleton } from '../components/MyGroupsSection';
-import { QueryContent } from '../components/QueryContent';
 import { useMyGroups, useMySchedule } from '../hooks/useTeacherDashboard';
 
 /**

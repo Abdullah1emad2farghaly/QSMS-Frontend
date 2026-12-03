@@ -2,7 +2,7 @@ import { CalendarClock, Clock3, UsersRound, type LucideIcon } from 'lucide-react
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 
-import { EmptyState } from '@/components/feedback';
+import { EmptyState, QueryContent } from '@/components/feedback';
 import { PageContainer, PageHeader } from '@/components/shared';
 import { LiveBadge, Skeleton } from '@/components/ui';
 import { useAuth } from '@/features/auth';
@@ -11,7 +11,6 @@ import { cn } from '@/lib/utils/cn';
 import { formatWallClock } from '@/lib/utils/format-date';
 import { formatNumber } from '@/lib/utils/format-number';
 
-import { QueryContent } from '../components/QueryContent';
 import { TEACHER_AREA_ROUTES } from '../constants/routes';
 import { useBusinessNow } from '../hooks/useBusinessNow';
 import { useMyGroups, useMySchedule } from '../hooks/useTeacherDashboard';

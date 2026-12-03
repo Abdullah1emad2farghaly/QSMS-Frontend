@@ -11,6 +11,8 @@ interface ImportMetaEnv {
   readonly VITE_API_TIMEOUT_MS?: string;
   readonly VITE_DEFAULT_LANGUAGE?: string;
   readonly VITE_ENABLE_QUERY_DEVTOOLS?: string;
+  readonly VITE_REALTIME_ENABLED?: string;
+  readonly VITE_SOCKET_IO_PATH?: string;
 }
 
 interface ImportMeta {

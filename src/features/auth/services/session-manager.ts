@@ -145,10 +145,7 @@ function rotate(knownRefreshToken: string): Promise<AuthSession | null> {
         commit(session);
         return session;
       } catch (error) {
-        if (
-          hasErrorCode(error, 'SESSION_CONCURRENT_MODIFICATION') &&
-          attempt < MAX_CONFLICT_RETRIES
-        ) {
+        if (hasErrorCode(error, 'SESSION_CONCURRENT_MODIFICATION') && attempt < MAX_CONFLICT_RETRIES) {
           continue;
         }
         if (isTerminalRefreshError(error)) {
@@ -204,7 +201,38 @@ export function bootstrapSession(): Promise<void> {
 }
 
 /** Ends the current session on the server (best effort), then locally. */
+/**
+ * Work other features must do while the session is still valid, just before
+ * it ends on purpose (sign out, sign out everywhere): e.g. the notifications
+ * feature removes this browser's Web Push subscription. Registered once at
+ * startup by the app; each task is best effort and bounded in time, so a slow
+ * or failing task never keeps anyone signed in.
+ */
+type SignOutTask = () => Promise<void>;
+const signOutTasks = new Set<SignOutTask>();
+const SIGN_OUT_TASK_TIMEOUT_MS = 3_000;
+
+/** Runs `task` before every deliberate sign-out; returns the unregister function. */
+export function onBeforeSignOut(task: SignOutTask): () => void {
+  signOutTasks.add(task);
+  return () => {
+    signOutTasks.delete(task);
+  };
+}
+
+async function runSignOutTasks(): Promise<void> {
+  if (signOutTasks.size === 0) return;
+  const timeout = new Promise<void>((resolve) => setTimeout(resolve, SIGN_OUT_TASK_TIMEOUT_MS));
+  const tasks = Promise.allSettled([...signOutTasks].map((task) => task())).then((results) => {
+    for (const result of results) {
+      if (result.status === 'rejected') logger.warn('A sign-out task failed', result.reason);
+    }
+  });
+  await Promise.race([tasks, timeout]);
+}
+
 export async function signOut(): Promise<void> {
+  await runSignOutTasks();
   try {
     await authApi.logout();
   } catch (error) {
@@ -217,6 +245,7 @@ export async function signOut(): Promise<void> {
 
 /** Ends every session of the account, including this one. */
 export async function signOutEverywhere(): Promise<void> {
+  await runSignOutTasks();
   await authApi.logoutAll();
   clearSession('logout');
 }

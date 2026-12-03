@@ -1,11 +1,10 @@
 import { RotateCw } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
+import type { SectionQuery } from '@/components/feedback';
 import { PageContainer } from '@/components/shared';
 import { Alert, Button } from '@/components/ui';
 import { getErrorMessage } from '@/lib/api';
-
-import type { SectionQuery } from './QueryContent';
 
 /** A record page whose record failed to load (not a refusal): the failure and a retry, nothing else. */
 export function RecordLoadError({

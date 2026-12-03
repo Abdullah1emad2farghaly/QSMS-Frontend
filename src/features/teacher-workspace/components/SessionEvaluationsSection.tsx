@@ -1,6 +1,7 @@
 import { Info } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
+import { QueryContent, type SectionQuery } from '@/components/feedback';
 import { Alert, Skeleton } from '@/components/ui';
 import type { Evaluation, SessionAttendance, SessionStudy } from '@/features/academics';
 import {
@@ -23,7 +24,6 @@ import {
   type EvaluationPhase,
 } from '../utils/evaluation-draft';
 import { EvaluationSheet } from './EvaluationSheet';
-import { QueryContent, type SectionQuery } from './QueryContent';
 
 function EvaluationsSkeleton() {
   const { t } = useTranslation('teacherWorkspace');

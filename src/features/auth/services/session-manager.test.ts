@@ -7,18 +7,23 @@ import { roleResult, storeSession, tokens } from '../../../../tests/setup/auth-f
 import { authApi } from '../api/auth.api';
 import { useAuthStore } from '../stores/auth.store';
 
-import { applySessionContext, bootstrapSession, initAuth, refreshSession } from './session-manager';
+import {
+  applySessionContext,
+  bootstrapSession,
+  initAuth,
+  onBeforeSignOut,
+  refreshSession,
+  signOut,
+} from './session-manager';
 
 // A spy, not vi.mock: the test setup imports the session manager before this
 // file runs, so a module mock would come too late. The spy replaces the call
 // on the shared `authApi` object, which the session manager reads at call time.
 let refresh: MockInstance<typeof authApi.refresh>;
-const unauthorized = (code: string) =>
-  new HttpError({ message: code, kind: 'http', status: 401, code });
-const stored = () =>
-  JSON.parse(window.localStorage.getItem(STORAGE_KEYS.AUTH_SESSION) ?? 'null') as {
-    refreshToken: string;
-  } | null;
+const unauthorized = (code: string) => new HttpError({ message: code, kind: 'http', status: 401, code });
+const stored = () => JSON.parse(window.localStorage.getItem(STORAGE_KEYS.AUTH_SESSION) ?? 'null') as {
+  refreshToken: string;
+} | null;
 
 beforeEach(() => {
   refresh = vi.spyOn(authApi, 'refresh');
@@ -100,12 +105,7 @@ describe('refreshSession', () => {
     useAuthStore.setState({ status: 'authenticated', session: storeSession() });
     refresh
       .mockRejectedValueOnce(
-        new HttpError({
-          message: 'conflict',
-          kind: 'http',
-          status: 409,
-          code: 'SESSION_CONCURRENT_MODIFICATION',
-        }),
+        new HttpError({ message: 'conflict', kind: 'http', status: 409, code: 'SESSION_CONCURRENT_MODIFICATION' }),
       )
       .mockResolvedValueOnce(tokens());
 
@@ -122,9 +122,7 @@ describe('auth bridge (HTTP client integration)', () => {
     const bridge = getAuthBridge();
     expect(await bridge?.getAccessToken()).toBe(fresh.accessToken);
 
-    const expiring = storeSession({
-      accessTokenExpiresAt: new Date(Date.now() + 5_000).toISOString(),
-    });
+    const expiring = storeSession({ accessTokenExpiresAt: new Date(Date.now() + 5_000).toISOString() });
     useAuthStore.setState({ session: expiring });
     const next = tokens();
     refresh.mockResolvedValue(next);
@@ -144,10 +142,7 @@ describe('auth bridge (HTTP client integration)', () => {
     initAuth();
     useAuthStore.setState({ status: 'authenticated', session: storeSession() });
     getAuthBridge()?.handleAuthFailure(unauthorized('SESSION_REVOKED'));
-    expect(useAuthStore.getState()).toMatchObject({
-      status: 'unauthenticated',
-      signOutReason: 'session-expired',
-    });
+    expect(useAuthStore.getState()).toMatchObject({ status: 'unauthenticated', signOutReason: 'session-expired' });
   });
 });
 
@@ -180,5 +175,41 @@ describe('applySessionContext', () => {
     const next = useAuthStore.getState().session;
     expect(next?.activeRole).toBe('PARENT');
     expect(next?.accessToken).toBe(session.accessToken);
+  });
+});
+
+describe('onBeforeSignOut', () => {
+  it('runs the registered tasks while the session is still valid, then signs out', async () => {
+    const session = storeSession();
+    useAuthStore.setState({ status: 'authenticated', session });
+    const order: string[] = [];
+    const logout = vi.spyOn(authApi, 'logout').mockImplementation(() => {
+      order.push('logout');
+      return Promise.resolve(undefined);
+    });
+    const unregister = onBeforeSignOut(() => {
+      // The session (and its token) still exists when the task runs.
+      order.push(useAuthStore.getState().session ? 'task with session' : 'task without session');
+      return Promise.resolve();
+    });
+
+    await signOut();
+    unregister();
+
+    expect(order).toEqual(['task with session', 'logout']);
+    expect(logout).toHaveBeenCalledTimes(1);
+    expect(useAuthStore.getState().session).toBeNull();
+  });
+
+  it('signs out even when a task fails', async () => {
+    const session = storeSession();
+    useAuthStore.setState({ status: 'authenticated', session });
+    vi.spyOn(authApi, 'logout').mockResolvedValue(undefined);
+    const unregister = onBeforeSignOut(() => Promise.reject(new Error('push service down')));
+
+    await signOut();
+    unregister();
+
+    expect(useAuthStore.getState().session).toBeNull();
   });
 });

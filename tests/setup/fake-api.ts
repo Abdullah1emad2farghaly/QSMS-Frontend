@@ -32,10 +32,24 @@ type RouteValue = Handler | FakeResponse | (Handler | FakeResponse)[];
 
 const originalAdapter = httpClient.defaults.adapter;
 
+/**
+ * Answers every test gets unless it gives its own: the header bell of the app
+ * shell reads the unread count on every signed-in page (no notification yet).
+ */
+const DEFAULT_ROUTES: Record<string, RouteValue> = {
+  'GET /notifications/unread-count': {
+    status: 200,
+    body: { success: true, data: { unreadCount: 0 }, requestId: 'test-request' },
+  },
+};
+
 export function mockApi(routes: Record<string, RouteValue>) {
   const calls: FakeRequest[] = [];
   const queues = new Map<string, Handler | FakeResponse | (Handler | FakeResponse)[]>(
-    Object.entries(routes).map(([key, value]) => [key, Array.isArray(value) ? [...value] : value]),
+    Object.entries({ ...DEFAULT_ROUTES, ...routes }).map(([key, value]) => [
+      key,
+      Array.isArray(value) ? [...value] : value,
+    ]),
   );
 
   const adapter: AxiosAdapter = async (config: InternalAxiosRequestConfig) => {

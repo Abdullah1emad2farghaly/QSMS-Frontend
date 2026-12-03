@@ -14,6 +14,7 @@ export { CountsBreakdown, type BreakdownPart } from './components/CountsBreakdow
 export { ExportButtons } from './components/ExportButtons';
 export { fulfilmentParts } from './components/FulfilmentReport';
 export { AttendanceCell, FulfilmentCell } from './components/LearningCells';
+export { PeriodFields, type PeriodValue } from './components/PeriodFields';
 export { ReportFigures, type ReportFigure } from './components/ReportFigures';
 export { ReportSection } from './components/ReportPage';
 export {

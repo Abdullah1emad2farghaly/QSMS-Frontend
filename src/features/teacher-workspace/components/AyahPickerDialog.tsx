@@ -2,6 +2,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { QueryContent } from '@/components/feedback';
 import { Button, Dialog, FormField, Skeleton } from '@/components/ui';
 import {
   AyahFlow,
@@ -18,7 +19,6 @@ import { formatNumber } from '@/lib/utils/format-number';
 
 import { useSelectionAyahs } from '../hooks/useSelectionAyahs';
 import type { TeacherStudyKind } from '../types/study-kit.types';
-import { QueryContent } from './QueryContent';
 
 /** Ayahs per request of the selection endpoints (the API's maximum page size). */
 const BLOCK = 100;

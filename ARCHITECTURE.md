@@ -1486,3 +1486,309 @@ edition), besides the quarter within 240.
 
 **Not used:** `/quran/ayahs/{position}`, `/quran/quarters/{quarter}`, `/quran/quarter-marks` (the
 quarter positions are the `/quarters` records; the printed markers are evidence about the text only).
+
+## 43. Parent area (Parent phase 1: foundation and dashboard)
+
+**The Parent acts in no entity.** `AvailableEntity.kind` is ORGANIZATION, SCHOOL or REGION_ASSIGNMENT
+only, so a Parent session has `entityKind: null` and is `ready` once its role is chosen (and the initial
+password changed, which the auth flow already requires).
+
+**Routing and guards.** `/parent/*` sits next to the other areas in `route-config.ts` under the same
+`RequireAuth allow={['ready']}`, then `RequireRole role="PARENT" entityKind={null}`, then the shared
+`AppShell`. `homeForSession()` sends a ready Parent to `/parent` (it used to land on `/account`). A
+Parent opening another area sees the "belongs to another role" message; an account holding the Parent
+role is offered the switch on `/parent`. The sidebar (`navigationFor`) has a "Family" section listing
+only built pages (phase 1: the dashboard).
+
+**Where it lives.** `features/parent-portal`: `PARENT_AREA_ROUTES` (`constants/routes.ts`, exported),
+`parentAreaRoutes` (`routes.ts`), translations in the `parentPortal` namespace. With no entity, keys
+start with the signed-in account's id (`['parent-portal', userId, …]`); signing out or switching role
+clears the whole cache anyway. Dependencies: `parent-portal → auth, parents, students`; nothing imports it
+except the app. Reused from their features: the `Parent` and `StudentWithGroup` types, `AddressDetails`
+(`parents`), `StudentStatusBadge` and `STUDENT_STATUSES` (`students`).
+
+| Section       | Endpoint (PARENT only, `x-authorization`)                                     | Shown                                                          |
+| ------------- | ----------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| Header        | `GET /parents/me` (`parents.parent.read-own`), `GET /students/mine`           | name, phone, how many children                                 |
+| Your children | `GET /students/mine` (`students.student.list-own-children`), every page       | name, status, current group (or none), join date               |
+| Your details  | `GET /parents/me`, `GET /administrative-units/{id}` (public, the area's name) | name, phone, address (area and locality), linked schools count |
+
+**Rules.** Neither endpoint takes an id: the API derives the Parent from the token. Children are read
+whole (every page, `pageSize=100`, `sort=fullName`, every status) and listed active first, then
+inactive, then archived, by name within each. The count comes from that complete answer; a failed list is
+"could not be loaded" with a retry, never 0 or an empty list. `403 ACCESS_DENIED` / `404
+PARENT_NOT_FOUND` on `/parents/me` show "profile not available" and nothing else; any other failure of the
+profile keeps the children and names the Parent from the session. `401` and the other `403` codes are the
+global auth bridge's. Everything is read only: in V1 a Parent can change neither their details nor
+anything about a child.
+
+**Not offered in phase 1:** a child's page, group, schedule, attendance, memorization, revision,
+evaluations, exams and reports (later Parent phases); notifications (to be decided: the endpoints are
+open to every authenticated role). The National ID is not shown on the dashboard. **School names** are not
+shown: the Parent has only `schoolIds` (`GET /schools/{id}` is not open to PARENT), so the dashboard counts
+the linked schools without naming them.
+
+## 44. A child's page (Parent phase 2: child, group and weekly schedule)
+
+A new page `/parent/children/:studentId` (`PARENT_AREA_ROUTES.child(id)`); every card of the dashboard opens
+it (the whole card, the name being the real link). The dashboard's crumb now sits on a pathless route above
+both pages, so the child's page reads "Dashboard › Child".
+
+| Section         | Endpoint (`x-authorization`)                                                  | Shown                                        |
+| --------------- | ----------------------------------------------------------------------------- | -------------------------------------------- |
+| Header, Details | `GET /students/{id}` (`students.student.read`; PARENT: own children only)     | name, status, join date, National ID, group  |
+| Group           | `GET /groups/{id}` (`groups.group.read`; the Parent's view `GroupParentView`) | the group's name and its Teacher's name only |
+| Weekly schedule | `GET /group-schedules/{id}/slots` (`groups.schedule.read`)                    | ACTIVE slots per weekday, Saturday first     |
+
+**Access, as the API states it.** A student who is not the caller's child is `403 ACCESS_DENIED` (or `404
+STUDENT_NOT_FOUND`): the page shows "not available" and nothing of it, and reads no group. The group and its
+schedule are served to a Parent only for an ACTIVE group that holds one of their children NOW; a refusal
+(`403 ACCESS_DENIED`, `404 GROUP_NOT_FOUND`) is said in words ("shown only while your child is in an active
+group"), not as a failure. A child in no group (`groupId` null) reads neither. Other failures show the
+failure with a retry, section by section. Times are the school's wall-clock times, shown as given; RETIRED
+slots are left out. Keys: `child`, `group`, `groupSlots` under `['parent-portal', userId]`.
+
+**Shared `QueryContent`.** The section states (skeleton, failure with retry, stale data with a warning)
+moved from `teacher-workspace/components` to `components/feedback` (`QueryContent`, `SectionQuery`), now that
+two features use them; the warning's wording moved to `common:feedback.stale`. The Teacher area imports it
+from there; nothing else changed for it.
+
+**Not offered in phase 2:** today's weekday is not marked in the week (the business clock lives in
+`teacher-workspace`); the group's students, sessions and starting surah (not in the Parent's view of a
+group); the school's name (see §43). Attendance, memorization, revision, evaluations, exams and reports
+come in later Parent phases.
+
+## 45. A child's attendance (Parent phase 3)
+
+The child's page now has tabs, kept in the URL: **Overview** (the default: details, group, weekly schedule,
+§44) and **Attendance** (`?tab=attendance`). Radix renders only the open tab, so only its data is read: the
+group and its schedule are not read while the attendance is open, and the reverse.
+
+| Use                    | Endpoint (`x-authorization`)                                                           |
+| ---------------------- | -------------------------------------------------------------------------------------- |
+| The child's attendance | `GET /attendance/students/{id}` (`attendance.student.read`; PARENT: own children only) |
+
+**As the API returns it.** One page at a time (20, the API's pagination, `?page=` in the URL), by the session's
+start: newest first (`-scheduledStart`, the default) or oldest first (`?sort=scheduledStart`), the only sort
+the endpoint allows. Each row: the session's date (`occurrenceDate`) and time (`scheduledStart` in
+Africa/Cairo), its group, the status (Present / Absent), and "Corrected by …" when the record changed after
+its first marking (`isCorrected`). The total is the API's `meta.total`; no rate, streak or sum is computed.
+
+**The record's group.** A Parent may read only the group that holds the child NOW, so a record of that group
+shows its name (from the student read) and any other reads "An earlier group" (a student is in one group at a
+time). Rows do not link to the session: PARENT has no session permission.
+
+**Reused** from `academics` (its public API now also exports `HISTORY_SORTS`, `HistorySort`, `HistoryParams`):
+`AttendanceStatusBadge`, `isCorrected`, the history sort labels, count, separator and correction wording
+(`academics:history.*`, `academics:attendance.role.*`). Key: `childAttendance(userId, studentId, params)`; the
+page shown stays while the next one loads, for the same child only.
+
+**Not offered:** attendance rates or totals per status (the attendance report, a later Parent phase, gives
+the API's counts); the session's own page.
+
+## 46. A child's memorization and revision (Parent phase 4)
+
+The child's page gains two tabs: **Memorization** (`?tab=memorization`) and **Revision** (`?tab=revision`),
+each read only when opened.
+
+| Use                  | Endpoint (`x-authorization`; PARENT: own children only)                 |
+| -------------------- | ----------------------------------------------------------------------- |
+| Memorization records | `GET /memorization/students/{id}/records` (`memorization.student.read`) |
+| Revision records     | `GET /revision/students/{id}/records` (`revision.student.read`)         |
+
+**As the API returns them.** One page at a time (20, `?page=`), newest session first by default or oldest
+first (`?sort=scheduledStart`, the only sort allowed). Each row: when it was recorded and in which group (the
+current one by name, any other "An earlier group", as in §45), the range as the API calculated it
+(`RangeView`: first and last ayah with the surah names from `GET /quran/surahs`, ayahs covered, the unit and
+amount, backward when so), `matchesAssignment` exactly as the API states it ("Matches the assignment",
+"Different from the assignment", "Nothing was assigned"; never computed here), and "Corrected" when
+`updatedAt` differs from `recordedAt` (§37). These records carry no session date, so the recording date is
+shown. No link to the session (no session permission).
+
+**One history component.** `ChildHistory` (count from `meta.total`, the order, loading, failure with a retry,
+"nothing yet", the rows and the API's pagination) now serves attendance, memorization and revision;
+`RecordGroupName` / `utils/record-group.ts` name a record's group. Reused from `academics` (its public API
+now also exports `StudyKind`): `RangeView`, `MatchBadge`, the `StudyRecord` type and the history wording. Key:
+`childStudy(userId, studentId, kind, params)`.
+
+**Not offered:** "show in the Mushaf" for a range (the Mushaf reader's pages live in the Teacher area; a
+Parent reader would be a decision of its own); the correction history (no endpoint returns it); the
+assignments set for the next session (no Parent endpoint returns them).
+
+## 47. A child's evaluations (Parent phase 5)
+
+The child's page gains an **Evaluations** tab (`?tab=evaluations`), read only when opened.
+
+| Use                     | Endpoint (`x-authorization`; PARENT: own children only)      |
+| ----------------------- | ------------------------------------------------------------ |
+| The child's evaluations | `GET /evaluations/students/{id}` (`evaluation.student.read`) |
+
+**As the API returns them.** One page at a time (20, `?page=`), newest session first by default or oldest
+first. Each row: the session's date and time and its group (`SessionWhen`, shared with the attendance rows),
+the scores the API returned, each on the 0–10 scale in a fixed category order with its bar
+(`EvaluationScores` from `academics`), and the Teacher's one note when there is one. Only the categories
+returned are shown; nothing is averaged, summed or graded here. The API gives a Parent the current values
+only (no earlier values or modification details exist for them), so no "corrected" mark is shown. The note is
+the Teacher's free text, shown with `dir="auto"`. Key: `childEvaluations(userId, studentId, params)`.
+
+**Not offered:** the assignment each score was given against (the API attaches it, but the School Manager's
+history does not show it either; a later decision); averages or trends (the evaluation report, a later Parent
+phase, gives the API's figures).
+
+## 48. Exams for the Parent (Parent phase 6)
+
+Two places: the child's page gains an **Exams** tab (`?tab=exams`) with that child's results, and a new page
+`/parent/exams` ("Exams" in the sidebar, `PARENT_AREA_ROUTES.EXAMS`) lists the **exam schedule** of the
+children's schools.
+
+| Use                         | Endpoint (`x-authorization`)                                                     |
+| --------------------------- | -------------------------------------------------------------------------------- |
+| A child's results, absences | `GET /exams/students/{id}` (`exam.student.read`; PARENT: own children only)      |
+| The exam schedule           | `GET /exams/schedule` (`exam.schedule.read`, PARENT only; no id: from the token) |
+
+**A child's exams.** One page at a time (20), newest exam first by default; the page's order maps onto the
+exam's start (`-startAt` / `startAt`, the only sort allowed). Each exam: its day and time (Africa/Cairo,
+`useExamWhen`), then the total out of the maximum and each question's score as recorded (`QuestionScores`),
+or "Absent" (no result, no score). Pending exams are never listed by the API; nothing is computed. No link to
+the exam (the exam's page is the School Manager's).
+
+**The schedule.** What the API gives a Parent: when, the school (an id), the status (never a draft) and
+whether it is for the whole school. School names are not available to a Parent (§43), so a row names the
+school by the caller's children at it (archived children left out); a school with none of them is named by
+nothing. "Specific groups" does not say which: the page says such an exam may not include the child, and
+points to each child's results. Latest start first by default, `?sort=startAt` for the earliest; `?page=` as
+everywhere. The list refreshes every minute (statuses move with time). Keys: `childExams(userId, studentId,
+page, sort)`, `examSchedule(userId, page, sort)`.
+
+**Reused** from `exams` (its public API now also exports `QuestionScores`, `EXAM_SORTS` and
+`StudentExamOutcome`): `useExamWhen`, `ExamStatusBadge`, `formatExamScore`, and the exam wording.
+`ChildHistory` no longer requires an `id` on its items (an exam outcome has none of its own).
+
+**Not offered:** the exam's questions, examiners or target groups (not given to a Parent); a reminder for an
+upcoming exam (notifications are not decided yet).
+
+## 49. Reports for the Parent (Parent phase 7)
+
+A new page `/parent/reports` ("Reports" in the sidebar, `PARENT_AREA_ROUTES.REPORTS`) shows the Parent's own
+report, and `/parent/reports/children/:studentId` (`childReport(id)`) one child's report, opened from the
+Parent report and from the child's page ("View report").
+
+| Report                  | Endpoint                                                | Files           |
+| ----------------------- | ------------------------------------------------------- | --------------- |
+| The Parent's own report | `GET /reports/parent` (no `parentId`: the caller's own) | `/csv`, `/xlsx` |
+| One child's report      | `GET /reports/student` (`studentId`: an own child only) | `/csv`, `/xlsx` |
+
+**As the API gives them.** The period is one of the documented four (this month, the default; last month;
+all time; custom dates in Africa/Cairo, both required, checked with `periodProblem` before anything is read),
+kept in the address (`period`, `from`, `to`, the names the School Manager's reports use) with `page`. The
+Parent report pages its CHILDREN (`page`, `pageSize=20`; `parent.children` lists them all) and gives each
+child's complete student report; a child's report pages its EXAMS. Both show what the API covered and when
+it produced the report. A Parent never receives the subscriptions section, so none is shown. The student
+report carries the school's NAME (`student.schoolName`): the only place a Parent sees it. A student who is not
+the caller's child is `403 REPORT_SCOPE_FORBIDDEN`, shown as a report that could not be produced (with the
+API's message), never as an empty one. The files are the same report, complete (no page), through
+`ExportButtons`.
+
+**Reused** from `reports`: `reportsApi.parent` / `.student`, `StudentSections`, `ExportButtons`,
+`ReportSection`, `ReportHint`, `ReportSkeleton`, `formatBusinessDate`, `periodProblem` and the report wording.
+**New in `reports`:** `PeriodFields` (the four periods as one row of choices and the two dates for CUSTOM),
+exported for the Parent area; the School Manager's `ReportFiltersBar` has the same period controls inline and
+could use it (not changed in this phase). Keys: `report(userId, 'parent' | 'student', query)`.
+
+**Not offered:** the ATTENDANCE, MEMORIZATION, REVISION and EVALUATION reports on their own (open to a
+Parent for their children): the API documents each child's first four sections as exactly those reports for
+that child, so they add one table across children and their files only. They can be added on request.
+
+## 50. Notifications: live (Socket.IO), in-app and Web Push (every role)
+
+Swagger tag "Notifications": authentication only, no role or permission. Notifications belong to the
+ACCOUNT, not to a device: every device of the account sees the same ones, and read, delete and clear act on
+all of them. Feature `features/notifications`; nothing imports it but the app.
+
+| Use                                | Endpoint                                                         |
+| ---------------------------------- | ---------------------------------------------------------------- |
+| The list (pages, newest first)     | `GET /notifications` (`sort=-createdAt`, `filter[unread]=true`)  |
+| The unread count                   | `GET /notifications/unread-count` (cheap to poll)                |
+| Mark one / all as read             | `POST /notifications/{id}/read`, `POST /notifications/read-all`  |
+| Delete one / clear all (permanent) | `DELETE /notifications/{id}`, `DELETE /notifications`            |
+| The VAPID public key               | `GET /notifications/push/public-key` (`422 PUSH_NOT_CONFIGURED`) |
+| The account's subscribed browsers  | `GET /notifications/push-subscriptions` (ids and times only)     |
+| Register / remove this browser     | `POST /notifications/push-subscriptions`, `POST …/unsubscribe`   |
+
+**Where it shows.** A bell in the app shell's header for every role with an area: the unread count (live,
+see below; read again when the tab comes back into view; `99+` above 99) and, when opened, the latest six
+with "mark as read" and "mark all as read" and a link to the page. The page `/notifications`
+(`SHARED_ROUTES.NOTIFICATIONS`) is a route of its own in `route-config.ts`: a ready session in the shared
+`AppShell`, no role guard, so it is open to every role, including those without an area (Main administrator,
+Region manager, Subscription collector), who reach it from the account menu ("Notifications" in
+`AccountChip`). It lists all or unread only (`?filter=unread`), a page at a time (`?page=`), each marked read
+or deleted, all marked read, or all cleared after a confirmation that says it is permanent.
+
+**As the API gives them.** Title and text are shown as the API rendered them when they were created (the
+account's language then, else Arabic: `dir="auto"`), never rewritten. `type` is an open list: the two kinds
+the API names (`EXAM_RESULT_RECORDED`, `GROUP_STUDENT_MOVED`) get an icon, any other the bell. `data` is
+documented only as "ids/parameters of the producing module", with no keys per type, so a notification does
+not link anywhere yet (a later decision with the backend). No optimistic update: after every change, the
+count and every list are read again. Keys start with the account's id (`['notifications', userId, …]`).
+
+**Live (Socket.IO).** The backend's report for Module 31 (backend 0.78.2) documents the live channel that
+OpenAPI cannot describe: Socket.IO 4 on the API's ORIGIN (not under `/api/v1`), path `/socket.io`
+(`VITE_SOCKET_IO_PATH`), the access token in the handshake's `auth.token` (a function, so every
+reconnection carries the latest token; never in the URL). The server puts the connection in the account's
+room; the client sends nothing. `NotificationsRealtime`, mounted once in `RootLayout` (every page, every role,
+including those without an area), keeps ONE connection while the session is ready, across navigation between
+areas (`services/realtime.ts`, `hooks/useRealtimeConnection.ts`). `VITE_REALTIME_ENABLED=false` turns it off
+(the e2e build does: its API is mocked over REST only).
+
+| Event              | Payload                                  | What the client does                                                                                                                  |
+| ------------------ | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `notification:new` | an item of `GET /notifications` (saved)  | at the top of the cached first pages, once (by `id`); unread count +1 when unread; later pages marked stale; a toast (title and text) |
+| `connection:ready` | `{ serverTime }`, after every connection | the count and every list are read again (catch up on anything missed)                                                                 |
+
+The REST API stays the source of truth; a payload not shaped like a notification is ignored. Connection
+errors: `AUTHENTICATION_FAILED` renews the session once (`refreshSession`) and connects again;
+`AUTHENTICATION_REQUIRED` and `PASSWORD_CHANGE_REQUIRED` are never retried; network drops are Socket.IO's own
+retries. A connection the SERVER closed (`io server disconnect`: logout elsewhere, session ended; Socket.IO does
+not reconnect then) is renewed and reopened while a session remains (at most every 30 s); when the session is
+over, the refresh fails, the app signs out and the channel stays closed. Reading and deleting on ANOTHER device
+have no event, so the count is still polled: every 5 minutes while connected, every minute without the channel
+(`useRealtimeStore`). Notifications arrive within about 0–5 s (the backend's outbox); a device that received
+one on the socket gets no Web Push for it (the backend de-duplicates).
+
+**Web Push.** `public/sw.js` (served at the root, scope `/`) handles pushes only: no caching, no request
+handling. The state on the page: not supported (no service worker / Push API), needs https, not available
+(`PUSH_NOT_CONFIGURED`; in-app notifications still work), blocked in the browser, on or off. "On" means this
+browser holds a subscription AND the server lists one for this very sign-in (`isCurrentSession`). Turning on
+asks the browser's permission, subscribes with the server's key (a subscription made with another key is
+replaced) and registers it; turning off removes it from the server and from the browser. The page lists the
+account's subscribed browsers (since when, last delivered). Codes in our words: `PUSH_NOT_CONFIGURED`,
+`PUSH_SUBSCRIPTION_LIMIT_REACHED`, `INVALID_PUSH_SUBSCRIPTION`.
+
+**Sign-in and sign-out.** A subscription belongs to the sign-in that created it and ends with it. Before a
+deliberate sign-out, while the token is valid, the live channel is closed and this browser is removed from
+the account (the API asks to "call it before logging out"). For that, `auth` gained a small hook, `onBeforeSignOut(task)`: tasks run before
+`/auth/logout` and `/auth/logout-all`, best effort, bounded to 3 seconds, never keeping anyone signed in; the
+app registers the notifications task at startup (`releasePushOnSignOut()` in `App.tsx`). The browser keeps its
+subscription and `qsms.push` (`STORAGE_KEYS.PUSH`) records which account turned push on: when the SAME account
+signs in again, the subscription is registered for the new sign-in automatically (once per page load);
+another account signing in on this browser never receives pushes without turning them on itself.
+
+**The push message.** Its shape is not in the API contract. The service worker reads it defensively: a JSON
+object's `title` and `body` (the fields of `Notification`) are shown as given, `id` (when present) as the tag
+so a repeat replaces it; anything else shows a generic "New notification" in the browser's language. Either
+way the open pages are told to read the notifications again at once, and a click opens `/notifications`.
+**To confirm with the backend:** the push payload (and, for links, the `data` keys per type).
+
+**Deployment.** The reverse proxy must allow the WebSocket upgrade on `/socket.io` (`Upgrade` and
+`Connection: upgrade` headers; without it Socket.IO falls back to long polling), and the API's CORS origins
+must include the app's. Several API instances need sticky sessions and a shared adapter (backend side). Web
+Push needs https (or localhost). `sw.js` must be served from the site root with
+`Content-Type: text/javascript` and should not be cached long (e.g. `Cache-Control: no-cache`), so updates
+reach browsers. On iPhone and iPad, Safari offers Web Push only to an app added to the Home Screen, which needs
+a web app manifest the project does not have yet; there the page says the browser is not supported.
+
+**Tests.** `socket.io-client` is mocked for every test (`tests/setup/fake-socket.ts`, registered in
+`vitest.setup.ts`): no network; a test drives the FakeSocket as the server would (accept, `connection:ready`,
+`notification:new`, errors, server-closed). The fake API answers `GET /notifications/unread-count` with 0
+unless a test gives its own (the bell is on every shell page). `tests/setup/notification-fixtures.ts` installs a fake Web Push browser (secure
+origin, Notification, service worker, PushManager) for the push flows.

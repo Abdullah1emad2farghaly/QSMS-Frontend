@@ -1,0 +1,149 @@
+{
+  "dashboard": {
+    "title": "أبناؤك",
+    "role": "ولي أمر",
+    "loading": "جارٍ تحميل لوحة المتابعة…",
+    "refresh": "تحديث",
+    "stale": "تعذّر تحديث هذا القسم. يعرض ما حُمّل سابقًا.",
+    "facts": {
+      "phone": "الهاتف",
+      "children": "الأبناء",
+      "childrenCount_zero": "لا أبناء",
+      "childrenCount_one": "ابن واحد",
+      "childrenCount_two": "ابنان",
+      "childrenCount_few": "{{formatted}} أبناء",
+      "childrenCount_many": "{{formatted}} ابنًا",
+      "childrenCount_other": "{{formatted}} ابن"
+    },
+    "children": {
+      "heading": "أبناؤك",
+      "description": "كل الأبناء الذين سجّلتهم المدرسة باسمك، والنشطون أولًا.",
+      "errorTitle": "تعذّر تحميل أبنائك",
+      "emptyTitle": "لا يوجد أبناء مسجّلون باسمك بعد",
+      "emptyDescription": "تسجّل المدرسة كل طالب تحت ولي أمره. إذا كان أحد أبنائك غير ظاهر، تواصل مع المدرسة.",
+      "group": "المجموعة",
+      "noGroup": "ليس في مجموعة حاليًا",
+      "joinDate": "تاريخ الالتحاق",
+      "joined": "التحق في {{date}}"
+    },
+    "details": {
+      "heading": "بياناتك",
+      "description": "كما سجّلتها المدرسة.",
+      "errorTitle": "تعذّر تحميل بياناتك",
+      "name": "الاسم",
+      "phone": "الهاتف",
+      "schools": "المدارس المرتبطة",
+      "schoolsCount_zero": "لا مدارس",
+      "schoolsCount_one": "مدرسة واحدة",
+      "schoolsCount_two": "مدرستان",
+      "schoolsCount_few": "{{formatted}} مدارس",
+      "schoolsCount_many": "{{formatted}} مدرسة",
+      "schoolsCount_other": "{{formatted}} مدرسة",
+      "readOnly": "مدرسة ابنك وحدها تستطيع تعديل هذه البيانات."
+    },
+    "unavailable": {
+      "title": "ملف ولي الأمر غير متاح",
+      "description": "لا يوجد ملف ولي أمر لهذا الحساب لعرضه. تواصل مع مدرسة ابنك.",
+      "account": "الذهاب إلى حسابك"
+    }
+  },
+  "child": {
+    "crumb": "الابن",
+    "role": "ابنك",
+    "errorTitle": "تعذّر تحميل بيانات ابنك",
+    "tabsLabel": "عن ابنك",
+    "tabs": {
+      "overview": "نظرة عامة",
+      "attendance": "الحضور",
+      "memorization": "الحفظ",
+      "revision": "المراجعة",
+      "evaluations": "التقييمات",
+      "exams": "الامتحانات"
+    },
+    "unavailable": {
+      "title": "هذا الطالب غير متاح",
+      "description": "يمكنك فتح أبنائك فقط هنا. ربما الرابط غير صحيح، أو لم يعد الطالب مسجّلًا باسمك.",
+      "back": "العودة إلى أبنائك"
+    },
+    "details": {
+      "heading": "البيانات",
+      "description": "كما سجّلتها المدرسة، والمدرسة وحدها تستطيع تعديلها.",
+      "fullName": "الاسم الكامل",
+      "nationalId": "الرقم القومي",
+      "status": "الحالة",
+      "joinDate": "تاريخ الالتحاق"
+    },
+    "group": {
+      "heading": "المجموعة",
+      "name": "المجموعة",
+      "teacher": "المعلم",
+      "noTeacher": "لم يُعيَّن معلم بعد",
+      "noneTitle": "ليس في مجموعة حاليًا",
+      "noneDescription": "تضع المدرسة كل طالب في مجموعة، وتظهر المجموعة وجدولها هنا عندها.",
+      "errorTitle": "تعذّر تحميل المجموعة",
+      "refused": "تظهر بيانات المجموعة فقط ما دام ابنك في مجموعة نشطة."
+    },
+    "schedule": {
+      "heading": "الجدول الأسبوعي",
+      "description": "مواعيد المجموعة كل أسبوع.",
+      "empty": "لا يوجد جدول أسبوعي لهذه المجموعة بعد.",
+      "note": "الأوقات بالتوقيت المحلي للمدرسة، والمدرسة هي التي تحدد الجدول."
+    },
+    "attendance": {
+      "emptyTitle": "لم يُسجَّل حضور بعد",
+      "emptyDescription": "يظهر حضور كل جلسة هنا بعد أن يسجّله المعلم."
+    },
+    "history": {
+      "currentGroup": "المجموعة الحالية",
+      "earlierGroup": "مجموعة سابقة"
+    },
+    "study": {
+      "corrected": "صُحّح",
+      "memorization": {
+        "emptyTitle": "لم يُسجَّل حفظ بعد",
+        "emptyDescription": "يظهر ما يحفظه ابنك في كل جلسة هنا بعد أن يسجّله المعلم."
+      },
+      "revision": {
+        "emptyTitle": "لم تُسجَّل مراجعة بعد",
+        "emptyDescription": "يظهر ما يراجعه ابنك في كل جلسة هنا بعد أن يسجّله المعلم."
+      }
+    },
+    "evaluations": {
+      "note": "ملاحظة المعلم",
+      "emptyTitle": "لا توجد تقييمات بعد",
+      "emptyDescription": "يظهر تقييم المعلم لكل جلسة هنا بعد تسجيله."
+    },
+    "exams": {
+      "emptyTitle": "لا توجد نتائج امتحانات بعد",
+      "emptyDescription": "تظهر نتائج ابنك وغيابه هنا بعد أن يسجّلها الممتحن."
+    }
+  },
+  "exams": {
+    "title": "جدول الامتحانات",
+    "description": "الامتحانات المجدولة في مدارس أبنائك.",
+    "count_zero": "لا امتحانات",
+    "count_one": "امتحان واحد",
+    "count_two": "امتحانان",
+    "count_few": "{{formatted}} امتحانات",
+    "count_many": "{{formatted}} امتحانًا",
+    "count_other": "{{formatted}} امتحان",
+    "errorTitle": "تعذّر تحميل جدول الامتحانات",
+    "emptyTitle": "لا توجد امتحانات مجدولة",
+    "emptyDescription": "تظهر هنا الامتحانات التي تجدولها المدرسة.",
+    "schoolOf": "في مدرسة {{names}}",
+    "note": "الامتحان لمجموعات محددة قد لا يشمل ابنك، فالجدول لا يذكر المجموعات. نتائج كل ابن في صفحته، في تبويب الامتحانات."
+  },
+  "reports": {
+    "title": "التقارير",
+    "description": "حضور أبنائك وحفظهم ومراجعتهم وتقييماتهم وامتحاناتهم خلال فترة، كما يحسبها النظام.",
+    "childrenLine": "كل الأبناء في هذا التقرير. افتح أحدهم لترى تقريره وحده.",
+    "childrenLabel": "الأبناء في هذا التقرير",
+    "noChildrenTitle": "لا يوجد أبناء في هذا التقرير",
+    "noChildrenDescription": "يظهر هنا الأبناء المسجّلون باسمك.",
+    "openChild": "فتح تقرير هذا الابن",
+    "back": "العودة إلى تقريرك",
+    "childCrumb": "تقرير الابن",
+    "childTitle": "تقرير الابن",
+    "childDescription": "حضور ابن واحد وحفظه ومراجعته وتقييماته وامتحاناته ومجموعاته خلال فترة."
+  }
+}

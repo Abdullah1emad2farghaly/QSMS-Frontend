@@ -7,8 +7,10 @@ import arCommon from './ar/common.json';
 import arGroups from './ar/groups.json';
 import arActivity from './ar/activity.json';
 import arManagers from './ar/managers.json';
+import arNotifications from './ar/notifications.json';
 import arOrganization from './ar/organization.json';
 import arParents from './ar/parents.json';
+import arParentPortal from './ar/parentPortal.json';
 import arQuran from './ar/quran.json';
 import arRegistration from './ar/registration.json';
 import arReports from './ar/reports.json';
@@ -28,8 +30,10 @@ import enCommon from './en/common.json';
 import enGroups from './en/groups.json';
 import enActivity from './en/activity.json';
 import enManagers from './en/managers.json';
+import enNotifications from './en/notifications.json';
 import enOrganization from './en/organization.json';
 import enParents from './en/parents.json';
+import enParentPortal from './en/parentPortal.json';
 import enQuran from './en/quran.json';
 import enRegistration from './en/registration.json';
 import enReports from './en/reports.json';
@@ -72,6 +76,8 @@ export const resources = {
     excelImport: enExcelImport,
     schoolActivity: enSchoolActivity,
     teacherWorkspace: enTeacherWorkspace,
+    parentPortal: enParentPortal,
+    notifications: enNotifications,
   },
   ar: {
     common: arCommon satisfies typeof enCommon,
@@ -95,6 +101,8 @@ export const resources = {
     excelImport: arExcelImport satisfies typeof enExcelImport,
     schoolActivity: arSchoolActivity satisfies typeof enSchoolActivity,
     teacherWorkspace: arTeacherWorkspace satisfies typeof enTeacherWorkspace,
+    parentPortal: arParentPortal satisfies typeof enParentPortal,
+    notifications: arNotifications satisfies typeof enNotifications,
   },
 } as const;
 

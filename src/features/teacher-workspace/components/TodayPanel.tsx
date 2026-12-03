@@ -2,7 +2,7 @@ import { ArrowRight, CalendarCheck2, Clock3 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 
-import { EmptyState } from '@/components/feedback';
+import { EmptyState, QueryContent, type SectionQuery } from '@/components/feedback';
 import { LiveBadge, Skeleton, StatusBadge } from '@/components/ui';
 import { ClassSessionBadge, type DayOfWeek } from '@/features/groups';
 import { cn } from '@/lib/utils/cn';
@@ -11,7 +11,6 @@ import { formatWallClock } from '@/lib/utils/format-date';
 import { TEACHER_AREA_ROUTES } from '../constants/routes';
 import type { BusinessMoment } from '../types/teacher-workspace.types';
 import { spotlightOf, type TodayEntry } from '../utils/teaching-day';
-import { QueryContent, type SectionQuery } from './QueryContent';
 
 export interface TodayData {
   entries: TodayEntry[];

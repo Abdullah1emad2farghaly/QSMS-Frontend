@@ -2,14 +2,13 @@ import { ArrowRight, UsersRound } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 
-import { EmptyState } from '@/components/feedback';
+import { EmptyState, QueryContent, type SectionQuery } from '@/components/feedback';
 import { Skeleton } from '@/components/ui';
 import type { GroupWithSessionState } from '@/features/groups';
 
 import { TEACHER_AREA_ROUTES } from '../constants/routes';
 import type { OwnScheduleItem } from '../types/teacher-workspace.types';
 import { GroupCard } from './GroupCard';
-import { QueryContent, type SectionQuery } from './QueryContent';
 
 export function GroupsSkeleton() {
   const { t } = useTranslation('teacherWorkspace');

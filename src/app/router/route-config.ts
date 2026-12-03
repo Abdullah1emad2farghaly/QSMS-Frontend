@@ -6,15 +6,19 @@ import { RootLayout } from '@/app/layouts/RootLayout';
 import HomeRedirect from '@/app/pages/HomeRedirect';
 import NotFoundPage from '@/app/pages/NotFoundPage';
 import { PageLoader } from '@/components/feedback';
+import { SHARED_ROUTES } from '@/constants/routes';
 import { AuthBootstrap, RequireAuth, RequireRole } from '@/features/auth';
 import { routes as authRoutes } from '@/features/auth/routes';
 import { routes as billingRoutes } from '@/features/billing/routes';
 import { routes as examRoutes } from '@/features/exams/routes';
 import { routes as importRoutes } from '@/features/excel-import/routes';
+import { routes as notificationRoutes } from '@/features/notifications/routes';
 import { ORGANIZATION_ROUTES } from '@/features/organizations';
 import { groupSessionRoutes, studentRecordRoutes } from '@/features/academics/routes';
 import { createRoutes as createGroupRoutes } from '@/features/groups/routes';
 import { routes as organizationRoutes } from '@/features/organizations/routes';
+import { PARENT_AREA_ROUTES } from '@/features/parent-portal';
+import { parentAreaRoutes } from '@/features/parent-portal/routes';
 import { routes as parentRoutes } from '@/features/parents/routes';
 import { routes as activityLogRoutes } from '@/features/activity-log/routes';
 import { routes as publicCreationRoutes } from '@/features/public-creation/routes';
@@ -36,6 +40,7 @@ import { ROUTES } from './routes';
  * Business areas rendered inside the app shell. Each area is guarded twice:
  * a ready session (password changed, role and entity chosen), then the ACTIVE
  * role (and entity kind) the area belongs to. Later roles add their area here.
+ * The notifications page belongs to every role: a ready session is enough.
  */
 const shellAreas: RouteObject[] = [
   {
@@ -91,6 +96,23 @@ const shellAreas: RouteObject[] = [
             path: TEACHER_AREA_ROUTES.HOME,
             Component: AppShell,
             children: [...teacherAreaRoutes],
+          },
+        ],
+      },
+      {
+        // The account's notifications: every role, in the same shell (no role guard).
+        path: SHARED_ROUTES.NOTIFICATIONS,
+        Component: AppShell,
+        children: [...notificationRoutes],
+      },
+      {
+        // The Parent acts in no entity: every page is about the caller's own children.
+        element: createElement(RequireRole, { role: 'PARENT', entityKind: null }),
+        children: [
+          {
+            path: PARENT_AREA_ROUTES.HOME,
+            Component: AppShell,
+            children: [...parentAreaRoutes],
           },
         ],
       },

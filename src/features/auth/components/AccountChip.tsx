@@ -1,4 +1,11 @@
-import { CircleUserRound, KeyRound, LogOut, MonitorSmartphone, UserRound } from 'lucide-react';
+import {
+  Bell,
+  CircleUserRound,
+  KeyRound,
+  LogOut,
+  MonitorSmartphone,
+  UserRound,
+} from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 
@@ -11,6 +18,7 @@ import {
   DropdownMenuTrigger,
   menuIconClassName,
 } from '@/components/ui';
+import { SHARED_ROUTES } from '@/constants/routes';
 
 import { AUTH_ROUTES } from '../constants/routes';
 import { useAuth } from '../hooks/useAuth';
@@ -40,9 +48,7 @@ export function AccountChip() {
       </DropdownMenuTrigger>
       <DropdownMenuContent>
         <DropdownMenuLabel className="pb-2.5">
-          {fullName ? (
-            <span className="block text-sm font-medium text-foreground">{fullName}</span>
-          ) : null}
+          {fullName ? <span className="block text-sm font-medium text-foreground">{fullName}</span> : null}
           <bdi dir="ltr" className="block">
             {phone}
           </bdi>
@@ -52,6 +58,12 @@ export function AccountChip() {
           <Link to={AUTH_ROUTES.ACCOUNT}>
             <UserRound aria-hidden className={menuIconClassName} />
             {t('account.title')}
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <Link to={SHARED_ROUTES.NOTIFICATIONS}>
+            <Bell aria-hidden className={menuIconClassName} />
+            {t('account.notifications')}
           </Link>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>
