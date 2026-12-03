@@ -61,7 +61,7 @@ describe('teacher navigation', () => {
       within(nav)
         .getAllByRole('link')
         .map((link) => link.textContent),
-    ).toEqual(['Dashboard', 'Groups', 'Weekly schedule']);
+    ).toEqual(['Dashboard', 'Groups', 'Weekly schedule', 'Exams', 'Mushaf']);
 
     await user.click(within(nav).getByRole('link', { name: 'Groups' }));
     expect(

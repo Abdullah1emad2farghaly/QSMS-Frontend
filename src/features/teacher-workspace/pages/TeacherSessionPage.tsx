@@ -1,10 +1,18 @@
 import { Ban, CalendarDays, CircleDot, Clock3, UsersRound, type LucideIcon } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useParams } from 'react-router';
+import { Link, useParams, useSearchParams } from 'react-router';
 
 import { PageContainer, PageHeader, UnavailableRecord } from '@/components/shared';
-import { Button, LiveBadge, Skeleton } from '@/components/ui';
+import {
+  Button,
+  LiveBadge,
+  Skeleton,
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from '@/components/ui';
 import {
   BUSINESS_TIME_ZONE,
   ClassSessionBadge,
@@ -21,10 +29,96 @@ import type { SectionQuery } from '../components/QueryContent';
 import { RecordLoadError } from '../components/RecordLoadError';
 import { SessionAttendanceSection } from '../components/SessionAttendanceSection';
 import { SessionCancellationNote } from '../components/SessionCancellationNote';
+import { SessionEvaluationsSection } from '../components/SessionEvaluationsSection';
+import { SessionStudySection } from '../components/SessionStudySection';
+import { MEMORIZATION_KIT, REVISION_KIT } from '../components/study-kits';
 import { TEACHER_AREA_ROUTES } from '../constants/routes';
 import { useMyTeacherProfile } from '../hooks/useTeacherDashboard';
 import { useTeacherGroup, useTeacherSession } from '../hooks/useTeacherGroup';
 import { canCancelSession, isRecordUnavailable } from '../utils/session-rules';
+
+const SESSION_TABS = ['attendance', 'memorization', 'revision', 'evaluations'] as const;
+type SessionTab = (typeof SESSION_TABS)[number];
+const isSessionTab = (value: string | null): value is SessionTab =>
+  SESSION_TABS.some((tab) => tab === value);
+
+/** The session's records, one tab each (later Teacher phases add theirs), the tab kept in `?tab=`. */
+function SessionRecords({
+  session,
+  group,
+  profile,
+  language,
+}: {
+  session: ClassSession;
+  group: GroupWithSessionState;
+  profile: SectionQuery<Teacher>;
+  language: string;
+}) {
+  const { t } = useTranslation('teacherWorkspace');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const requested = searchParams.get('tab');
+  const tab: SessionTab = isSessionTab(requested) ? requested : 'attendance';
+  const select = (value: string) => {
+    if (!isSessionTab(value)) return;
+    setSearchParams(
+      (current) => {
+        const next = new URLSearchParams(current);
+        if (value === 'attendance') next.delete('tab');
+        else next.set('tab', value);
+        return next;
+      },
+      { replace: true },
+    );
+  };
+
+  return (
+    <Tabs value={tab} onValueChange={select} className="mt-6">
+      <TabsList aria-label={t('session.tabsLabel', { ns: 'academics' })}>
+        <TabsTrigger value="attendance">
+          {t('session.tabs.attendance', { ns: 'academics' })}
+        </TabsTrigger>
+        <TabsTrigger value="memorization">
+          {t('session.tabs.memorization', { ns: 'academics' })}
+        </TabsTrigger>
+        <TabsTrigger value="revision">
+          {t('session.tabs.revision', { ns: 'academics' })}
+        </TabsTrigger>
+        <TabsTrigger value="evaluations">
+          {t('session.tabs.evaluations', { ns: 'academics' })}
+        </TabsTrigger>
+      </TabsList>
+      <TabsContent value="attendance">
+        <SessionAttendanceSection session={session} profile={profile} language={language} />
+      </TabsContent>
+      <TabsContent value="memorization">
+        <SessionStudySection
+          kit={MEMORIZATION_KIT}
+          session={session}
+          group={group}
+          profile={profile}
+          language={language}
+        />
+      </TabsContent>
+      <TabsContent value="revision">
+        <SessionStudySection
+          kit={REVISION_KIT}
+          session={session}
+          group={group}
+          profile={profile}
+          language={language}
+        />
+      </TabsContent>
+      <TabsContent value="evaluations">
+        <SessionEvaluationsSection
+          session={session}
+          group={group}
+          profile={profile}
+          language={language}
+        />
+      </TabsContent>
+    </Tabs>
+  );
+}
 
 function Fact({
   icon: Icon,
@@ -197,7 +291,7 @@ function SessionView({
         </div>
       </div>
 
-      <SessionAttendanceSection session={session} profile={profile} language={language} />
+      <SessionRecords session={session} group={group} profile={profile} language={language} />
 
       {/* Kept while open: a refusal reloads the session, and the dialog must still say why. */}
       {cancellable || cancelling ? (

@@ -353,6 +353,9 @@ async function switchToArabic(page: Page) {
 }
 
 test('the report pages fit every screen, in both directions', async ({ page }) => {
+  // 18 full page loads (9 reports in both directions), each waiting for the network to settle:
+  // more than the default 30 s when the four workers share a slower machine.
+  test.slow();
   await signInAsSchoolManager(page);
   const paths = [
     '/school/reports',

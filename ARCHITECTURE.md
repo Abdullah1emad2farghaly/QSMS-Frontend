@@ -1236,4 +1236,253 @@ draft and are shown as the API states them; those meaning something changed relo
 
 **Not offered:** a correction history (no read endpoint); attendance rates or totals beyond "marked of
 the group" (no endpoint; nothing is estimated); marking a former member (the API accepts current
-members only); memorization, revision, evaluations, exams (later Teacher phases).
+members only); memorization (phase 4, §37), revision, evaluations, exams (later Teacher phases).
+
+## 37. Teacher memorization (Teacher phase 4)
+
+Swagger 0.77.2, Module 27 (Memorization) with ranges from Module 22 (Quran Range Engine). The session page
+now has tabs (`?tab=attendance` default | `memorization`; later phases add theirs); each tab's data is
+read only when it is opened. `academics` now also exports `RangeView`, `MatchBadge` and the study types.
+
+| Action                         | Endpoint                                                          | Permission (TEACHER)                        | When                     |
+| ------------------------------ | ----------------------------------------------------------------- | ------------------------------------------- | ------------------------ |
+| Read                           | `GET /memorization/sessions/{id}`                                 | `memorization.session.read`                 | the assigned Teacher     |
+| Record (batch, 1–200, atomic)  | `POST /memorization/sessions/{id}/records` `{ gps, records }`     | `memorization.record.record` + Smart Guard  | OPEN or IN_PROGRESS      |
+| Correct a record               | `PUT /memorization/records/{id}` `{ gps, range, reason? }`        | `memorization.record.correct` + Smart Guard | same session, OPEN/IN_PROGRESS |
+| Next session's assignment      | `POST /memorization/sessions/{id}/assignments` `{ studentId?, range }` | `memorization.assignment.manage` (no GPS) | IN_PROGRESS only         |
+| Change / cancel it             | `PUT /memorization/assignments/{id}` · `POST …/{id}/cancel`       | `memorization.assignment.manage` (no GPS)   | IN_PROGRESS only         |
+
+All APPROVED. Surah names and ayah counts: `GET /quran/surahs` (`quran.structure.read`).
+
+**Ranges.** The Teacher gives a start (surah and ayah), a unit (ayahs, pages, quarters, lines, surahs), an
+amount and a direction (default: the group's progression). The form checks only what it can know (a surah,
+an ayah within it, a whole amount ≥ 1, Arabic-Indic digits accepted); the ayahs covered, the end of the
+Quran and every other rule are the Range Engine's (`QURAN_RANGE_*`). Ranges are shown as the API
+calculated them (`RangeView`); an assignment's own request is re-sent as stored ("as assigned").
+
+**Learning mode.** A GROUP-mode group has ONE shared assignment (no `studentId`); an INDIVIDUAL group one
+per current student. The sheet takes each student's scheduled assignment accordingly.
+
+**Records.** Each student's records in this session are listed (several are allowed; nothing is
+overwritten), each with the API's `matchesAssignment` ("Matches the assignment" / "Different" / "Nothing
+was assigned"; never computed here). A student who recited the assignment is ticked "As assigned" and saved
+with the others in ONE batch (one GPS reading, at most 200); any other range is recorded from a dialog
+(a batch of one). A record is corrected from a dialog (range + optional reason) while the session is open;
+"Corrected" shows when `updatedAt` differs from `recordedAt`. The correction history itself is not shown:
+the API has no endpoint to read it.
+
+**Next session.** Set, changed or cancelled while this session is IN_PROGRESS; cancelled ones stay listed.
+In an INDIVIDUAL group, a student who did not fulfil their scheduled assignment (no record with
+`matchesAssignment: true`) is flagged and the form starts from that assignment; the API enforces the rule
+(`MEMORIZATION_REPEAT_REQUIRED`).
+
+**Server truth.** No optimistic update: every write is followed by reading the memorization again.
+Refusals are shown as the API states them (new `common:errors.codes` for `MEMORIZATION_*` and
+`QURAN_RANGE_*`), ticks and forms are kept, and refusals meaning something changed reload it: the
+memorization (`…_ALREADY_DEFINED`, `…_CANCELLED`, `…_NOT_FOUND`, `…_STUDENT_NOT_IN_GROUP` + the roster) or
+the session (window closed, cancelled, not the session's Teacher).
+
+**Not offered:** the correction history (no read endpoint for a Teacher; `GET /memorization/students/{id}/records`
+is SCHOOL_MANAGER and PARENT only); recording a former member (current members only); revision,
+evaluations, exams (later Teacher phases).
+
+## 38. Teacher revision (Teacher phase 5)
+
+Swagger 0.77.2, Module 28 (Revision) with ranges from Module 22. The session page gains a third tab
+(`?tab=revision`), read only when opened.
+
+| Action                           | Endpoint                                                                      | Permission (TEACHER)                    | When                           |
+| -------------------------------- | ----------------------------------------------------------------------------- | --------------------------------------- | ------------------------------ |
+| Read                             | `GET /revision/sessions/{id}`                                                 | `revision.session.read`                 | the assigned Teacher           |
+| Record (batch, 1 to 200, atomic) | `POST /revision/sessions/{id}/records` `{ gps, records }`                     | `revision.record.record` + Smart Guard  | OPEN or IN_PROGRESS            |
+| Correct a record                 | `PUT /revision/records/{id}` `{ gps, range, reason? }`                        | `revision.record.correct` + Smart Guard | same session, OPEN/IN_PROGRESS |
+| Next session's assignment        | `POST /revision/sessions/{id}/assignments` `{ studentId?, range }`            | `revision.assignment.manage` (no GPS)   | IN_PROGRESS only               |
+| Change / cancel it               | `PUT /revision/assignments/{id}` and `POST /revision/assignments/{id}/cancel` | `revision.assignment.manage` (no GPS)   | IN_PROGRESS only               |
+
+All APPROVED; every write is TEACHER only, and the application further requires the Teacher assigned to
+the session (a School Manager can neither record, correct nor define).
+
+**One implementation for both studies.** Memorization and revision share their shapes (`SessionStudy`);
+only the range, the endpoints and the wording differ. `types/study-kit.types.ts` describes what a study
+provides (its query, its mutations, how an API range is re-sent, its range form) and
+`components/study-kits.ts` provides `MEMORIZATION_KIT` and `REVISION_KIT`. `SessionStudySection`,
+`StudyRecordsSheet`, `NextAssignmentPanel` and the generic `RangeDialog` take a kit (they replace
+`SessionMemorizationSection` / `MemorizationRecordsSheet`; memorization behaves exactly as in §37). Helpers
+shared by both moved from `utils/memorization.ts` to `utils/study.ts`. Wording is per study
+(`teacherWorkspace:memorization.*` / `revision.*`).
+
+**Revision ranges** are entered in EXACTLY ONE of two forms, chosen with two radio buttons:
+A — a unit (ayahs, pages, quarters, surahs; no lines), a start, an amount and a direction. With ayahs the
+start is an ayah inside a chosen surah (`{ unit, surah, start, … }`); with pages a page number, with
+quarters 1–240, with surahs a chosen surah (`{ unit, start, … }`, never `surah`). Changing the unit clears a
+typed start, which meant something else. B — complete surahs from one to another (`{ fromSurah, toSurah }`;
+backward when the first comes later). The form checks what it can know (required fields, whole numbers ≥ 1,
+the ayah within its surah, the quarter within 240); a page beyond the Mushaf and every other rule are the
+Range Engine's (`QURAN_RANGE_*`, `REVISION_*`). An API revision range keeps the Teacher's `input`; "as
+assigned" re-sends that input as it is, and a form opened from a range starts from it. An incomplete
+`input` (not documented) cannot be re-sent: its "As assigned" tick is not offered.
+
+Records, corrections, the next session's assignment, learning mode, repeat rule
+(`REVISION_REPEAT_REQUIRED`), server truth and the refusals that reload what changed follow §37 with the
+`REVISION_*` codes (new `common:errors.codes`). `QURAN_RANGE_START_INVALID` now reads "This starting point
+does not exist", since a revision start can be a page or a quarter.
+
+**Not offered:** the correction history and `GET /revision/students/{id}/records` (SCHOOL_MANAGER and
+PARENT only); `GET /revision/ayahs` (the Quran's ayahs, page by page: the forms need only the surahs and
+their ayah counts, already read from `GET /quran/surahs`); recording a former member; evaluations and exams
+(later Teacher phases).
+
+## 39. Teacher evaluations (Teacher phase 6)
+
+Swagger 0.77.2, Module 29 (Evaluation). The session page gains a fourth tab (`?tab=evaluations`), read
+only when opened.
+
+| Action                                   | Endpoint                                                     | Permission (TEACHER)                     | When                 |
+| ---------------------------------------- | ------------------------------------------------------------ | ---------------------------------------- | -------------------- |
+| Read                                     | `GET /evaluations/sessions/{id}`                             | `evaluation.session.read`                | the assigned Teacher |
+| Record and modify (batch, 1-200, atomic) | `POST /evaluations/sessions/{id}/records` `{ gps, records }` | `evaluation.record.record` + Smart Guard | see the window below |
+
+Both APPROVED; the write is TEACHER only, for the Teacher assigned to the session (a School Manager cannot
+create, modify or correct evaluations).
+
+**Who is evaluated in what.** The tab also reads what the Teacher may already read for the session: the
+roster, the attendance (`GET /attendance/sessions/{id}`) and the scheduled assignments
+(`GET /memorization/sessions/{id}`, `GET /revision/sessions/{id}`, through the same query keys as their
+tabs). A student with the scheduled memorization only gets MEMORIZATION, PERFORMANCE, TAJWEED; revision
+only REVISION, PERFORMANCE, TAJWEED; both all four; neither nothing ("nothing to evaluate"). The assignment
+that applies follows the learning mode (shared or the student's own, ACTIVE). A student marked ABSENT
+cannot be evaluated; an unmarked one can. An existing evaluation keeps its own categories. Former members
+with an evaluation are listed read only. The API stays the judge (`EVALUATION_CATEGORIES_MISMATCH`,
+`EVALUATION_NO_APPLICABLE_ASSIGNMENT`, `EVALUATION_STUDENT_ABSENT` reload the evaluations, the assignments or
+the attendance).
+
+**Window** (`utils/evaluation-draft.ts`, by the session's SCHEDULED times, refreshed every 30 s): from 15
+minutes before the start through the end, record and modify; for the 15 minutes after the end, only
+missing evaluations (saved scores are shown read only); then closed; never for a cancelled session.
+
+**Scores.** One field per category, 0 to 10 (decimal point, comma, the Arabic separator and Arabic-Indic
+digits accepted; the API rounds to two decimals, nothing is rounded here). A new evaluation needs every
+category once any field is touched, and may carry ONE note (at most 200 characters, sent only when not
+blank, never editable afterwards). A modification sends only the scores that differ from the API's, and
+never a note; an emptied score is an error. All changes are saved together with one GPS reading
+(`RECORDED` / `UPDATED` counted in the confirmation). No optimistic update; refusals keep the draft and
+reload what they say changed, as in §36-38. No score is ever defaulted.
+
+**Not offered:** `GET /evaluations/students/{id}` (SCHOOL_MANAGER and PARENT only) and the EVALUATION
+report (`/reports/evaluation*`, a report, kept for a later phase); previous scores (never stored).
+
+## 40. Teacher exams, as an examiner (Teacher phase 7)
+
+Swagger 0.77.2, Module 30 (Exams). New pages `/teacher/exams` and `/teacher/exams/:examId` (`?group=`),
+and an "Exams" item in the Teacher's navigation.
+
+| Action                       | Endpoint                                                | Permission (TEACHER)               | Who / when                               |
+| ---------------------------- | ------------------------------------------------------- | ---------------------------------- | ---------------------------------------- |
+| My exams                     | `GET /exams/assigned` (every page, `sort=-startAt`)     | `exam.assigned.read`               | current examiner; SCHEDULED to COMPLETED |
+| One exam                     | `GET /exams/{id}`                                       | `exam.exam.read`                   | current examiner                         |
+| Target groups, pending count | `GET /exams/{id}/groups`                                | `exam.exam.read`                   | current examiner                         |
+| A group's pending students   | `GET /exams/{id}/groups/{groupId}/students` (paged, 50) | `exam.exam.read`                   | current examiner                         |
+| Record one result            | `POST /exams/{id}/results` `{ studentId, scores, gps }` | `exam.result.record` + Smart Guard | current examiner; STARTED, before end    |
+
+All APPROVED. `/exams/assigned` answers for every school of the Teacher: the list keeps the active school
+(like the other `/mine` lists), and an exam of another school opens as "not available".
+
+**Pages.** The list puts the exam in progress first, then the next to start, then the completed ones
+(an ENDED exam, or one the Teacher was removed from, is no longer returned). An exam has no title: it is
+named by its date, as on the School Manager pages. The exam page shows what it is (time, questions x
+maximum, maximum total, targets), when results can be recorded (from the status: SCHEDULED not yet,
+STARTED open, COMPLETED closed), the target groups with their pending counts as a picker, and the chosen
+group's pending students. Statuses change by themselves at the start and end times, so the exam, the
+list, the groups and the students refresh every minute.
+
+**Recording.** A dialog asks for one score per question, in order, from 0 to the maximum per question
+(decimal point, comma, Arabic separator and digits accepted; nothing rounded before sending) and shows
+the total as the API will compute it (each rounded to two decimals, then summed: a preview only). It says
+before saving that a result is final. One GPS reading. After a save the groups and pending students are
+read again (the student leaves the list); `EXAM_RESULT_ALREADY_RECORDED`, `EXAM_STUDENT_NOT_TARGET` and
+`EXAM_CONCURRENT_CHANGE` reload them; `EXAM_NOT_STARTED`, `EXAM_SUBMISSION_CLOSED`, `EXAM_NOT_EXAMINER`,
+`EXAM_NOT_FOUND` and the window refusal reload the exam. Results are never shown to an examiner (no
+endpoint gives them).
+
+**Shared.** `exams` now also exports `ExamStatusBadge`, `useExamWhen`, `formatExamScore` and the pending
+group/student types. `utils/score.ts` holds the score parsing shared with evaluations (§39).
+
+**Not offered:** everything School Manager only (create, edit, schedule, cancel, complete, end, examiners,
+`GET /exams/{id}/results`, a student's outcomes).
+
+## 41. The Mushaf (Quran phase A)
+
+Swagger 0.77.2, Module 21 (Quran structure), read only, `quran.structure.read` (every authenticated
+role, APPROVED). New Teacher pages `/teacher/mushaf` (`?view=surahs|juz|hizb`),
+`/teacher/mushaf/surahs/:surah` (`?ayah=`) and `/teacher/mushaf/pages/:page`, and a "Mushaf" item in the
+Teacher's navigation. The reader's parts live in the `quran` feature (reusable by other areas); the pages
+in `teacher-workspace`.
+
+| Use                             | Endpoint                                                        |
+| ------------------------------- | --------------------------------------------------------------- |
+| Surah list (names, ayah counts) | `GET /quran/surahs` (already used)                              |
+| A surah's ayahs, 100 at a time  | `GET /quran/surahs/{surah}/ayahs` (`pageSize=100`, `sort=ayah`) |
+| A page's layout                 | `GET /quran/pages/{page}`                                       |
+| Juz and hizb/quarter starts     | `GET /quran/juz`, `GET /quran/quarters`                         |
+| Where the text comes from       | `GET /quran/dataset` (provider and name, shown under the index) |
+
+Everything is cached for the session (`STALE_TIME.static`). Ayah blocks (`['quran', 'ayahs', surah,
+block]`) are shared by the surah and the page views.
+
+**Text.** Ayahs are shown exactly as returned (the number is part of the text; nothing is added or
+changed). Quran text is always `lang="ar" dir="rtl"`, whatever the interface language. The basmala line is
+Al-Fatiha's first ayah without its trailing number (the dataset has no separate basmala text); it is not
+drawn for surahs 1 and 9. Juz, hizb and quarter starts come from the official `/juz` and `/quarters`
+lists (gold labels before the ayah); page marks from each ayah's `firstPage`.
+
+**Pages.** `/quran/pages/{page}` gives each line's kind and the ayahs it touches, not its words, so a page
+cannot be cut line by line: it shows its banners and basmala where the layout puts them and the ayahs that
+start on it, whole (an ayah continuing from the previous page belongs to that page). The page says so.
+
+**Reader.** Previous and next surah or page, five text sizes, choosing an ayah (a button whose name is its
+own text) keeps it in `?ayah=`, shows its page, juz and hizb, and is remembered as the place to continue
+(`qsms.mushaf` in local storage, with the text size; nothing is sent to the API). The index searches
+surahs by number (any digits) or name (diacritics, tatweel and hamza forms ignored).
+
+**Font.** The text is made for the King Fahd Complex's Uthmanic Hafs font, which is not on npm and was not
+downloaded: `globals.css` declares it from `public/fonts/uthmanic-hafs.woff2|ttf` (see
+`public/fonts/README.md`); until the file is added the reader falls back to `--font-family-quran`. New
+theme tokens: `font-quran`, `paper`, `paper-foreground`, `ornament`, `ayah-highlight` (light and dark).
+
+**Next:** see §42.
+`/quran/ayahs/{position}`, `/quran/surahs/{surah}/ayahs/{ayah}`, `/quran/quarters/{quarter}` and
+`/quran/quarter-marks` are not used yet.
+
+## 42. The Mushaf in memorization and revision (Quran phase B)
+
+All reads, `quran.structure.read` (every authenticated role, APPROVED); nothing new is written.
+
+| Use                                         | Endpoint                                                          |
+| ------------------------------------------- | ----------------------------------------------------------------- |
+| Choosing a memorization start from the text | `GET /memorization/ayahs` (`pageSize=100`, `sort=globalPosition`) |
+| Choosing a revision start from the text     | `GET /revision/ayahs` (same parameters)                           |
+| The ayah a range starts with                | `GET /quran/surahs/{surah}/ayahs/{ayah}`                          |
+| Where a page starts                         | `GET /quran/pages/{page}` (its `firstAyah`, then that ayah)       |
+| The quarter list                            | `GET /quran/quarters` (already read by the Mushaf)                |
+
+**Show in the Mushaf.** Every range on the session page (scheduled, recorded, set for the next session,
+cancelled) has a link that opens the reader in a new tab (nothing typed on the session page is lost) at
+`/teacher/mushaf/surahs/{first surah}?from={first ayah}&until={last surah}:{last ayah}`. The reader
+highlights the ayahs from `from` to `until` (global positions from the surah list's
+`firstGlobalPosition`), brings the first into view, says what is highlighted and, when the range runs
+into a later surah, links there with the same range. `?ayah=` (a chosen ayah) is separate and unchanged.
+
+**Choosing a start from the text.** In the memorization form and the revision form (ayahs unit), "Choose
+from the text" opens the Quran text 100 ayahs at a time from the study's own selection endpoint (the
+endpoints say they are for this selection interface; they return the same Quran), opened at the form's
+current start, with a surah jump and previous/next blocks. Tapping an ayah fills the surah and the ayah;
+nothing is sent until the form is saved, and the API still validates the range.
+
+**Previews.** Under the start: the ayah it starts with (ayahs: the typed or chosen ayah; surahs: ayah 1;
+quarters: the quarter's start; pages: the page's first ayah, with "page N starts at ..."). A quarter is
+chosen from the 240 quarters (number, hizb and quarter, where it starts; searchable), or typed when the
+list is unavailable. A revision page must now be within the edition's 604 pages (as the API documents the
+edition), besides the quarter within 240.
+
+**Not used:** `/quran/ayahs/{position}`, `/quran/quarters/{quarter}`, `/quran/quarter-marks` (the
+quarter positions are the `/quarters` records; the printed markers are evidence about the text only).

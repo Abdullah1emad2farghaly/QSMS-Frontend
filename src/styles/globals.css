@@ -8,6 +8,20 @@
 /* Class-based dark mode: `dark:` utilities apply when <html> has the `dark` class. */
 @custom-variant dark (&:where(.dark, .dark *));
 
+/*
+ * The Mushaf font. The official text (KFGQPC, Madinah Mushaf, Hafs) is drawn
+ * for the King Fahd Complex's Uthmanic Hafs font, which is not on npm: place
+ * the font file in public/fonts/ (see README). Until then the reader falls
+ * back to the next fonts of --font-family-quran.
+ */
+@font-face {
+  font-family: 'KFGQPC Uthmanic Hafs';
+  src:
+    url('/fonts/uthmanic-hafs.woff2') format('woff2'),
+    url('/fonts/uthmanic-hafs.ttf') format('truetype');
+  font-display: swap;
+}
+
 @layer base {
   *,
   ::before,

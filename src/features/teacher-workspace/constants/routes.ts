@@ -25,4 +25,26 @@ export const TEACHER_AREA_ROUTES = {
     `/teacher/groups/${segment(groupId)}/sessions/${segment(sessionId)}`,
   /** The Teacher's weekly schedule at the active school. */
   SCHEDULE: '/teacher/schedule',
+  /** The exams the Teacher is currently an examiner of, at the active school. */
+  EXAMS: '/teacher/exams',
+  /** One of those exams, optionally on one of its target groups. */
+  exam: (examId: string, groupId?: string) =>
+    groupId === undefined
+      ? `/teacher/exams/${segment(examId)}`
+      : `/teacher/exams/${segment(examId)}?group=${segment(groupId)}`,
+  /** The Mushaf: its index (surahs, juz, hizb). */
+  MUSHAF: '/teacher/mushaf',
+  /**
+   * A surah in the Mushaf, optionally at one of its ayahs (`?ayah=`, chosen);
+   * with `until`, the ayahs from that one to `until` (possibly in a later
+   * surah) are highlighted instead (`?from=&until=`), nothing chosen.
+   */
+  mushafSurah: (surah: number, ayah?: number, until?: { surah: number; ayah: number }) =>
+    ayah === undefined
+      ? `/teacher/mushaf/surahs/${surah}`
+      : until === undefined
+        ? `/teacher/mushaf/surahs/${surah}?ayah=${ayah}`
+        : `/teacher/mushaf/surahs/${surah}?from=${ayah}&until=${until.surah}:${until.ayah}`,
+  /** One of the Mushaf's 604 pages. */
+  mushafPage: (page: number) => `/teacher/mushaf/pages/${page}`,
 } as const;

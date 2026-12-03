@@ -12,9 +12,12 @@ light and dark themes, and is built mobile-first.
 > schedule and sessions (phase 3), **attendance and academic records** (phase 4), **exams**
 > (phase 5), **subscriptions, payments and collectors** (phase 6), **reports** (phase 7) and
 > **Excel import and the activity log** (phase 8), and the Teacher's **area and teaching
-> dashboard** (Teacher phase 1), **groups, students, schedule and sessions** (Teacher phase 2) and
-> **attendance with GPS check-in** (Teacher phase 3), integrated with the QSMS API v1 (0.77.2). See
-> [ARCHITECTURE.md](./ARCHITECTURE.md) §17–36.
+> dashboard** (Teacher phase 1), **groups, students, schedule and sessions** (Teacher phase 2),
+> **attendance with GPS check-in** (Teacher phase 3), **memorization** (Teacher phase 4),
+> **revision** (Teacher phase 5), **evaluations** (Teacher phase 6), **exams as an examiner**
+> (Teacher phase 7), the **Mushaf** reader (Quran phase A) and the Mushaf in memorization and
+> revision (Quran phase B), integrated with the QSMS API v1 (0.77.2). See
+> [ARCHITECTURE.md](./ARCHITECTURE.md) §17–42.
 
 ## Technology stack
 
@@ -48,6 +51,10 @@ npm install
 cp .env.example .env.local      # then adjust values
 npm run test:e2e:install        # once: downloads the Playwright browser
 ```
+
+The Mushaf reader uses the King Fahd Complex's Uthmanic Hafs font, which is not on npm: put it in
+`public/fonts/` as described in [public/fonts/README.md](./public/fonts/README.md). Without it the
+reader falls back to other Arabic fonts.
 
 ## Environment configuration
 

@@ -11,6 +11,8 @@ export const STORAGE_KEYS = {
   AUTH_SESSION: 'qsms.auth.session',
   /** App shell preferences (sidebar collapsed). */
   SHELL: 'qsms.shell',
+  /** Mushaf reader preferences (text size) and the last place read on this browser. */
+  MUSHAF: 'qsms.mushaf',
 } as const;
 
 export type StorageKey = (typeof STORAGE_KEYS)[keyof typeof STORAGE_KEYS];

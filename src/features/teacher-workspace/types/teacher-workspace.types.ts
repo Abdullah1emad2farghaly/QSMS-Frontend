@@ -6,7 +6,16 @@
  * and `ScheduleSlot` (`GET /group-schedules/{id}/slots`) are the same schemas the
  * School Manager reads, so their types are reused from their features.
  */
-import type { AttendanceStatus } from '@/features/academics';
+import type {
+  AttendanceStatus,
+  Evaluation,
+  EvaluationCategory,
+  QuranRange,
+  RangeDirection,
+  RangeUnit,
+  RevisionRange,
+  StudyRecord,
+} from '@/features/academics';
 import type { ClassSessionStatus, DayOfWeek, SessionSort } from '@/features/groups';
 import type { Gps } from '@/features/public-creation';
 import type { StudentStatus } from '@/features/students';
@@ -87,3 +96,162 @@ export interface CheckInRequest {
 
 /** The API's limit of student records per request. */
 export const MAX_ATTENDANCE_RECORDS = 200;
+
+/** The two directions of a range, in the order the forms offer them. */
+export const RANGE_DIRECTIONS: readonly RangeDirection[] = ['FORWARD', 'BACKWARD'];
+
+/** Units of a memorization range (Quran Range Engine, Module 22). */
+export const MEMORIZATION_UNITS: readonly RangeUnit[] = [
+  'AYAHS',
+  'PAGES',
+  'QUARTERS',
+  'LINES',
+  'SURAHS',
+];
+
+/**
+ * A range as the Teacher sends it: a start, a unit, an amount and a
+ * direction. The API calculates the ayahs covered (and refuses invalid ranges
+ * with `QURAN_RANGE_*`).
+ */
+export interface RangeRequest {
+  /** The form always sends an ayah; an assignment's own request is resent as the API stored it. */
+  start: { surah: number; ayah: number | null };
+  unit: RangeUnit;
+  amount: number;
+  direction: RangeDirection;
+}
+
+/** Body of `POST /memorization/sessions/{id}/assignments`: `studentId` only for an INDIVIDUAL group. */
+export interface DefineAssignmentRequest {
+  studentId?: string;
+  range: RangeRequest;
+}
+
+/** Body of `POST /memorization/sessions/{id}/records`: ONE GPS reading and 1–200 records, atomic. */
+export interface RecordMemorizationRequest {
+  gps: Gps;
+  records: { studentId: string; range: RangeRequest }[];
+}
+
+/** Body of `PUT /memorization/records/{id}`: ONE GPS reading, the corrected range, an optional reason. */
+export interface CorrectMemorizationRequest {
+  gps: Gps;
+  range: RangeRequest;
+  reason?: string;
+}
+
+/** `MemorizationCorrectionResult`. */
+export interface MemorizationCorrectionResult {
+  outcome: 'CORRECTED' | 'UNCHANGED';
+  record: StudyRecord<QuranRange>;
+}
+
+/** The API's limit of memorization records per request. */
+export const MAX_MEMORIZATION_RECORDS = 200;
+
+/** Units of a revision range: LINES is not supported for revision (`REVISION_UNIT_NOT_SUPPORTED`). */
+export type RevisionUnit = 'AYAHS' | 'PAGES' | 'QUARTERS' | 'SURAHS';
+export const REVISION_UNITS: readonly RevisionUnit[] = ['AYAHS', 'PAGES', 'QUARTERS', 'SURAHS'];
+
+/** The quarters of the Mushaf, as the API documents them for the QUARTERS unit (1–240). */
+export const QURAN_QUARTERS = 240;
+
+/**
+ * A revision range as the Teacher sends it, in EXACTLY ONE of two forms.
+ * A: a start, a unit, an amount and a direction, with `surah` only for AYAHS
+ * (`start` is then the ayah inside it; otherwise the page, the quarter or the
+ * surah). B: complete surahs from one to another, both included. The API
+ * calculates the ayahs covered.
+ */
+export type RevisionRangeRequest =
+  | { unit: 'AYAHS'; surah: number; start: number; amount: number; direction: RangeDirection }
+  | {
+      unit: Exclude<RevisionUnit, 'AYAHS'>;
+      start: number;
+      amount: number;
+      direction: RangeDirection;
+    }
+  | { fromSurah: number; toSurah: number };
+
+/** Body of `POST /revision/sessions/{id}/assignments`: `studentId` only for an INDIVIDUAL group. */
+export interface DefineRevisionAssignmentRequest {
+  studentId?: string;
+  range: RevisionRangeRequest;
+}
+
+/** Body of `POST /revision/sessions/{id}/records`: ONE GPS reading and 1–200 records, atomic. */
+export interface RecordRevisionRequest {
+  gps: Gps;
+  records: { studentId: string; range: RevisionRangeRequest }[];
+}
+
+/** Body of `PUT /revision/records/{id}`: ONE GPS reading, the corrected range, an optional reason. */
+export interface CorrectRevisionRequest {
+  gps: Gps;
+  range: RevisionRangeRequest;
+  reason?: string;
+}
+
+/** `RevisionCorrectionResult`. */
+export interface RevisionCorrectionResult {
+  outcome: 'CORRECTED' | 'UNCHANGED';
+  record: StudyRecord<RevisionRange>;
+}
+
+/** The API's limit of revision records per request. */
+export const MAX_REVISION_RECORDS = 200;
+
+/** One score of an evaluation write: 0 to 10 (the API rounds to two decimals). */
+export interface EvaluationScoreWrite {
+  category: EvaluationCategory;
+  score: number;
+}
+
+/**
+ * One student in `POST /evaluations/sessions/{id}/records`. Creating needs
+ * exactly the categories available to the student, and may carry the note;
+ * modifying sends only the categories that change, and never a note.
+ */
+export interface EvaluationWrite {
+  studentId: string;
+  scores: EvaluationScoreWrite[];
+  note?: string;
+}
+
+/** Body of `POST /evaluations/sessions/{id}/records`: ONE GPS reading and 1–200 students, atomic. */
+export interface RecordEvaluationsRequest {
+  gps: Gps;
+  records: EvaluationWrite[];
+}
+
+/** RECORDED: created. UPDATED: scores changed. UNCHANGED: the same scores were sent again. */
+export type EvaluationOutcome = 'RECORDED' | 'UPDATED' | 'UNCHANGED';
+
+/** `EvaluationBatchResult`. */
+export interface EvaluationBatchResult {
+  sessionId: string;
+  results: { studentId: string; outcome: EvaluationOutcome; evaluation: Evaluation }[];
+}
+
+/** The API's limit of students per evaluation request. */
+export const MAX_EVALUATION_RECORDS = 200;
+/** The note's maximum length (saved once, with the evaluation). */
+export const MAX_EVALUATION_NOTE_LENGTH = 200;
+
+/**
+ * Body of `POST /exams/{id}/results`: ONE student, exactly one score per
+ * question in order (0 to the exam's maximum per question), ONE GPS reading.
+ */
+export interface SubmitExamResultRequest {
+  studentId: string;
+  scores: number[];
+  gps: Gps;
+}
+
+/** `ExamResultReceipt`: the result itself is never returned to an examiner. */
+export interface ExamResultReceipt {
+  examId: string;
+  studentId: string;
+  groupId: string;
+}

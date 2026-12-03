@@ -1,23 +1,51 @@
-import type { AttendanceBatchResult, SessionAttendance } from '@/features/academics';
+import type {
+  AttendanceBatchResult,
+  QuranRange,
+  RevisionRange,
+  SessionAttendance,
+  SessionEvaluations,
+  SessionStudy,
+  StudyAssignment,
+  StudyRecord,
+} from '@/features/academics';
 import type {
   ClassSession,
   GroupMember,
   GroupWithSessionState,
   ScheduleSlot,
 } from '@/features/groups';
+import type { Exam, ExamPendingGroup, ExamPendingStudent } from '@/features/exams';
+import type { QuranAyah } from '@/features/quran';
 import type { Teacher } from '@/features/teachers';
 import { api, fetchAllPages, MAX_PAGE_SIZE } from '@/lib/api';
 
 import type {
   CheckInRequest,
+  CorrectMemorizationRequest,
+  CorrectRevisionRequest,
+  DefineAssignmentRequest,
+  DefineRevisionAssignmentRequest,
+  EvaluationBatchResult,
+  ExamResultReceipt,
+  MemorizationCorrectionResult,
+  RangeRequest,
+  RecordEvaluationsRequest,
+  RecordMemorizationRequest,
+  RecordRevisionRequest,
+  RevisionCorrectionResult,
+  RevisionRangeRequest,
   GroupSessionParams,
   GroupStudentParams,
   OwnScheduleItem,
   RecordStudentsRequest,
   StudentTeacherView,
+  SubmitExamResultRequest,
 } from '../types/teacher-workspace.types';
 
 const segment = (id: string) => encodeURIComponent(id);
+
+/** An exam group's pending students, one page at a time. */
+export const EXAM_STUDENTS_PAGE_SIZE = 50;
 
 /** Sessions are read newest first; one page usually covers a whole day. */
 const SESSION_PAGE_SIZE = 20;
@@ -159,4 +187,170 @@ export const teacherWorkspaceApi = {
       `/attendance/sessions/${segment(sessionId)}/teacher/check-in`,
       body,
     ),
+
+  /**
+   * `GET /memorization/sessions/{id}` (`memorization.session.read`): what was
+   * scheduled for the session, what its Teacher set during it for the next
+   * one, and its records. Only the Teacher assigned to the session.
+   */
+  memorization: (sessionId: string) =>
+    api.get<SessionStudy>(`/memorization/sessions/${segment(sessionId)}`),
+
+  /**
+   * `POST /memorization/sessions/{id}/assignments` (`memorization.assignment.manage`):
+   * the NEXT session's assignment, defined while this one is IN_PROGRESS. No GPS.
+   */
+  defineMemorizationAssignment: (sessionId: string, body: DefineAssignmentRequest) =>
+    api.post<StudyAssignment, DefineAssignmentRequest>(
+      `/memorization/sessions/${segment(sessionId)}/assignments`,
+      body,
+    ),
+
+  /** `PUT /memorization/assignments/{id}`: a new range, while the defining session is IN_PROGRESS. */
+  changeMemorizationAssignment: (assignmentId: string, range: RangeRequest) =>
+    api.put<StudyAssignment, { range: RangeRequest }>(
+      `/memorization/assignments/${segment(assignmentId)}`,
+      { range },
+    ),
+
+  /** `POST /memorization/assignments/{id}/cancel`: kept as CANCELLED, while the defining session is IN_PROGRESS. */
+  cancelMemorizationAssignment: (assignmentId: string) =>
+    api.post<StudyAssignment>(`/memorization/assignments/${segment(assignmentId)}/cancel`),
+
+  /**
+   * `POST /memorization/sessions/{id}/records` (`memorization.record.record`,
+   * Smart Guard): 1–200 records with ONE GPS reading, all accepted or all refused.
+   * The answer lists the records created (`MemorizationBatchResult.results`).
+   */
+  recordMemorization: (sessionId: string, body: RecordMemorizationRequest) =>
+    api.post<{ sessionId: string; results: StudyRecord<QuranRange>[] }, RecordMemorizationRequest>(
+      `/memorization/sessions/${segment(sessionId)}/records`,
+      body,
+    ),
+
+  /**
+   * `PUT /memorization/records/{id}` (`memorization.record.correct`, Smart Guard):
+   * a new range for a record, only during the session it was created in.
+   */
+  correctMemorization: (recordId: string, body: CorrectMemorizationRequest) =>
+    api.put<MemorizationCorrectionResult, CorrectMemorizationRequest>(
+      `/memorization/records/${segment(recordId)}`,
+      body,
+    ),
+
+  /**
+   * `GET /revision/sessions/{id}` (`revision.session.read`): what was scheduled
+   * for the session, what its Teacher set during it for the next one, and its
+   * records. Only the Teacher assigned to the session.
+   */
+  revision: (sessionId: string) =>
+    api.get<SessionStudy<RevisionRange>>(`/revision/sessions/${segment(sessionId)}`),
+
+  /**
+   * `POST /revision/sessions/{id}/assignments` (`revision.assignment.manage`):
+   * the NEXT session's assignment, defined while this one is IN_PROGRESS. No GPS.
+   */
+  defineRevisionAssignment: (sessionId: string, body: DefineRevisionAssignmentRequest) =>
+    api.post<StudyAssignment<RevisionRange>, DefineRevisionAssignmentRequest>(
+      `/revision/sessions/${segment(sessionId)}/assignments`,
+      body,
+    ),
+
+  /** `PUT /revision/assignments/{id}`: a new range, while the defining session is IN_PROGRESS. */
+  changeRevisionAssignment: (assignmentId: string, range: RevisionRangeRequest) =>
+    api.put<StudyAssignment<RevisionRange>, { range: RevisionRangeRequest }>(
+      `/revision/assignments/${segment(assignmentId)}`,
+      { range },
+    ),
+
+  /** `POST /revision/assignments/{id}/cancel`: kept as CANCELLED, while the defining session is IN_PROGRESS. */
+  cancelRevisionAssignment: (assignmentId: string) =>
+    api.post<StudyAssignment<RevisionRange>>(
+      `/revision/assignments/${segment(assignmentId)}/cancel`,
+    ),
+
+  /**
+   * `POST /revision/sessions/{id}/records` (Smart Guard): 1–200 records with
+   * ONE GPS reading, all accepted or all refused (`RevisionBatchResult`).
+   */
+  recordRevision: (sessionId: string, body: RecordRevisionRequest) =>
+    api.post<
+      {
+        sessionId: string;
+        results: { studentId: string; outcome: 'RECORDED'; record: StudyRecord<RevisionRange> }[];
+      },
+      RecordRevisionRequest
+    >(`/revision/sessions/${segment(sessionId)}/records`, body),
+
+  /**
+   * `PUT /revision/records/{id}` (Smart Guard): a new range for a record, only
+   * during the session it was created in.
+   */
+  correctRevision: (recordId: string, body: CorrectRevisionRequest) =>
+    api.put<RevisionCorrectionResult, CorrectRevisionRequest>(
+      `/revision/records/${segment(recordId)}`,
+      body,
+    ),
+
+  /**
+   * `GET /evaluations/sessions/{id}` (`evaluation.session.read`): the
+   * evaluations recorded for the session (only students that have one). Only
+   * the Teacher assigned to the session.
+   */
+  evaluations: (sessionId: string) =>
+    api.get<SessionEvaluations>(`/evaluations/sessions/${segment(sessionId)}`),
+
+  /**
+   * `POST /evaluations/sessions/{id}/records` (`evaluation.record.record`, Smart
+   * Guard): creates missing evaluations and modifies scores, 1–200 students
+   * with ONE GPS reading, all accepted or all refused.
+   */
+  recordEvaluations: (sessionId: string, body: RecordEvaluationsRequest) =>
+    api.post<EvaluationBatchResult, RecordEvaluationsRequest>(
+      `/evaluations/sessions/${segment(sessionId)}/records`,
+      body,
+    ),
+
+  /**
+   * `GET /exams/assigned` (`exam.assigned.read`): the exams the caller is
+   * CURRENTLY an examiner of, SCHEDULED, STARTED or COMPLETED, in every school.
+   * Every page is read (an examiner has few); the hooks keep the active school.
+   */
+  assignedExams: () =>
+    fetchAllPages((page) =>
+      api.getPage<Exam>('/exams/assigned', {
+        params: { page: String(page), pageSize: String(MAX_PAGE_SIZE), sort: '-startAt' },
+      }),
+    ),
+
+  /** `GET /exams/{id}` (`exam.exam.read`): only while the caller is an assigned examiner. */
+  exam: (examId: string) => api.get<Exam>(`/exams/${segment(examId)}`),
+
+  /** `GET /exams/{id}/groups`: the target groups with how many students are still pending. */
+  examGroups: (examId: string) => api.get<ExamPendingGroup[]>(`/exams/${segment(examId)}/groups`),
+
+  /** `GET /exams/{id}/groups/{groupId}/students`: ONE group's students not examined yet. */
+  examPendingStudents: (examId: string, groupId: string, page: number) =>
+    api.getPage<ExamPendingStudent>(
+      `/exams/${segment(examId)}/groups/${segment(groupId)}/students`,
+      { params: { page: String(page), pageSize: String(EXAM_STUDENTS_PAGE_SIZE) } },
+    ),
+
+  /**
+   * `POST /exams/{id}/results` (`exam.result.record`, Smart Guard): ONE
+   * student's result, every question in order, atomic. Never edited afterwards.
+   */
+  submitExamResult: (examId: string, body: SubmitExamResultRequest) =>
+    api.post<ExamResultReceipt, SubmitExamResultRequest>(`/exams/${segment(examId)}/results`, body),
+
+  /**
+   * `GET /memorization/ayahs` or `GET /revision/ayahs` (`quran.structure.read`):
+   * the Quran's ayahs in canonical order, 100 at a time, for choosing where a
+   * memorization or revision range starts. Block `n` holds global positions
+   * 100·(n−1)+1 to 100·n.
+   */
+  selectionAyahs: (kind: 'memorization' | 'revision', block: number) =>
+    api.getPage<QuranAyah>(`/${kind}/ayahs`, {
+      params: { page: String(block), pageSize: String(MAX_PAGE_SIZE), sort: 'globalPosition' },
+    }),
 };

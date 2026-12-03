@@ -2,7 +2,17 @@
   "picker": {
     "placeholder": "اختر سورة",
     "search": "ابحث بالاسم أو الرقم",
-    "empty": "تعذّر عرض السور."
+    "empty": "تعذّر عرض السور.",
+    "open": "اختر من النص",
+    "title": "اختر آية البداية",
+    "description": "اضغط على الآية التي يبدأ بها المقطع. تُملأ بها السورة والآية، ولا يُحفظ شيء بعد.",
+    "goTo": "اذهب إلى سورة",
+    "error": "تعذّر تحميل الآيات.",
+    "loading": "جارٍ تحميل الآيات…",
+    "blocks": "الآيات بترتيب المصحف",
+    "previous": "الآيات السابقة",
+    "next": "الآيات التالية",
+    "position": "الآيات {{from}}–{{to}} من المصحف"
   },
   "surah": {
     "label": "{{number}}. {{name}}",
@@ -13,5 +23,75 @@
     "ayahs_few": "{{formatted}} آيات",
     "ayahs_many": "{{formatted}} آية",
     "ayahs_other": "{{formatted}} آية"
+  },
+  "mushaf": {
+    "surahTitle": "سورة {{name}}",
+    "page": "صفحة {{number}}",
+    "marks": {
+      "juz": "الجزء {{number}}",
+      "quarter1": "الحزب {{number}}",
+      "quarter2": "ربع الحزب {{number}}",
+      "quarter3": "نصف الحزب {{number}}",
+      "quarter4": "ثلاثة أرباع الحزب {{number}}"
+    },
+    "index": {
+      "title": "المصحف",
+      "description": "مصحف المدينة النبوية برواية حفص عن عاصم كما هو في النظام. افتح سورة أو جزءًا أو حزبًا أو صفحة.",
+      "tabsLabel": "فهرس المصحف",
+      "tabs": {
+        "surahs": "السور",
+        "juz": "الأجزاء",
+        "hizb": "الأحزاب"
+      },
+      "search": "ابحث عن سورة بالاسم أو الرقم",
+      "noMatch": "لا توجد سورة مطابقة.",
+      "at": "{{surah}} {{ayah}}",
+      "startsAt": "يبدأ من {{at}}",
+      "quarters": {
+        "q1": "بداية الحزب",
+        "q2": "الربع",
+        "q3": "النصف",
+        "q4": "ثلاثة الأرباع"
+      },
+      "continue": "تابع القراءة",
+      "goToPage": "اذهب إلى صفحة",
+      "pageInput": "رقم الصفحة",
+      "pageHint": "من 1 إلى {{max}}.",
+      "openPage": "فتح",
+      "error": "تعذّر تحميل فهرس المصحف.",
+      "source": "مصدر النص: {{provider}}، {{name}}."
+    },
+    "showRange": "اعرض في المصحف",
+    "newTab": "(يُفتح في علامة تبويب جديدة)"
+  },
+  "reader": {
+    "surahCrumb": "السورة",
+    "pageCrumb": "الصفحة",
+    "tools": "أدوات القراءة",
+    "previousSurah": "السورة السابقة",
+    "nextSurah": "السورة التالية",
+    "previousPage": "الصفحة السابقة",
+    "nextPage": "الصفحة التالية",
+    "openPage": "عرض الصفحة",
+    "openSurah": "عرض السورة",
+    "smaller": "تصغير الخط",
+    "larger": "تكبير الخط",
+    "info": "تبدأ في الجزء {{juz}} · الصفحات {{from}}–{{to}}",
+    "selected": "الآية {{ayah}} · صفحة {{page}} · الجزء {{juz}} · الحزب {{hizb}}",
+    "error": "تعذّر تحميل السورة.",
+    "pageError": "تعذّر تحميل الصفحة.",
+    "wholeAyahs": "تعرض الصفحة الآيات التي تبدأ فيها، كل آية كاملة.",
+    "unavailableTitle": "هذه السورة غير موجودة",
+    "unavailableDescription": "في المصحف 114 سورة.",
+    "unavailablePageTitle": "هذه الصفحة غير موجودة",
+    "unavailablePageDescription": "في المصحف {{max}} صفحة.",
+    "backToIndex": "العودة إلى المصحف",
+    "rangeNote": "المقطع المحدد: من {{from}} إلى {{to}}",
+    "rangeContinues": "يكمل في سورة {{surah}}"
+  },
+  "preview": {
+    "startsWith": "يبدأ بـ",
+    "pageStarts": "الصفحة {{page}} تبدأ من {{surah}} {{ayah}}",
+    "chooseQuarter": "اختر ربعًا"
   }
 }

@@ -89,7 +89,7 @@ export function SessionAttendanceSection({
   return (
     <section
       aria-labelledby="teacher-session-attendance"
-      className="mt-6 min-w-0 rounded-2xl border border-border bg-surface p-5 shadow-card sm:p-6"
+      className="min-w-0 rounded-2xl border border-border bg-surface p-5 shadow-card sm:p-6"
     >
       <div className="mb-4 space-y-2">
         <h2 id="teacher-session-attendance" className="text-lg font-semibold">

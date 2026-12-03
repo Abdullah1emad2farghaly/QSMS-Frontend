@@ -2,12 +2,92 @@
   "picker": {
     "placeholder": "Choose a surah",
     "search": "Search by name or number",
-    "empty": "The surahs could not be listed."
+    "empty": "The surahs could not be listed.",
+    "open": "Choose from the text",
+    "title": "Choose the starting ayah",
+    "description": "Tap the ayah the range starts with. It fills the surah and the ayah; nothing is saved yet.",
+    "goTo": "Go to a surah",
+    "error": "The ayahs could not be loaded.",
+    "loading": "Loading the ayahs…",
+    "blocks": "Ayahs in Quran order",
+    "previous": "Previous ayahs",
+    "next": "Next ayahs",
+    "position": "Ayahs {{from}}–{{to}} of the Quran"
   },
   "surah": {
     "label": "{{number}}. {{name}}",
     "numberOnly": "Surah {{number}}",
     "ayahs_one": "{{formatted}} ayah",
     "ayahs_other": "{{formatted}} ayahs"
+  },
+  "mushaf": {
+    "surahTitle": "{{name}}",
+    "page": "Page {{number}}",
+    "marks": {
+      "juz": "Juz {{number}}",
+      "quarter1": "Hizb {{number}}",
+      "quarter2": "¼ of hizb {{number}}",
+      "quarter3": "½ of hizb {{number}}",
+      "quarter4": "¾ of hizb {{number}}"
+    },
+    "index": {
+      "title": "Mushaf",
+      "description": "The Madinah Mushaf, Hafs from Asim, as the system holds it. Open a surah, a juz, a hizb or a page.",
+      "tabsLabel": "Mushaf index",
+      "tabs": {
+        "surahs": "Surahs",
+        "juz": "Juz",
+        "hizb": "Hizb"
+      },
+      "search": "Search a surah by name or number",
+      "noMatch": "No surah matches.",
+      "at": "{{surah}} {{ayah}}",
+      "startsAt": "Starts at {{at}}",
+      "quarters": {
+        "q1": "Hizb start",
+        "q2": "Quarter",
+        "q3": "Half",
+        "q4": "Three quarters"
+      },
+      "continue": "Continue reading",
+      "goToPage": "Go to a page",
+      "pageInput": "Page number",
+      "pageHint": "From 1 to {{max}}.",
+      "openPage": "Open",
+      "error": "The Mushaf index could not be loaded.",
+      "source": "Text source: {{provider}}, {{name}}."
+    },
+    "showRange": "Show in the Mushaf",
+    "newTab": "(opens in a new tab)"
+  },
+  "reader": {
+    "surahCrumb": "Surah",
+    "pageCrumb": "Page",
+    "tools": "Reading tools",
+    "previousSurah": "Previous surah",
+    "nextSurah": "Next surah",
+    "previousPage": "Previous page",
+    "nextPage": "Next page",
+    "openPage": "Page view",
+    "openSurah": "Surah view",
+    "smaller": "Smaller text",
+    "larger": "Larger text",
+    "info": "Starts in juz {{juz}} · pages {{from}}–{{to}}",
+    "selected": "Ayah {{ayah}} · page {{page}} · juz {{juz}} · hizb {{hizb}}",
+    "error": "The surah could not be loaded.",
+    "pageError": "The page could not be loaded.",
+    "wholeAyahs": "A page shows the ayahs that start on it, each one whole.",
+    "unavailableTitle": "This surah does not exist",
+    "unavailableDescription": "The Mushaf has 114 surahs.",
+    "unavailablePageTitle": "This page does not exist",
+    "unavailablePageDescription": "The Mushaf has {{max}} pages.",
+    "backToIndex": "Back to the Mushaf",
+    "rangeNote": "Highlighted: from {{from}} to {{to}}",
+    "rangeContinues": "Continues in {{surah}}"
+  },
+  "preview": {
+    "startsWith": "Starts with",
+    "pageStarts": "Page {{page}} starts at {{surah}} {{ayah}}",
+    "chooseQuarter": "Choose a quarter"
   }
 }

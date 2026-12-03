@@ -42,6 +42,38 @@ export const teacherWorkspaceKeys = {
   /** `GET /attendance/sessions/{id}`, kept under its session. */
   attendance: (schoolId: string, groupId: string, sessionId: string) =>
     ['teacher-workspace', schoolId, 'group', groupId, 'session', sessionId, 'attendance'] as const,
+  /** `GET /memorization/sessions/{id}`, kept under its session. */
+  memorization: (schoolId: string, groupId: string, sessionId: string) =>
+    [
+      'teacher-workspace',
+      schoolId,
+      'group',
+      groupId,
+      'session',
+      sessionId,
+      'memorization',
+    ] as const,
+  /** `GET /revision/sessions/{id}`, kept under its session. */
+  revision: (schoolId: string, groupId: string, sessionId: string) =>
+    ['teacher-workspace', schoolId, 'group', groupId, 'session', sessionId, 'revision'] as const,
+  /** `GET /evaluations/sessions/{id}`, kept under its session. */
+  evaluations: (schoolId: string, groupId: string, sessionId: string) =>
+    ['teacher-workspace', schoolId, 'group', groupId, 'session', sessionId, 'evaluations'] as const,
+  /** Every page of `GET /exams/assigned`, kept to the active school. */
+  exams: (schoolId: string) => ['teacher-workspace', schoolId, 'exams'] as const,
+  /** `GET /exams/{id}`; its groups and pending students are kept under it. */
+  exam: (schoolId: string, examId: string) =>
+    ['teacher-workspace', schoolId, 'exam', examId] as const,
+  examGroups: (schoolId: string, examId: string) =>
+    ['teacher-workspace', schoolId, 'exam', examId, 'groups'] as const,
+  /** Every page of one group's pending students. */
+  examStudentLists: (schoolId: string, examId: string) =>
+    ['teacher-workspace', schoolId, 'exam', examId, 'students'] as const,
+  examStudents: (schoolId: string, examId: string, groupId: string, page: number) =>
+    ['teacher-workspace', schoolId, 'exam', examId, 'students', groupId, page] as const,
+  /** A block of `GET /memorization/ayahs` or `GET /revision/ayahs` (the same for every school). */
+  selectionAyahs: (kind: 'memorization' | 'revision', block: number) =>
+    ['teacher-workspace', 'selection-ayahs', kind, block] as const,
   /** Every student in the group now (every page of `GET /groups/{id}/students`): the attendance roster. */
   roster: (schoolId: string, groupId: string) =>
     ['teacher-workspace', schoolId, 'group', groupId, 'roster'] as const,

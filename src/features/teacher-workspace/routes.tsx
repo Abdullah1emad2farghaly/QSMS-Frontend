@@ -43,4 +43,33 @@ export const teacherAreaRoutes: RouteObject[] = [
     handle: { crumb: 'shell:nav.schedule' },
     lazy: lazyRoute(() => import('./pages/TeacherSchedulePage')),
   },
+  {
+    path: 'exams',
+    handle: { crumb: 'shell:nav.exams' },
+    children: [
+      { index: true, lazy: lazyRoute(() => import('./pages/TeacherExamsPage')) },
+      {
+        path: ':examId',
+        handle: { crumb: 'exams:details.crumb' },
+        lazy: lazyRoute(() => import('./pages/TeacherExamPage')),
+      },
+    ],
+  },
+  {
+    path: 'mushaf',
+    handle: { crumb: 'shell:nav.mushaf' },
+    children: [
+      { index: true, lazy: lazyRoute(() => import('./pages/TeacherMushafPage')) },
+      {
+        path: 'surahs/:surah',
+        handle: { crumb: 'quran:reader.surahCrumb' },
+        lazy: lazyRoute(() => import('./pages/TeacherMushafSurahPage')),
+      },
+      {
+        path: 'pages/:page',
+        handle: { crumb: 'quran:reader.pageCrumb' },
+        lazy: lazyRoute(() => import('./pages/TeacherMushafPagePage')),
+      },
+    ],
+  },
 ];

@@ -1,9 +1,17 @@
 import type {
   AttendanceBatchResult,
   AttendanceRecord,
+  Evaluation,
+  QuranRange,
+  RevisionRange,
   SessionAttendance,
+  SessionStudy,
+  StudyAssignment,
+  StudyRecord,
 } from '@/features/academics';
 import type { AuthTokens } from '@/features/auth/types/auth.types';
+import type { Exam, ExamPendingGroup, ExamPendingStudent } from '@/features/exams';
+import type { QuranAyah, QuranPage } from '@/features/quran';
 import type {
   ClassSession,
   GroupMember,
@@ -359,6 +367,395 @@ export function teacherAttendanceApi(
 ): Parameters<typeof mockApi>[0] {
   return teacherGroupApi({
     'GET /attendance/sessions/session-fajr': ok(sessionAttendance()),
+    ...overrides,
+  });
+}
+
+/* ── Phase 4: memorization of a session ──────────────────────────────────── */
+
+/** A range as the Quran Range Engine calculates it, within one surah. */
+export function quranRange(
+  surah: number,
+  from: number,
+  amount: number,
+  unit: QuranRange['request']['unit'] = 'AYAHS',
+): QuranRange {
+  return {
+    request: { start: { surah, ayah: from }, unit, amount, direction: 'FORWARD' },
+    first: { surah, ayah: from },
+    last: { surah, ayah: from + amount - 1 },
+    segments: [{ surah, firstAyah: from, lastAyah: from + amount - 1 }],
+    ayahCount: amount,
+  };
+}
+
+/** `MemorizationAssignment`. */
+export function studyAssignment(
+  overrides: Partial<StudyAssignment> & Pick<StudyAssignment, 'id'>,
+): StudyAssignment {
+  return {
+    schoolId: 'school-1',
+    groupId: 'group-fajr',
+    studentId: null,
+    definedInSessionId: 'session-before',
+    definedByUserId: '3f6b1d52-8a4e-4c1b-9d77-2b6f0c9a1e10',
+    range: quranRange(78, 1, 5),
+    status: 'ACTIVE',
+    createdAt: '2026-11-28T14:20:00.000Z',
+    updatedAt: '2026-11-28T14:20:00.000Z',
+    ...overrides,
+  };
+}
+
+/** `MemorizationRecord`. */
+export function studyRecord(
+  overrides: Partial<StudyRecord> & Pick<StudyRecord, 'id' | 'studentId'>,
+): StudyRecord {
+  return {
+    sessionId: 'session-fajr',
+    schoolId: 'school-1',
+    groupId: 'group-fajr',
+    assignmentId: null,
+    range: quranRange(78, 1, 5),
+    matchesAssignment: null,
+    recordedBy: '3f6b1d52-8a4e-4c1b-9d77-2b6f0c9a1e10',
+    recordedAt: '2026-12-02T16:05:00.000Z',
+    updatedBy: '3f6b1d52-8a4e-4c1b-9d77-2b6f0c9a1e10',
+    updatedAt: '2026-12-02T16:05:00.000Z',
+    ...overrides,
+  };
+}
+
+/** `SessionMemorization`. */
+export function sessionMemorization(overrides: Partial<SessionStudy> = {}): SessionStudy {
+  return { sessionId: 'session-fajr', scheduled: [], defined: [], records: [], ...overrides };
+}
+
+/** Al Fajr's session with its memorization: the shared assignment 78:1–5 was scheduled for it. */
+export const SHARED_SCHEDULED = studyAssignment({ id: 'scheduled-shared' });
+
+export function teacherMemorizationApi(
+  overrides: Parameters<typeof mockApi>[0] = {},
+): Parameters<typeof mockApi>[0] {
+  return teacherAttendanceApi({
+    'GET /memorization/sessions/session-fajr': ok(
+      sessionMemorization({ scheduled: [SHARED_SCHEDULED] }),
+    ),
+    ...overrides,
+  });
+}
+
+/* ── Phase 5: revision of a session ──────────────────────────────────────── */
+
+/**
+ * A revision range: the input as the Teacher entered it (form A, AYAHS) and
+ * the range the Quran Range Engine calculated from it, within one surah.
+ */
+export function revisionRange(surah: number, from: number, amount: number): RevisionRange {
+  return {
+    ...quranRange(surah, from, amount),
+    input: {
+      form: 'START_UNIT_AMOUNT',
+      unit: 'AYAHS',
+      surah,
+      start: from,
+      amount,
+      direction: 'FORWARD',
+    },
+  };
+}
+
+/** The complete surahs `fromSurah`–`toSurah` (form B), as calculated (78: 40 ayahs). */
+export function surahsRevisionRange(fromSurah: number, toSurah: number): RevisionRange {
+  return {
+    request: {
+      start: { surah: fromSurah, ayah: null },
+      unit: 'SURAHS',
+      amount: 1,
+      direction: 'FORWARD',
+    },
+    first: { surah: fromSurah, ayah: 1 },
+    last: { surah: toSurah, ayah: 40 },
+    segments: [{ surah: fromSurah, firstAyah: 1, lastAyah: 40 }],
+    ayahCount: 40,
+    input: { form: 'FROM_SURAH_TO_SURAH', fromSurah, toSurah },
+  };
+}
+
+/** `RevisionAssignment`. */
+export function revisionAssignment(
+  overrides: Partial<StudyAssignment<RevisionRange>> & Pick<StudyAssignment, 'id'>,
+): StudyAssignment<RevisionRange> {
+  return {
+    ...studyAssignment({ id: overrides.id }),
+    range: revisionRange(67, 1, 10),
+    ...overrides,
+  };
+}
+
+/** `RevisionRecord`. */
+export function revisionRecord(
+  overrides: Partial<StudyRecord<RevisionRange>> & Pick<StudyRecord, 'id' | 'studentId'>,
+): StudyRecord<RevisionRange> {
+  return {
+    ...studyRecord({ id: overrides.id, studentId: overrides.studentId }),
+    range: revisionRange(67, 1, 10),
+    ...overrides,
+  };
+}
+
+/** `SessionRevision`. */
+export function sessionRevision(
+  overrides: Partial<SessionStudy<RevisionRange>> = {},
+): SessionStudy<RevisionRange> {
+  return { sessionId: 'session-fajr', scheduled: [], defined: [], records: [], ...overrides };
+}
+
+/** Al Fajr's session with its revision: the shared assignment 67:1–10 was scheduled for it. */
+export const SHARED_REVISION = revisionAssignment({ id: 'revision-shared' });
+
+export function teacherRevisionApi(
+  overrides: Parameters<typeof mockApi>[0] = {},
+): Parameters<typeof mockApi>[0] {
+  return teacherAttendanceApi({
+    'GET /revision/sessions/session-fajr': ok(sessionRevision({ scheduled: [SHARED_REVISION] })),
+    ...overrides,
+  });
+}
+
+/* ── Phase 6: evaluations of a session ───────────────────────────────────── */
+
+/** `Evaluation` (scores in the order given). */
+export function evaluationOf(
+  studentId: string,
+  scores: Partial<Record<Evaluation['scores'][number]['category'], number>>,
+  overrides: Partial<Evaluation> = {},
+): Evaluation {
+  return {
+    id: `evaluation-${studentId}`,
+    sessionId: 'session-fajr',
+    schoolId: 'school-1',
+    groupId: 'group-fajr',
+    studentId,
+    occurrenceDate: '2026-12-02',
+    scheduledStart: '2026-12-02T16:00:00.000Z',
+    scores: Object.entries(scores).map(([category, score]) => ({
+      category: category as Evaluation['scores'][number]['category'],
+      score: score ?? 0,
+      memorizationAssignmentId: category === 'REVISION' ? null : SHARED_SCHEDULED.id,
+      revisionAssignmentId: null,
+    })),
+    note: null,
+    recordedAt: '2026-12-02T16:20:00.000Z',
+    ...overrides,
+  };
+}
+
+/**
+ * Al Fajr's session ready to evaluate: the shared memorization 78:1–5 was
+ * scheduled for it (MEMORIZATION, PERFORMANCE, TAJWEED for everyone), no
+ * revision, nobody marked yet, nobody evaluated yet.
+ */
+export function teacherEvaluationsApi(
+  overrides: Parameters<typeof mockApi>[0] = {},
+): Parameters<typeof mockApi>[0] {
+  return teacherMemorizationApi({
+    'GET /revision/sessions/session-fajr': ok(sessionRevision()),
+    'GET /evaluations/sessions/session-fajr': ok({ sessionId: 'session-fajr', evaluations: [] }),
+    ...overrides,
+  });
+}
+
+/* ── Phase 7: exams the Teacher examines ─────────────────────────────────── */
+
+/** `Exam` as an examiner reads it (no title: an exam is named by its date). */
+export function assignedExam(overrides: Partial<Exam> & Pick<Exam, 'id'>): Exam {
+  return {
+    schoolId: 'school-1',
+    status: 'STARTED',
+    wholeSchool: false,
+    groupIds: ['group-fajr', 'group-noor'],
+    startAt: '2026-12-02T15:30:00.000Z',
+    endAt: '2026-12-02T17:30:00.000Z',
+    questionCount: 3,
+    maxScore: 10,
+    maxTotal: 30,
+    examiners: [{ teacherId: 'teacher-1', assignedAt: '2026-11-25T09:00:00.000Z' }],
+    createdAt: '2026-11-25T09:00:00.000Z',
+    ...overrides,
+  };
+}
+
+export function pendingStudent(
+  studentId: string,
+  fullName: string,
+  groupId = 'group-fajr',
+  groupName = 'Al Fajr',
+): ExamPendingStudent {
+  return { studentId, fullName, groupId, groupName, examinationStatus: 'PENDING' };
+}
+
+export const EXAM_NOW = assignedExam({ id: 'exam-now' });
+export const EXAM_NEXT = assignedExam({
+  id: 'exam-next',
+  status: 'SCHEDULED',
+  wholeSchool: true,
+  groupIds: [],
+  startAt: '2026-12-09T15:30:00.000Z',
+  endAt: null,
+});
+/** An exam of the Teacher's other school: not listed at school-1. */
+export const EXAM_OTHER_SCHOOL = assignedExam({ id: 'exam-other', schoolId: 'school-2' });
+
+export const EXAM_GROUPS: ExamPendingGroup[] = [
+  { groupId: 'group-fajr', groupName: 'Al Fajr', total: 3, pending: 2 },
+  { groupId: 'group-noor', groupName: 'Al Noor', total: 1, pending: 0 },
+];
+
+/** The examiner's exams at school-1 and the open one's groups and pending students. */
+export function teacherExamsApi(
+  overrides: Parameters<typeof mockApi>[0] = {},
+): Parameters<typeof mockApi>[0] {
+  return teacherDashboardApi({
+    'GET /exams/assigned': pageOf([EXAM_NEXT, EXAM_OTHER_SCHOOL, EXAM_NOW]),
+    'GET /exams/exam-now': ok(EXAM_NOW),
+    'GET /exams/exam-next': ok(EXAM_NEXT),
+    'GET /exams/exam-now/groups': ok(EXAM_GROUPS),
+    'GET /exams/exam-now/groups/group-fajr/students': pageOf([
+      pendingStudent('student-omar', 'Omar Ahmed Mohamed'),
+      pendingStudent('student-yusuf', 'Yusuf Karim Saleh'),
+    ]),
+    'GET /exams/exam-now/groups/group-noor/students': pageOf([]),
+    ...overrides,
+  });
+}
+
+/* ── The Mushaf (Quran structure) ────────────────────────────────────────── */
+
+/**
+ * An-Naba (78, 40 ayahs) laid out on pages 582 and 583: ayahs 1–30 start on
+ * 582, the rest on 583. The texts are stand-ins: the tests check what the
+ * reader does with the API's data, not the Quran text itself.
+ */
+export function nabaAyah(number: number): QuranAyah {
+  const page = number <= 30 ? 582 : 583;
+  return {
+    globalPosition: 5672 + number,
+    surah: 78,
+    ayah: number,
+    text: `نص النبأ ${number}`,
+    firstPage: page,
+    firstLine: 1,
+    lastPage: page,
+    lastLine: 1,
+    juz: 30,
+    quarter: 233,
+    hizb: 59,
+    startsRubMarker: number === 1,
+  };
+}
+
+export const NABA_AYAHS = Array.from({ length: 40 }, (_, index) => nabaAyah(index + 1));
+
+export const PAGE_582: QuranPage = {
+  page: 582,
+  lineCount: 3,
+  firstAyah: { surah: 78, ayah: 1, globalPosition: 5673 },
+  lastAyah: { surah: 78, ayah: 30, globalPosition: 5702 },
+  lines: [
+    {
+      globalLine: 1,
+      page: 582,
+      line: 1,
+      kind: 'SURAH_HEADER',
+      surah: 78,
+      firstAyah: null,
+      lastAyah: null,
+    },
+    {
+      globalLine: 2,
+      page: 582,
+      line: 2,
+      kind: 'BASMALA',
+      surah: 78,
+      firstAyah: null,
+      lastAyah: null,
+    },
+    {
+      globalLine: 3,
+      page: 582,
+      line: 3,
+      kind: 'TEXT',
+      surah: null,
+      firstAyah: { surah: 78, ayah: 1, globalPosition: 5673 },
+      lastAyah: { surah: 78, ayah: 30, globalPosition: 5702 },
+    },
+  ],
+};
+
+/**
+ * Single-ayah, page and quarter reads of the Quran structure, and the two
+ * selection endpoints (`/memorization/ayahs`, `/revision/ayahs`), answered with
+ * An-Naba wherever they are asked to start (block 57 holds An-Naba).
+ */
+export function quranStructureMocks(): Parameters<typeof mockApi>[0] {
+  const block = pageOf(NABA_AYAHS, { page: 57, pageSize: 100, total: 6236 });
+  return {
+    'GET /quran/surahs/78/ayahs/1': ok(nabaAyah(1)),
+    'GET /quran/surahs/78/ayahs/7': ok(nabaAyah(7)),
+    'GET /quran/pages/582': ok(PAGE_582),
+    'GET /quran/quarters': ok([
+      { quarter: 233, hizb: 59, start: { surah: 78, ayah: 1, globalPosition: 5673 } },
+      { quarter: 234, hizb: 59, start: { surah: 78, ayah: 31, globalPosition: 5703 } },
+    ]),
+    'GET /memorization/ayahs': block,
+    'GET /revision/ayahs': block,
+  };
+}
+
+/** The Quran structure endpoints the Mushaf reads, on top of the dashboard's. */
+export function teacherMushafApi(
+  overrides: Parameters<typeof mockApi>[0] = {},
+): Parameters<typeof mockApi>[0] {
+  return teacherDashboardApi({
+    'GET /quran/surahs/78/ayahs': pageOf(NABA_AYAHS, { pageSize: 100 }),
+    'GET /quran/surahs/1/ayahs': pageOf(
+      [{ ...nabaAyah(1), surah: 1, ayah: 1, globalPosition: 1, text: 'بسملة ١' }],
+      { pageSize: 100 },
+    ),
+    'GET /quran/juz': ok([
+      {
+        juz: 30,
+        start: { surah: 78, ayah: 1, globalPosition: 5673 },
+        verification: 'SURAH_START_NO_MARKER',
+      },
+    ]),
+    'GET /quran/quarters': ok([
+      { quarter: 233, hizb: 59, start: { surah: 78, ayah: 1, globalPosition: 5673 } },
+      { quarter: 234, hizb: 59, start: { surah: 78, ayah: 31, globalPosition: 5703 } },
+    ]),
+    'GET /quran/pages/582': ok(PAGE_582),
+    'GET /quran/dataset': ok({
+      editionCode: 'MADINAH_MUSHAF_HAFS_604',
+      source: {
+        provider: 'King Fahd Complex',
+        name: 'Uthmanic Hafs text',
+        version: '2.0',
+        url: null,
+        license: null,
+        retrievedOn: null,
+        files: [],
+        attributions: [],
+      },
+      counts: {
+        surahs: 114,
+        ayahs: 6236,
+        pages: 604,
+        lines: 9046,
+        quarters: 240,
+        quarterMarks: 240,
+      },
+    }),
     ...overrides,
   });
 }

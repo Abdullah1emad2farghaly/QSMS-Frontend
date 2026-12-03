@@ -1,4 +1,5 @@
 import {
+  BookOpen,
   BookOpenText,
   CalendarDays,
   ChartColumn,
@@ -38,6 +39,7 @@ export interface NavItem {
     | 'nav.teachers'
     | 'nav.groups'
     | 'nav.exams'
+    | 'nav.mushaf'
     | 'nav.billing'
     | 'nav.import'
     | 'nav.schedule';
@@ -125,6 +127,8 @@ export function navigationFor(session: AuthSession): NavSection[] {
           },
           { to: TEACHER_AREA_ROUTES.GROUPS, labelKey: 'nav.groups', icon: Users },
           { to: TEACHER_AREA_ROUTES.SCHEDULE, labelKey: 'nav.schedule', icon: CalendarDays },
+          { to: TEACHER_AREA_ROUTES.EXAMS, labelKey: 'nav.exams', icon: ClipboardCheck },
+          { to: TEACHER_AREA_ROUTES.MUSHAF, labelKey: 'nav.mushaf', icon: BookOpen },
         ],
       },
     ];

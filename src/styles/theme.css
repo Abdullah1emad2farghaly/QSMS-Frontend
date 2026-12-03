@@ -52,6 +52,15 @@
   --shadow-xs: 0 1px 2px rgb(20 35 31 / 0.05);
   --shadow-card: 0 1px 2px rgb(20 35 31 / 0.04), 0 12px 32px -16px rgb(20 35 31 / 0.16);
   --shadow-overlay: 0 4px 12px -2px rgb(20 35 31 / 0.08), 0 24px 48px -16px rgb(20 35 31 / 0.24);
+
+  /* The Mushaf reader: a warm paper page, ink, and gold line work for its frames. */
+  --font-family-quran:
+    'KFGQPC Uthmanic Hafs', 'Amiri Quran', 'Amiri', 'Scheherazade New', 'Noto Naskh Arabic',
+    'Traditional Arabic', serif;
+  --paper: #fbf8f0;
+  --paper-foreground: #1c1a14;
+  --ornament: #b5852a;
+  --ayah-highlight: rgb(181 133 42 / 0.18);
 }
 
 /* Arabic script first when the document language is Arabic. */
@@ -94,10 +103,20 @@
   --shadow-xs: 0 1px 2px rgb(0 0 0 / 0.3);
   --shadow-card: 0 1px 0 rgb(255 255 255 / 0.03) inset, 0 16px 40px -20px rgb(0 0 0 / 0.7);
   --shadow-overlay: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 24px 56px -16px rgb(0 0 0 / 0.75);
+
+  --paper: #121c19;
+  --paper-foreground: #ece6d6;
+  --ornament: #d4ab58;
+  --ayah-highlight: rgb(212 171 88 / 0.2);
 }
 
 @theme inline {
   --font-sans: var(--font-family-sans);
+  --font-quran: var(--font-family-quran);
+  --color-paper: var(--paper);
+  --color-paper-foreground: var(--paper-foreground);
+  --color-ornament: var(--ornament);
+  --color-ayah-highlight: var(--ayah-highlight);
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);

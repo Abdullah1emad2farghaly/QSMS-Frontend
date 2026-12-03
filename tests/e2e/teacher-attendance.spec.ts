@@ -31,7 +31,8 @@ test('a Teacher checks in and saves the students’ attendance with the device l
   await attendance.getByRole('button', { name: 'Check in' }).click();
   const checkInBody = (await checkIn).postDataJSON() as { gps: { accuracyMeters: number } };
   expect(checkInBody.gps.accuracyMeters).toBeLessThanOrEqual(20);
-  await expect(page.getByText('You are checked in.')).toBeVisible();
+  // The toast itself; the toaster's live region repeats it after "Notifications".
+  await expect(page.getByText('You are checked in.', { exact: true })).toBeVisible();
 
   await attendance
     .getByRole('group', { name: 'Attendance of Omar Ahmed Mohamed Abdel Rahman' })

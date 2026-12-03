@@ -156,6 +156,43 @@ const groupSlots = schedule
     replacedBySlotId: null,
   }));
 
+/** The exam in progress the Teacher examines (3 questions out of 10). */
+const exam = {
+  id: 'exam-1',
+  schoolId: SCHOOL.id,
+  status: 'STARTED',
+  wholeSchool: false,
+  groupIds: ['group-fajr'],
+  startAt: '2026-12-02T15:30:00.000Z',
+  endAt: '2026-12-02T17:30:00.000Z',
+  questionCount: 3,
+  maxScore: 10,
+  maxTotal: 30,
+  examiners: [{ teacherId: teacher.id, assignedAt: '2026-11-25T09:00:00.000Z' }],
+  createdAt: '2026-11-25T09:00:00.000Z',
+};
+
+/** An-Naba as the Quran structure endpoints return it (stand-in texts; ayahs 1–30 on page 582). */
+const nabaAyahs = Array.from({ length: 40 }, (_, index) => {
+  const ayah = index + 1;
+  const page = ayah <= 30 ? 582 : 583;
+  return {
+    globalPosition: 5672 + ayah,
+    surah: 78,
+    ayah,
+    text: `نص تجريبي طويل لآية من سورة النبأ يملأ السطر ${ayah}`,
+    firstPage: page,
+    firstLine: 1,
+    lastPage: page,
+    lastLine: 1,
+    juz: 30,
+    quarter: ayah <= 30 ? 233 : 234,
+    hizb: 59,
+    startsRubMarker: ayah === 1,
+  };
+});
+const nabaRef = (ayah: number) => ({ surah: 78, ayah, globalPosition: 5672 + ayah });
+
 export async function signInAsTeacher(page: Page) {
   await page.clock.setFixedTime(NOW);
   await page.route('**/api/v1/**', async (route) => {
@@ -201,6 +238,168 @@ export async function signInAsTeacher(page: Page) {
       },
       'POST /attendance/sessions/session-1/teacher/check-in': {
         data: { sessionId: 'session-1', results: [] },
+      },
+      'GET /memorization/sessions/session-1': {
+        data: {
+          sessionId: 'session-1',
+          scheduled: [
+            {
+              id: 'scheduled-shared',
+              schoolId: SCHOOL.id,
+              groupId: 'group-fajr',
+              studentId: null,
+              definedInSessionId: 'session-before',
+              definedByUserId: session.user.id,
+              range: {
+                request: {
+                  start: { surah: 78, ayah: 1 },
+                  unit: 'AYAHS',
+                  amount: 5,
+                  direction: 'FORWARD',
+                },
+                first: { surah: 78, ayah: 1 },
+                last: { surah: 78, ayah: 5 },
+                segments: [{ surah: 78, firstAyah: 1, lastAyah: 5 }],
+                ayahCount: 5,
+              },
+              status: 'ACTIVE',
+              createdAt: '2026-11-28T14:20:00.000Z',
+              updatedAt: '2026-11-28T14:20:00.000Z',
+            },
+          ],
+          defined: [],
+          records: [],
+        },
+      },
+      'POST /memorization/sessions/session-1/records': {
+        data: { sessionId: 'session-1', results: [] },
+      },
+      'GET /revision/sessions/session-1': {
+        data: {
+          sessionId: 'session-1',
+          scheduled: [
+            {
+              id: 'revision-shared',
+              schoolId: SCHOOL.id,
+              groupId: 'group-fajr',
+              studentId: null,
+              definedInSessionId: 'session-before',
+              definedByUserId: session.user.id,
+              range: {
+                input: { form: 'FROM_SURAH_TO_SURAH', fromSurah: 78, toSurah: 78 },
+                request: {
+                  start: { surah: 78, ayah: null },
+                  unit: 'SURAHS',
+                  amount: 1,
+                  direction: 'FORWARD',
+                },
+                first: { surah: 78, ayah: 1 },
+                last: { surah: 78, ayah: 40 },
+                segments: [{ surah: 78, firstAyah: 1, lastAyah: 40 }],
+                ayahCount: 40,
+              },
+              status: 'ACTIVE',
+              createdAt: '2026-11-28T14:20:00.000Z',
+              updatedAt: '2026-11-28T14:20:00.000Z',
+            },
+          ],
+          defined: [],
+          records: [],
+        },
+      },
+      'POST /revision/sessions/session-1/records': {
+        data: { sessionId: 'session-1', results: [] },
+      },
+      'GET /evaluations/sessions/session-1': {
+        data: { sessionId: 'session-1', evaluations: [] },
+      },
+      'POST /evaluations/sessions/session-1/records': {
+        data: { sessionId: 'session-1', results: [] },
+      },
+      'GET /quran/surahs/78/ayahs': {
+        data: nabaAyahs,
+        meta: { page: 1, pageSize: 100, total: 40, totalPages: 1 },
+      },
+      'GET /quran/surahs/1/ayahs': {
+        data: [{ ...nabaAyahs[0], surah: 1, ayah: 1, globalPosition: 1, text: 'بسملة تجريبية ١' }],
+        meta: { page: 1, pageSize: 100, total: 1, totalPages: 1 },
+      },
+      'GET /memorization/ayahs': {
+        data: nabaAyahs,
+        meta: { page: 57, pageSize: 100, total: 6236, totalPages: 63 },
+      },
+      'GET /revision/ayahs': {
+        data: nabaAyahs,
+        meta: { page: 57, pageSize: 100, total: 6236, totalPages: 63 },
+      },
+      'GET /quran/surahs/78/ayahs/1': { data: nabaAyahs[0] },
+      'GET /quran/surahs/78/ayahs/9': { data: nabaAyahs[8] },
+      'GET /quran/juz': {
+        data: [{ juz: 30, start: nabaRef(1), verification: 'SURAH_START_NO_MARKER' }],
+      },
+      'GET /quran/quarters': {
+        data: [
+          { quarter: 233, hizb: 59, start: nabaRef(1) },
+          { quarter: 234, hizb: 59, start: nabaRef(31) },
+        ],
+      },
+      'GET /quran/pages/582': {
+        data: {
+          page: 582,
+          lineCount: 3,
+          firstAyah: nabaRef(1),
+          lastAyah: nabaRef(30),
+          lines: [
+            {
+              globalLine: 1,
+              page: 582,
+              line: 1,
+              kind: 'SURAH_HEADER',
+              surah: 78,
+              firstAyah: null,
+              lastAyah: null,
+            },
+            {
+              globalLine: 2,
+              page: 582,
+              line: 2,
+              kind: 'BASMALA',
+              surah: 78,
+              firstAyah: null,
+              lastAyah: null,
+            },
+            {
+              globalLine: 3,
+              page: 582,
+              line: 3,
+              kind: 'TEXT',
+              surah: null,
+              firstAyah: nabaRef(1),
+              lastAyah: nabaRef(30),
+            },
+          ],
+        },
+      },
+      'GET /exams/assigned': {
+        data: [exam],
+        meta: { page: 1, pageSize: 100, total: 1, totalPages: 1 },
+      },
+      'GET /exams/exam-1': { data: exam },
+      'GET /exams/exam-1/groups': {
+        data: [{ groupId: 'group-fajr', groupName: groups[0]?.name, total: 2, pending: 2 }],
+      },
+      'GET /exams/exam-1/groups/group-fajr/students': {
+        data: students.map((student) => ({
+          studentId: student.studentId,
+          fullName: student.fullName,
+          groupId: 'group-fajr',
+          groupName: groups[0]?.name,
+          examinationStatus: 'PENDING',
+        })),
+        meta: { page: 1, pageSize: 50, total: students.length, totalPages: 1 },
+      },
+      'POST /exams/exam-1/results': {
+        data: { examId: 'exam-1', studentId: 'student-omar', groupId: 'group-fajr' },
       },
       'GET /students/student-omar': {
         data: {

@@ -1,0 +1,263 @@
+import { screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { createMemoryRouter, RouterProvider } from 'react-router';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { routeConfig } from '@/app/router/route-config';
+import { initAuth } from '@/features/auth';
+import { changeLanguage } from '@/lib/i18n';
+
+import { storeSession } from '../setup/auth-fixtures';
+import { apiError, mockApi, ok } from '../setup/fake-api';
+import {
+  EXAM_NOW,
+  EXAM_OTHER_SCHOOL,
+  pageOf,
+  pendingStudent,
+  teacherExamsApi,
+  TEACHER_NOW,
+  teacherTokens,
+} from '../setup/teacher-fixtures';
+import { renderWithProviders } from '../setup/test-utils';
+
+/*
+ * Teacher, phase 7: the exams the Teacher is an examiner of (`/teacher/exams`)
+ * and recording one student's result while an exam is in progress (Smart Guard,
+ * ONE GPS reading). The open exam has 3 questions out of 10; Al Fajr has 2
+ * students still to examine, Al Noor none.
+ */
+
+const READING = { latitude: 30.0444, longitude: 31.2357, accuracyMeters: 8 };
+const RESULTS = 'POST /exams/exam-now/results';
+const FAJR_STUDENTS = 'GET /exams/exam-now/groups/group-fajr/students';
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(TEACHER_NOW);
+  Object.defineProperty(window, 'isSecureContext', { value: true, configurable: true });
+  Object.defineProperty(navigator, 'geolocation', {
+    configurable: true,
+    value: {
+      getCurrentPosition: (success: PositionCallback) =>
+        success({
+          coords: { latitude: 30.0444, longitude: 31.2357, accuracy: 8 },
+          timestamp: Date.now(),
+        } as unknown as GeolocationPosition),
+    },
+  });
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+function renderAt(path: string, overrides: Parameters<typeof teacherExamsApi>[0] = {}) {
+  storeSession();
+  const api = mockApi({
+    ...teacherExamsApi(overrides),
+    'POST /auth/refresh': ok(teacherTokens()),
+  });
+  initAuth();
+  const router = createMemoryRouter(routeConfig, { initialEntries: [path] });
+  renderWithProviders(<RouterProvider router={router} />);
+  return { api, router };
+}
+
+async function pendingList(name = 'Not examined yet in Al Fajr') {
+  const section = await screen.findByRole('region', { name });
+  await within(section).findAllByRole('listitem');
+  return section;
+}
+
+describe('the assigned exams', () => {
+  it('lists the exams of the active school, the one in progress first, from the navigation', async () => {
+    const user = userEvent.setup();
+    const { router } = renderAt('/teacher');
+    const nav = await screen.findByRole('navigation', { name: 'Main navigation' });
+    await user.click(within(nav).getByRole('link', { name: 'Exams' }));
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Exams' })).toBeInTheDocument();
+    const cards = await screen.findAllByRole('link', { name: /^Exam of/ });
+    expect(cards).toHaveLength(2);
+    expect(cards[0]).toHaveAttribute('href', '/teacher/exams/exam-now');
+    expect(cards[1]).toHaveAttribute('href', '/teacher/exams/exam-next');
+    expect(screen.getByText('In progress')).toBeInTheDocument();
+    expect(screen.getByText('Scheduled')).toBeInTheDocument();
+    expect(screen.getByText('Whole school')).toBeInTheDocument();
+    expect(screen.getByText('2 groups')).toBeInTheDocument();
+
+    await user.click(cards[0] as HTMLElement);
+    await waitFor(() => expect(router.state.location.pathname).toBe('/teacher/exams/exam-now'));
+  });
+
+  it('says so when the Teacher examines nothing at this school', async () => {
+    renderAt('/teacher/exams', { 'GET /exams/assigned': pageOf([EXAM_OTHER_SCHOOL]) });
+    expect(await screen.findByText('No exams to examine')).toBeInTheDocument();
+  });
+});
+
+describe('recording a result', () => {
+  it('records a student of the chosen group with one GPS reading, then reads the list again', async () => {
+    const user = userEvent.setup();
+    const { api } = renderAt('/teacher/exams/exam-now', {
+      [FAJR_STUDENTS]: [
+        pageOf([
+          pendingStudent('student-omar', 'Omar Ahmed Mohamed'),
+          pendingStudent('student-yusuf', 'Yusuf Karim Saleh'),
+        ]),
+        pageOf([pendingStudent('student-yusuf', 'Yusuf Karim Saleh')]),
+      ],
+      [RESULTS]: {
+        status: 201,
+        body: {
+          success: true,
+          data: { examId: 'exam-now', studentId: 'student-omar', groupId: 'group-fajr' },
+        },
+      },
+    });
+
+    expect(
+      await screen.findByText(
+        /The exam is in progress: record each student's result until it ends/,
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Al Fajr/ })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByText('2 of 3 students not examined yet')).toBeInTheDocument();
+    const list = await pendingList();
+
+    await user.click(
+      within(list).getByRole('button', { name: 'Record the result of Omar Ahmed Mohamed' }),
+    );
+    const dialog = await screen.findByRole('dialog', { name: 'Result of Omar Ahmed Mohamed' });
+    expect(within(dialog).getByText(/A saved result is final/)).toBeInTheDocument();
+    await user.type(within(dialog).getByRole('textbox', { name: /^Question 1/ }), '8');
+    await user.type(within(dialog).getByRole('textbox', { name: /^Question 2/ }), '9,5');
+    await user.type(within(dialog).getByRole('textbox', { name: /^Question 3/ }), '10');
+    expect(within(dialog).getByText('Total: 27.5 / 30')).toBeInTheDocument();
+    await user.click(within(dialog).getByRole('button', { name: 'Save the result' }));
+
+    expect(
+      await screen.findByText('The result of Omar Ahmed Mohamed is saved.'),
+    ).toBeInTheDocument();
+    expect(api.callsTo(RESULTS)[0]?.body).toEqual({
+      studentId: 'student-omar',
+      scores: [8, 9.5, 10],
+      gps: READING,
+    });
+    await waitFor(() =>
+      expect(within(list).queryByText('Omar Ahmed Mohamed')).not.toBeInTheDocument(),
+    );
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('checks every question before sending anything', async () => {
+    const user = userEvent.setup();
+    const { api } = renderAt('/teacher/exams/exam-now');
+    const list = await pendingList();
+    await user.click(
+      within(list).getByRole('button', { name: 'Record the result of Yusuf Karim Saleh' }),
+    );
+    const dialog = await screen.findByRole('dialog', { name: 'Result of Yusuf Karim Saleh' });
+    await user.type(within(dialog).getByRole('textbox', { name: /^Question 1/ }), '11');
+    await user.click(within(dialog).getByRole('button', { name: 'Save the result' }));
+
+    expect(
+      within(dialog).getByText(
+        'Some scores are missing or not valid. Check the highlighted questions.',
+      ),
+    ).toBeInTheDocument();
+    expect(within(dialog).getByText('From 0 to 10.')).toBeInTheDocument();
+    expect(within(dialog).getAllByText('Required.')).toHaveLength(2);
+    expect(api.callsTo(RESULTS)).toHaveLength(0);
+  });
+
+  it('says why the API refused and reads the students again', async () => {
+    const user = userEvent.setup();
+    const { api } = renderAt('/teacher/exams/exam-now', {
+      [RESULTS]: apiError(409, 'EXAM_RESULT_ALREADY_RECORDED'),
+    });
+    const list = await pendingList();
+    await user.click(
+      within(list).getByRole('button', { name: 'Record the result of Omar Ahmed Mohamed' }),
+    );
+    const dialog = await screen.findByRole('dialog', { name: 'Result of Omar Ahmed Mohamed' });
+    for (const question of [1, 2, 3]) {
+      await user.type(
+        within(dialog).getByRole('textbox', { name: new RegExp(`^Question ${question}`) }),
+        '5',
+      );
+    }
+    const readsBefore = api.callsTo(FAJR_STUDENTS).length;
+    await user.click(within(dialog).getByRole('button', { name: 'Save the result' }));
+
+    expect(
+      await within(dialog).findByText(
+        "This student's result was already recorded and cannot be changed.",
+      ),
+    ).toBeInTheDocument();
+    await waitFor(() => expect(api.callsTo(FAJR_STUDENTS).length).toBeGreaterThan(readsBefore));
+  });
+
+  it('opens another group from the picker, kept in the address', async () => {
+    const user = userEvent.setup();
+    const { router } = renderAt('/teacher/exams/exam-now');
+    await pendingList();
+    await user.click(screen.getByRole('button', { name: /Al Noor/ }));
+
+    expect(
+      await screen.findByText('Every student of this group has been examined.'),
+    ).toBeInTheDocument();
+    expect(router.state.location.search).toBe('?group=group-noor');
+  });
+});
+
+describe('when results cannot be recorded', () => {
+  it('a scheduled exam shows its students without recording', async () => {
+    renderAt('/teacher/exams/exam-now', {
+      'GET /exams/exam-now': ok({ ...EXAM_NOW, status: 'SCHEDULED' }),
+    });
+    expect(
+      await screen.findByText('Results can be recorded once the exam starts.'),
+    ).toBeInTheDocument();
+    const list = await pendingList();
+    expect(within(list).getByText('Omar Ahmed Mohamed')).toBeInTheDocument();
+    expect(within(list).queryByRole('button', { name: /^Record the result/ })).toBeNull();
+  });
+
+  it('a completed exam is closed', async () => {
+    renderAt('/teacher/exams/exam-now', {
+      'GET /exams/exam-now': ok({ ...EXAM_NOW, status: 'COMPLETED' }),
+    });
+    expect(
+      await screen.findByText('The exam is complete: results can no longer be recorded.'),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Record the result/ })).toBeNull();
+  });
+
+  it.each([
+    ['refused (no longer an examiner)', { 'GET /exams/exam-now': apiError(403, 'ACCESS_DENIED') }],
+    ['of another school', { 'GET /exams/exam-now': ok({ ...EXAM_NOW, schoolId: 'school-2' }) }],
+  ])('an exam %s is not shown', async (_, overrides) => {
+    const { api } = renderAt('/teacher/exams/exam-now', overrides);
+    expect(await screen.findByText('This exam is not available')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Back to exams' })).toHaveAttribute(
+      'href',
+      '/teacher/exams',
+    );
+    expect(api.callsTo('GET /exams/exam-now/groups')).toHaveLength(0);
+  });
+});
+
+describe('exams in Arabic', () => {
+  it('reads right to left', async () => {
+    await changeLanguage('ar');
+    renderAt('/teacher/exams/exam-now');
+    expect(
+      await screen.findByRole('region', { name: 'لم يُمتحَنوا بعد في Al Fajr' }),
+    ).toBeInTheDocument();
+    expect(document.documentElement).toHaveAttribute('dir', 'rtl');
+    expect(
+      await screen.findByRole('button', { name: 'تسجيل نتيجة Omar Ahmed Mohamed' }),
+    ).toBeInTheDocument();
+  });
+});

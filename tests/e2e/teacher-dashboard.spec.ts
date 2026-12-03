@@ -25,16 +25,16 @@ test('a Teacher lands on the teacher dashboard, readable on every screen size an
   if (await menuButton.isVisible()) {
     await menuButton.click();
     const drawer = page.getByRole('dialog', { name: 'Navigation menu' });
-    // Only built pages are listed: dashboard, groups, weekly schedule.
+    // Only built pages are listed: dashboard, groups, weekly schedule, exams, Mushaf.
     await expect(
       drawer.getByRole('navigation', { name: 'Main navigation' }).getByRole('link'),
-    ).toHaveCount(3);
+    ).toHaveCount(5);
     await drawer.getByRole('button', { name: 'Switch to العربية' }).click();
     await page.keyboard.press('Escape');
   } else {
     await expect(
       page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link'),
-    ).toHaveCount(3);
+    ).toHaveCount(5);
     await page.getByRole('banner').getByRole('button', { name: 'Switch to العربية' }).click();
   }
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');

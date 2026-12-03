@@ -208,5 +208,235 @@
       "tooMany": "At most {{max}} students can be saved at once.",
       "done": "Attendance saved: {{recorded}} marked, {{corrected}} corrected."
     }
+  },
+  "memorization": {
+    "window": {
+      "open": "Records can be made and corrected until {{time}}. Saving checks your location at the school.",
+      "assignNotYet": "The next session's assignment can be set once this session is in progress.",
+      "assignOpen": "Set the next session's assignment while this session is in progress. No location is needed for it.",
+      "ended": "The session has ended: its memorization is final.",
+      "cancelled": "This session was cancelled: memorization can no longer be recorded."
+    },
+    "notYours": "Only the teacher assigned to this session records its memorization.",
+    "records": {
+      "asAssigned": "As assigned",
+      "asAssignedFor": "{{name}} recited the assignment as assigned",
+      "other": "Another range",
+      "correct": "Correct",
+      "correctedAt": "Corrected {{date}}",
+      "assigned": "Assigned:"
+    },
+    "save": {
+      "changes_one": "{{formatted}} record not saved",
+      "changes_other": "{{formatted}} records not saved",
+      "submit": "Save records",
+      "tooMany": "At most {{max}} records can be saved at once.",
+      "done_one": "Memorization saved: {{formatted}} record.",
+      "done_other": "Memorization saved: {{formatted}} records."
+    },
+    "dialog": {
+      "recordTitle": "Record memorization for {{name}}",
+      "recordDescription": "What the student recited in this session. The system works out the ayahs and whether it matches the assignment.",
+      "recordSubmit": "Save record",
+      "correctTitle": "Correct the record of {{name}}",
+      "correctDescription": "Corrections are possible only during this session. The original stays in the history.",
+      "correctSubmit": "Save correction",
+      "reason": "Reason",
+      "corrected": "The record is corrected.",
+      "unchanged": "Nothing changed: the same ayahs were sent."
+    },
+    "range": {
+      "surah": "Surah",
+      "ayah": "Starting ayah",
+      "ayahHint": "From 1 to {{max}}.",
+      "unit": "Unit",
+      "amount": "Amount",
+      "direction": "Direction",
+      "units": {
+        "AYAHS": "Ayahs",
+        "PAGES": "Pages",
+        "QUARTERS": "Quarters",
+        "LINES": "Lines",
+        "SURAHS": "Surahs"
+      },
+      "errors": {
+        "required": "Required.",
+        "invalid": "Enter a whole number of 1 or more.",
+        "outOfRange": "This surah has {{max}} ayahs."
+      },
+      "note": "The ayahs covered are calculated by the system from these four values."
+    },
+    "next": {
+      "set": "Set the assignment",
+      "change": "Change",
+      "cancel": "Cancel",
+      "notSet": "Not set yet",
+      "setTitle": "The next session's assignment",
+      "setTitleFor": "The next session's assignment for {{name}}",
+      "changeTitle": "Change the assignment",
+      "saved": "The assignment is saved.",
+      "cancelTitle": "Cancel this assignment?",
+      "cancelDescription": "It is kept as cancelled. While this session is in progress you can set a new one.",
+      "cancelConfirm": "Cancel the assignment",
+      "keep": "Keep it",
+      "cancelled": "The assignment is cancelled.",
+      "repeatHint": "Did not recite the assignment: the next one must repeat it in full."
+    }
+  },
+  "revision": {
+    "window": {
+      "open": "Records can be made and corrected until {{time}}. Saving checks your location at the school.",
+      "assignNotYet": "The next session's revision can be set once this session is in progress.",
+      "assignOpen": "Set the next session's revision while this session is in progress. No location is needed for it.",
+      "ended": "The session has ended: its revision is final.",
+      "cancelled": "This session was cancelled: revision can no longer be recorded."
+    },
+    "notYours": "Only the teacher assigned to this session records its revision.",
+    "records": {
+      "asAssigned": "As assigned",
+      "asAssignedFor": "{{name}} revised the assignment as assigned",
+      "other": "Another range",
+      "correct": "Correct",
+      "correctedAt": "Corrected {{date}}",
+      "assigned": "Assigned:"
+    },
+    "save": {
+      "changes_one": "{{formatted}} record not saved",
+      "changes_other": "{{formatted}} records not saved",
+      "submit": "Save records",
+      "tooMany": "At most {{max}} records can be saved at once.",
+      "done_one": "Revision saved: {{formatted}} record.",
+      "done_other": "Revision saved: {{formatted}} records."
+    },
+    "dialog": {
+      "recordTitle": "Record revision for {{name}}",
+      "recordDescription": "What the student revised in this session. The system works out the ayahs and whether it matches the assignment.",
+      "recordSubmit": "Save record",
+      "correctTitle": "Correct the revision of {{name}}",
+      "correctDescription": "Corrections are possible only during this session. The original stays in the history.",
+      "correctSubmit": "Save correction",
+      "reason": "Reason",
+      "corrected": "The record is corrected.",
+      "unchanged": "Nothing changed: the same ayahs were sent."
+    },
+    "range": {
+      "form": "Enter the range as",
+      "forms": {
+        "START_UNIT_AMOUNT": {
+          "label": "A start and an amount",
+          "hint": "Ayahs, pages, quarters or surahs from a starting point."
+        },
+        "FROM_SURAH_TO_SURAH": {
+          "label": "From surah to surah",
+          "hint": "Complete surahs, both included."
+        }
+      },
+      "start": {
+        "AYAHS": "Starting ayah",
+        "PAGES": "Starting page",
+        "QUARTERS": "Starting quarter",
+        "SURAHS": "Starting surah"
+      },
+      "startSurah": "Starting surah",
+      "fromSurah": "From surah",
+      "toSurah": "To surah",
+      "errors": {
+        "quarterOutOfRange": "The Mushaf has {{max}} quarters.",
+        "pageOutOfRange": "The Mushaf has {{max}} pages."
+      },
+      "note": "The ayahs covered are calculated by the system. Lines are not used for revision."
+    },
+    "next": {
+      "set": "Set the revision",
+      "change": "Change",
+      "cancel": "Cancel",
+      "notSet": "Not set yet",
+      "setTitle": "The next session's revision",
+      "setTitleFor": "The next session's revision for {{name}}",
+      "changeTitle": "Change the revision",
+      "saved": "The revision is saved.",
+      "cancelTitle": "Cancel this revision?",
+      "cancelDescription": "It is kept as cancelled. While this session is in progress you can set a new one.",
+      "cancelConfirm": "Cancel the revision",
+      "keep": "Keep it",
+      "cancelled": "The revision is cancelled.",
+      "repeatHint": "Did not revise the whole assignment: the next one must repeat it in full."
+    }
+  },
+  "evaluations": {
+    "window": {
+      "before": "Evaluations can be recorded from 15 minutes before the session starts.",
+      "open": "Scores can be recorded and changed until {{time}}. Saving checks your location at the school.",
+      "rules": "Each category gets its own score from 0 to 10 (the system keeps two decimals). The note is optional and is saved once with the evaluation; it cannot be changed later.",
+      "grace": "The session has ended. Until {{time}} only students without an evaluation can still be evaluated; saved scores are final.",
+      "closed": "The time for evaluating this session has ended: its evaluations are final.",
+      "cancelled": "This session was cancelled: it cannot be evaluated."
+    },
+    "notYours": "Only the teacher assigned to this session evaluates its students.",
+    "sheet": {
+      "heading": "Scores",
+      "evaluatedOf": "{{evaluated}} of {{total}} students evaluated"
+    },
+    "row": {
+      "notEvaluated": "Not evaluated yet.",
+      "absent": "Marked absent in this session: cannot be evaluated.",
+      "absentBadge": "Absent",
+      "nothing": "No memorization or revision was assigned for this session: there is nothing to evaluate.",
+      "scoresOf": "Scores of {{name}}",
+      "placeholder": "0–10",
+      "note": "Note",
+      "noteHint": "Up to {{max}} characters. Saved once with the evaluation; it cannot be changed later.",
+      "savedNote": "Note: {{note}}"
+    },
+    "errors": {
+      "required": "Required.",
+      "invalid": "Enter a number from 0 to 10."
+    },
+    "save": {
+      "changes_one": "{{formatted}} evaluation not saved",
+      "changes_other": "{{formatted}} evaluations not saved",
+      "submit": "Save evaluations",
+      "tooMany": "At most {{max}} students can be saved at once.",
+      "fix": "Some scores are missing or not valid. Check the highlighted fields.",
+      "done": "Evaluations saved: {{recorded}} recorded, {{updated}} changed."
+    }
+  },
+  "exams": {
+    "list": {
+      "title": "Exams",
+      "description": "The exams you are assigned to as an examiner at this school. An exam leaves this list once it is ended.",
+      "emptyTitle": "No exams to examine",
+      "emptyDescription": "When the school manager makes you an examiner of an exam, it appears here."
+    },
+    "details": {
+      "factsTitle": "About the exam",
+      "notStarted": "Results can be recorded once the exam starts.",
+      "open": "The exam is in progress: record each student's result until it ends. Saving checks your location at the school.",
+      "openNoEnd": "The exam is in progress: record each student's result until the school manager completes it. Saving checks your location at the school.",
+      "closed": "The exam is complete: results can no longer be recorded.",
+      "studentsDescription": "Choose a group, then record the result of each student who has not been examined yet. A student leaves the list once their result is saved.",
+      "pendingIn": "Not examined yet in {{group}}",
+      "record": "Record result",
+      "recordFor": "Record the result of {{name}}",
+      "unavailableTitle": "This exam is not available",
+      "unavailableDescription": "You may no longer be its examiner, it may have ended, or it may belong to another school you teach in.",
+      "backToExams": "Back to exams"
+    },
+    "result": {
+      "title": "Result of {{name}}",
+      "description_one": "{{formatted}} question, scored from 0 to {{max}}.",
+      "description_other": "{{formatted}} questions, each scored from 0 to {{max}}.",
+      "final": "A saved result is final: nobody can change or delete it. Check every score before saving.",
+      "question": "Question {{number}}",
+      "placeholder": "0–{{max}}",
+      "total": "Total: {{total}} / {{max}}",
+      "fix": "Some scores are missing or not valid. Check the highlighted questions.",
+      "errors": {
+        "required": "Required.",
+        "invalid": "From 0 to {{max}}."
+      },
+      "submit": "Save the result",
+      "saved": "The result of {{name}} is saved."
+    }
   }
 }
