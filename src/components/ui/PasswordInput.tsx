@@ -15,7 +15,6 @@ export function PasswordInput({ className, ...props }: Omit<ComponentProps<'inpu
     <div className="relative">
       <Input
         type={visible ? 'text' : 'password'}
-        dir="ltr"
         spellCheck={false}
         autoCapitalize="none"
         className={cn('pe-12 text-start', className)}
