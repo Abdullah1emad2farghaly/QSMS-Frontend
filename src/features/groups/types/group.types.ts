@@ -211,6 +211,13 @@ export interface ClassSession {
   cancelSource: 'TEACHER' | 'SCHEDULE_SLOT_RETIRED' | null;
   cancelReason: string | null;
   slotRetireReason: SlotRetireReason | null;
+  /**
+   * 0.82.0: the substitute Teacher a School Manager assigned to THIS session
+   * only (the group's Teacher did not come), or null. While set, the
+   * substitute performs every Teacher action of the session; `teacherId`
+   * stays the group's Teacher.
+   */
+  substituteTeacherId: string | null;
 }
 
 export type SessionSort = '-scheduledStart' | 'scheduledStart';

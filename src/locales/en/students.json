@@ -12,7 +12,8 @@
     "restOfName": "More names",
     "fullName": "Full name",
     "nationalId": "National ID",
-    "joinDate": "Join date"
+    "joinDate": "Join date",
+    "gender": "Gender"
   },
   "name": {
     "chooseParentFirst": "Choose the parent first",
@@ -24,7 +25,9 @@
     "oneName": "Enter one name only; the parent's names follow it.",
     "nationalId": "Enter exactly 14 digits.",
     "joinDate": "Enter a real date.",
-    "nameTooLong": "The full name is too long (200 characters at most)."
+    "nameTooLong": "The full name is too long (200 characters at most).",
+    "gender": "Choose male or female.",
+    "nationalIdReason": "Write why the National ID is being corrected."
   },
   "list": {
     "title": "Students",
@@ -93,7 +96,9 @@
     "unavailableTitle": "This student is not available",
     "unavailableDescription": "They may not exist, or may not belong to the school you are working in.",
     "backToList": "Back to students",
-    "error": "The student could not be loaded."
+    "error": "The student could not be loaded.",
+    "genderMissing": "This student was registered before gender was recorded. Set it so their record is complete.",
+    "setGender": "Set gender"
   },
   "parent": {
     "title": "Parent",
@@ -103,11 +108,17 @@
   "edit": {
     "open": "Correct details",
     "title": "Correct the student's details",
-    "description": "The name and the join date can be corrected. The parent, the school and the National ID never change. The previous values stay in the history.",
+    "description": "The name, gender, join date and National ID can be corrected. The parent and the school never change. The previous values stay in the history.",
     "save": "Save",
     "done": "The details of {{name}} are saved.",
     "nothingChanged": "Nothing was changed.",
-    "nameUnreadable": "The stored name does not have the parent's two names, so it cannot be corrected here."
+    "nameUnreadable": "The stored name does not have the parent's two names, so it cannot be corrected here.",
+    "genderMissing": "Not set yet for this student. Choose one to complete the record.",
+    "nationalIdTitle": "National ID",
+    "nationalIdHint": "14 digits, unique in QSMS. Change it only to fix a mistake.",
+    "reason": "Reason for the correction",
+    "reasonHint": "Required, and kept in the student's history. {{used}} of {{max}} characters.",
+    "reasonPlaceholder": "For example: a digit was typed wrong at registration"
   },
   "transition": {
     "reason": "Reason",
@@ -149,7 +160,9 @@
     "joinDate": "Join date",
     "reason": "Reason:",
     "emptyTitle": "No history yet",
-    "error": "The history could not be loaded."
+    "error": "The history could not be loaded.",
+    "gender": "Gender",
+    "nationalId": "National ID"
   },
   "picker": {
     "placeholder": "Choose a student",
@@ -176,5 +189,10 @@
   },
   "record": {
     "open": "Attendance and records"
+  },
+  "gender": {
+    "MALE": "Male",
+    "FEMALE": "Female",
+    "unset": "Not set"
   }
 }

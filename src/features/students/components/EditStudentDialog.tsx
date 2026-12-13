@@ -1,26 +1,33 @@
-import { useId } from 'react';
-import { useForm, useWatch } from 'react-hook-form';
+import { IdCard } from 'lucide-react';
+import { useId, useMemo } from 'react';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
-import { Alert, Button, Dialog, FormField, Input } from '@/components/ui';
+import { Alert, Button, Dialog, fieldControlClassName, FormField, Input } from '@/components/ui';
+import { toAsciiDigits } from '@/features/auth';
 import { getErrorMessage } from '@/lib/api';
 import { applyServerFieldErrors, fieldErrorMessage, zodResolver } from '@/lib/forms';
+import { cn } from '@/lib/utils/cn';
 import { toast } from '@/stores/toast.store';
 
 import { useUpdateStudent } from '../hooks/useStudents';
 import {
-  updateStudentSchema,
+  makeUpdateStudentSchema,
   type UpdateStudentInput,
   type UpdateStudentValues,
 } from '../schemas/student.schema';
 import {
   MAX_STUDENT_NAME_LENGTH,
+  MAX_STUDENT_REASON_LENGTH,
   type Student,
   type UpdateStudentRequest,
 } from '../types/student.types';
 import { EDIT_CODE_FIELDS, STUDENT_FIELD_ALIASES } from '../utils/student-errors';
 import { composeStudentName, splitStudentName } from '../utils/student-name';
+import { GenderChoice } from './GenderChoice';
 import { StudentNameFields } from './StudentNameFields';
+
+const SERVER_FIELDS = ['ownName', 'gender', 'joinDate', 'nationalId', 'reason'] as const;
 
 interface EditStudentDialogProps {
   student: Student;
@@ -29,32 +36,43 @@ interface EditStudentDialogProps {
 }
 
 /**
- * `PATCH /students/{id}`: corrects the name and/or the join date of an ACTIVE
- * or INACTIVE student. The name keeps its two family parts (the Parent's
- * names); the Parent, the school and the National ID never change. Only the
+ * `PATCH /students/{id}`: corrects the name, the gender, the join date and/or
+ * the National ID of an ACTIVE or INACTIVE student. The name keeps its two
+ * family parts (the Parent's names); the Parent and the school never change.
+ * A National ID correction asks for a reason, kept in the history. Only the
  * values that differ are sent.
  */
 export function EditStudentDialog({ student, open, onOpenChange }: EditStudentDialogProps) {
-  const { t } = useTranslation('students');
+  const { t, i18n } = useTranslation('students');
   const formId = useId();
   const update = useUpdateStudent(student.id);
   const current = splitStudentName(student.fullName);
+  const schema = useMemo(
+    () => makeUpdateStudentSchema({ nationalId: student.nationalId, gender: student.gender }),
+    [student.nationalId, student.gender],
+  );
   const form = useForm<UpdateStudentInput, unknown, UpdateStudentValues>({
-    resolver: zodResolver(updateStudentSchema),
+    resolver: zodResolver(schema),
     values: {
       ownName: current?.own ?? '',
       restOfName: current?.rest ?? '',
+      gender: student.gender ?? '',
       joinDate: student.joinDate,
+      nationalId: student.nationalId,
+      reason: '',
     },
   });
   const errors = form.formState.errors;
-  const [ownName, restOfName] = useWatch({
+  const [ownName, restOfName, nationalId, reason] = useWatch({
     control: form.control,
-    name: ['ownName', 'restOfName'],
+    name: ['ownName', 'restOfName', 'nationalId', 'reason'],
   });
   const preview = current
     ? composeStudentName({ own: ownName, family: current.family, rest: restOfName })
     : null;
+  // The reason appears as soon as the typed National ID differs from the stored one.
+  const nationalIdChanged = toAsciiDigits(nationalId).replace(/\s/g, '') !== student.nationalId;
+  const count = new Intl.NumberFormat(i18n.resolvedLanguage ?? i18n.language);
 
   function close(next: boolean) {
     if (update.isPending) return;
@@ -78,7 +96,12 @@ export function EditStudentDialog({ student, open, onOpenChange }: EditStudentDi
     }
     const body: UpdateStudentRequest = {};
     if (fullName !== student.fullName) body.fullName = fullName;
+    if (values.gender !== null && values.gender !== student.gender) body.gender = values.gender;
     if (values.joinDate !== student.joinDate) body.joinDate = values.joinDate;
+    if (values.nationalId !== student.nationalId) {
+      body.nationalId = values.nationalId;
+      body.reason = values.reason;
+    }
     if (Object.keys(body).length === 0) {
       close(false);
       toast.info(t('edit.nothingChanged'));
@@ -91,7 +114,7 @@ export function EditStudentDialog({ student, open, onOpenChange }: EditStudentDi
       },
       onError: (error) => {
         applyServerFieldErrors(error, form.setError, {
-          fields: ['ownName', 'joinDate'],
+          fields: SERVER_FIELDS,
           fieldAliases: STUDENT_FIELD_ALIASES,
           codeFields: EDIT_CODE_FIELDS,
         });
@@ -137,6 +160,21 @@ export function EditStudentDialog({ student, open, onOpenChange }: EditStudentDi
         ) : (
           <Alert tone="warning">{t('edit.nameUnreadable')}</Alert>
         )}
+
+        <Controller
+          control={form.control}
+          name="gender"
+          render={({ field, fieldState }) => (
+            <GenderChoice
+              value={field.value}
+              onChange={field.onChange}
+              onBlur={field.onBlur}
+              error={fieldErrorMessage(fieldState.error)}
+              {...(student.gender === null ? { hint: t('edit.genderMissing') } : {})}
+            />
+          )}
+        />
+
         <FormField label={t('fields.joinDate')} error={fieldErrorMessage(errors.joinDate)} required>
           {(control) => (
             <Input
@@ -147,6 +185,59 @@ export function EditStudentDialog({ student, open, onOpenChange }: EditStudentDi
             />
           )}
         </FormField>
+
+        <div
+          className={cn(
+            'space-y-4 rounded-xl border p-4 transition-colors',
+            nationalIdChanged ? 'border-warning/50 bg-warning-soft/40' : 'border-border',
+          )}
+        >
+          <h3 className="flex items-center gap-2 text-sm font-semibold">
+            <IdCard aria-hidden className="size-4 text-muted-foreground" />
+            {t('edit.nationalIdTitle')}
+          </h3>
+          <FormField
+            label={t('fields.nationalId')}
+            hint={t('edit.nationalIdHint')}
+            error={fieldErrorMessage(errors.nationalId)}
+            required
+          >
+            {(control) => (
+              <Input
+                {...control}
+                {...form.register('nationalId')}
+                inputMode="numeric"
+                dir="ltr"
+                maxLength={40}
+                autoComplete="off"
+                className="text-start tabular-nums sm:max-w-72"
+              />
+            )}
+          </FormField>
+          {nationalIdChanged ? (
+            <FormField
+              label={t('edit.reason')}
+              hint={t('edit.reasonHint', {
+                used: count.format(reason.length),
+                max: count.format(MAX_STUDENT_REASON_LENGTH),
+              })}
+              error={fieldErrorMessage(errors.reason)}
+              required
+            >
+              {(control) => (
+                <textarea
+                  {...control}
+                  {...form.register('reason')}
+                  maxLength={MAX_STUDENT_REASON_LENGTH}
+                  rows={2}
+                  placeholder={t('edit.reasonPlaceholder')}
+                  className={cn(fieldControlClassName, 'h-auto min-h-20 resize-y py-2.5')}
+                />
+              )}
+            </FormField>
+          ) : null}
+        </div>
+
         {showBanner ? <Alert tone="danger">{getErrorMessage(update.error)}</Alert> : null}
       </form>
     </Dialog>

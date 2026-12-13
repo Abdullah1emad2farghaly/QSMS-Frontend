@@ -172,7 +172,7 @@
       "SMART_GUARD_GPS_INVALID": "The location reading is invalid. Capture it again.",
       "SMART_GUARD_GPS_ACCURACY_TOO_LOW": "Your location isn’t precise enough (20 m or better is needed). Go outdoors or near a window, then try again.",
       "SMART_GUARD_OUTSIDE_SCHOOL_GEOFENCE": "You need to be at the school (within 50 m) to do this.",
-      "SMART_GUARD_OUTSIDE_SESSION_WINDOW": "This can only be done from 15 minutes before the session starts until it ends.",
+      "SMART_GUARD_OUTSIDE_SESSION_WINDOW": "This can only be done from 15 minutes before the session starts until 30 minutes after it ends.",
       "SMART_GUARD_SESSION_CANCELLED": "This session was cancelled.",
       "SMART_GUARD_SCHOOL_NOT_ACTIVE": "The school is not active, so this cannot be done now.",
       "SMART_GUARD_NOT_SESSION_TEACHER": "Only the teacher assigned to this session can do this.",
@@ -325,7 +325,25 @@
       "AUDIT_RECORD_NOT_FOUND": "This activity entry is not available.",
       "PUSH_NOT_CONFIGURED": "Browser notifications are not set up on the server yet.",
       "PUSH_SUBSCRIPTION_LIMIT_REACHED": "Your account already receives notifications on as many browsers as allowed. Sign out on a browser you no longer use, then try again.",
-      "INVALID_PUSH_SUBSCRIPTION": "This browser gave a notification address the server cannot use. Try another browser."
+      "INVALID_PUSH_SUBSCRIPTION": "This browser gave a notification address the server cannot use. Try another browser.",
+      "INVALID_STUDENT_GENDER": "Choose male or female.",
+      "STUDENT_NATIONAL_ID_REASON_REQUIRED": "Correcting the National ID needs a reason.",
+      "TEACHER_UPDATE_EMPTY": "Nothing to change: edit the name or the phone.",
+      "TEACHER_ACCOUNT_PRIVILEGED": "This account also has a management role, so a school manager can't change it.",
+      "TEACHER_ACCOUNT_SHARED": "This account is also used at schools you don't manage, so its name and phone can't be changed here.",
+      "PARENT_ACCOUNT_PRIVILEGED": "This account also has a management role, so a school manager can't change it.",
+      "PARENT_ACCOUNT_SHARED": "This account is also used at schools you don't manage, so its name and phone can't be changed here.",
+      "USER_CONCURRENT_MODIFICATION": "The account was changed at the same time. Try again.",
+      "CLASS_SESSION_SUBSTITUTE_WINDOW_CLOSED": "A substitute can be assigned or removed only from 15 minutes before the session until 30 minutes after it ends, and never for a cancelled session.",
+      "CLASS_SESSION_SUBSTITUTE_ALREADY_ASSIGNED": "This session already has a substitute. Remove them first.",
+      "CLASS_SESSION_SUBSTITUTE_BUSY": "This teacher has another session at the same time.",
+      "CLASS_SESSION_SUBSTITUTE_NOT_ELIGIBLE": "Choose another teacher of this school (not the group's own teacher).",
+      "CLASS_SESSION_SUBSTITUTE_REASON_TOO_LONG": "The reason is too long (500 characters at most).",
+      "CLASS_SESSION_NO_SUBSTITUTE": "This session has no substitute now.",
+      "ATTENDANCE_SUBSTITUTE_CHECK_IN_NOT_NEEDED": "A substitute doesn't check in: the school manager's assignment is their attendance.",
+      "EXAM_INVALID_ERROR_COUNTS": "Enter the hidden errors, clear errors and prompts of every question, as whole numbers from 0 to 1000.",
+      "EXAM_RESULTS_ALREADY_APPROVED": "The results of this exam are already approved.",
+      "EXAM_RESULTS_NOT_COMPLETED": "The results can be approved only after the exam completes."
     }
   },
   "feedback": {
@@ -348,5 +366,35 @@
   },
   "toast": {
     "label": "Notifications"
+  },
+  "account": {
+    "description": "The name and the phone belong to the person's sign-in account.",
+    "name": "Full name",
+    "nameHint": "Exactly three names.",
+    "phone": "Phone number",
+    "phoneHint": "This is the number they sign in with.",
+    "phoneWarningTitle": "The sign-in number will change",
+    "phoneWarning": "They will sign in with the new number from now on, and they will be signed out of every device.",
+    "save": "Save",
+    "saved": "The details of {{name}} are saved.",
+    "savedPhone": "The details of {{name}} are saved. They now sign in with the new number.",
+    "nothingChanged": "Nothing was changed."
+  },
+  "temporaryPassword": {
+    "confirmTitle": "Issue a temporary password for {{name}}?",
+    "confirmDescription": "Their current password can't be shown to anyone. Instead, QSMS creates a new one for you to hand over.",
+    "consequences": {
+      "replaced": "Their current password stops working right away.",
+      "signedOut": "They are signed out of every device.",
+      "mustChange": "At their next sign-in they must choose a new password of their own."
+    },
+    "issue": "Issue temporary password",
+    "issuedTitle": "Temporary password for {{name}}",
+    "issuedDescription": "Give it to them now, in person or by phone.",
+    "label": "Temporary password",
+    "copy": "Copy",
+    "copied": "Copied",
+    "onlyOnce": "This is the only time it is shown. If it is lost, issue a new one for {{name}}.",
+    "done": "Done"
   }
 }

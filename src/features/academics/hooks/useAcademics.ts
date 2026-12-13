@@ -7,10 +7,12 @@ import { STALE_TIME } from '@/lib/query';
 import { attendanceApi, evaluationsApi, studyApi } from '../api/academics.api';
 import { academicKeys } from '../constants/query-keys';
 import type {
+  AssignSubstituteRequest,
   AttendanceBatchResult,
   AttendanceMarkRequest,
   HistoryParams,
   SessionAttendance,
+  SessionSubstituteChange,
   StudyKind,
 } from '../types/academics.types';
 
@@ -63,6 +65,14 @@ const STALE_ATTENDANCE_CODES = [
   'ATTENDANCE_STUDENT_NOT_IN_GROUP',
   'ATTENDANCE_CORRECTION_REASON_REQUIRED',
   'CLASS_SESSION_NOT_FOUND',
+] as const;
+
+/** Substitute refusals after which the session is shown again as it is now (someone else changed it). */
+const STALE_SUBSTITUTE_CODES = [
+  'CLASS_SESSION_SUBSTITUTE_ALREADY_ASSIGNED',
+  'CLASS_SESSION_NO_SUBSTITUTE',
+  'ATTENDANCE_CONCURRENT_CHANGE',
+  'ATTENDANCE_SESSION_CANCELLED',
 ] as const;
 
 /**
@@ -119,6 +129,51 @@ export function useMarkAttendance(sessionId: string, options: { onStale?: () => 
     },
     onError: (error) => {
       if (hasErrorCode(error, ...STALE_ATTENDANCE_CODES)) {
+        void queryClient.invalidateQueries({ queryKey: attendanceKey });
+        options.onStale?.();
+      }
+    },
+  });
+}
+
+/**
+ * Assigns (`teacherId` + optional reason) or removes (`teacherId: null`) the
+ * session's substitute. The answer carries the group Teacher's new record and
+ * the substitute; the session itself (`GET /sessions/{id}`) is read again for
+ * its `substituteTeacherId`.
+ */
+export function useSessionSubstitute(sessionId: string, options: { onStale?: () => void } = {}) {
+  const queryClient = useQueryClient();
+  const { schoolId } = useScope();
+  const attendanceKey = academicKeys.sessionAttendance(schoolId, sessionId);
+
+  return useMutation({
+    mutationFn: (
+      change: AssignSubstituteRequest | { teacherId: null; reason: string | null },
+    ): Promise<SessionSubstituteChange> =>
+      change.teacherId === null
+        ? attendanceApi.removeSubstitute(sessionId, change.reason)
+        : attendanceApi.assignSubstitute(sessionId, {
+            teacherId: change.teacherId,
+            reason: change.reason,
+          }),
+    onSuccess: (result) => {
+      queryClient.setQueryData<SessionAttendance>(attendanceKey, (current) =>
+        current
+          ? {
+              ...current,
+              teacher: result.groupTeacherAttendance,
+              substituteTeacherId: result.substituteTeacherId,
+            }
+          : current,
+      );
+      void queryClient.invalidateQueries({ queryKey: attendanceKey });
+      // The groups feature keys the session under ['groups', schoolId, …].
+      void queryClient.invalidateQueries({ queryKey: ['groups', schoolId] });
+      void queryClient.invalidateQueries({ queryKey: activeSchoolKeys.dashboard(schoolId) });
+    },
+    onError: (error) => {
+      if (hasErrorCode(error, ...STALE_SUBSTITUTE_CODES)) {
         void queryClient.invalidateQueries({ queryKey: attendanceKey });
         options.onStale?.();
       }

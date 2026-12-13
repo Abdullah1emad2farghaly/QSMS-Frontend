@@ -175,6 +175,7 @@ describe('student registration', () => {
     await user.type(screen.getByLabelText(/More names/), 'Ali');
     expect(screen.getByText('Omar Ahmed Mohamed Ali')).toBeInTheDocument();
     await user.type(screen.getByLabelText('National ID'), '٣٠٠٠١٠١٠١٢٣٤٥٦');
+    await user.click(screen.getByRole('radio', { name: 'Male' }));
     await user.click(screen.getByRole('button', { name: 'Register student' }));
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/school/students/student-9'));
@@ -184,6 +185,7 @@ describe('student registration', () => {
       parentId: 'parent-1',
       fullName: 'Omar Ahmed Mohamed Ali',
       nationalId: '30001010123456',
+      gender: 'MALE',
       joinDate: null,
     });
   });
@@ -206,6 +208,7 @@ describe('student registration', () => {
     await user.type(screen.getByLabelText("Student's first name"), 'Yusuf');
     expect(screen.getByText('Yusuf Samia Hassan')).toBeInTheDocument();
     await user.type(screen.getByLabelText('National ID'), '30101010123456');
+    await user.click(screen.getByRole('radio', { name: 'Female' }));
     await user.type(screen.getByLabelText(/Join date/), '2026-10-20');
     await user.click(screen.getByRole('button', { name: 'Register student' }));
 
@@ -213,6 +216,7 @@ describe('student registration', () => {
     expect(api.callsTo('POST /students')[0]?.body).toMatchObject({
       parentId: 'parent-2',
       fullName: 'Yusuf Samia Hassan',
+      gender: 'FEMALE',
       joinDate: '2026-10-20',
     });
   });
@@ -253,6 +257,9 @@ describe('student registration', () => {
       await screen.findByText("Enter one name only; the parent's names follow it."),
     ).toBeInTheDocument();
     expect(screen.getByText('Enter exactly 14 digits.')).toBeInTheDocument();
+    // The gender is required and never preselected.
+    expect(screen.getByText('Choose male or female.')).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: 'Male' })).not.toBeChecked();
     expect(api.callsTo('POST /students')).toHaveLength(0);
   });
 
@@ -289,6 +296,7 @@ describe('student registration', () => {
     await choose(user, 'Parent', /Ahmed Mohamed Ali/);
     await user.type(screen.getByLabelText("Student's first name"), 'Omar');
     await user.type(screen.getByLabelText('National ID'), '30001010123456');
+    await user.click(screen.getByRole('radio', { name: 'Male' }));
     await user.click(screen.getByRole('button', { name: 'Register student' }));
 
     await waitFor(() =>
@@ -429,6 +437,107 @@ describe('student details', () => {
     await user.click(within(again).getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(api.callsTo('PATCH /students/student-1')).toHaveLength(2));
     expect(api.callsTo('PATCH /students/student-1')[1]?.body).toEqual({ joinDate: '2026-10-20' });
+  });
+
+  it('corrects the National ID only with a reason', async () => {
+    const user = userEvent.setup();
+    storeSession();
+    const api = mockApi({
+      ...studentPage(),
+      'PATCH /students/student-1': (request) => ok(student(request.body as object)),
+    });
+    renderApp('/school/students/student-1');
+    await screen.findByRole('heading', { level: 1, name: 'Omar Ahmed Mohamed' });
+
+    await user.click(screen.getByRole('button', { name: 'Correct details' }));
+    const dialog = await screen.findByRole('dialog', { name: "Correct the student's details" });
+    // No reason is asked while the National ID is unchanged.
+    expect(within(dialog).queryByLabelText(/Reason for the correction/)).not.toBeInTheDocument();
+    const nationalId = within(dialog).getByLabelText('National ID');
+    await user.clear(nationalId);
+    await user.type(nationalId, '٣٠٠٠١٠١٠١٢٣٤٥٧');
+    await user.click(within(dialog).getByRole('button', { name: 'Save' }));
+
+    expect(
+      await within(dialog).findByText('Write why the National ID is being corrected.'),
+    ).toBeInTheDocument();
+    expect(api.callsTo('PATCH /students/student-1')).toHaveLength(0);
+
+    await user.type(
+      within(dialog).getByLabelText(/Reason for the correction/),
+      'A digit was typed wrong',
+    );
+    await user.click(within(dialog).getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(api.callsTo('PATCH /students/student-1')).toHaveLength(1));
+    expect(api.callsTo('PATCH /students/student-1')[0]?.body).toEqual({
+      nationalId: '30001010123457',
+      reason: 'A digit was typed wrong',
+    });
+  });
+
+  it('puts a National ID that belongs to another student on its field', async () => {
+    const user = userEvent.setup();
+    storeSession();
+    mockApi({
+      ...studentPage(),
+      'PATCH /students/student-1': apiError(409, 'STUDENT_NATIONAL_ID_CONFLICT'),
+    });
+    renderApp('/school/students/student-1');
+    await screen.findByRole('heading', { level: 1, name: 'Omar Ahmed Mohamed' });
+
+    await user.click(screen.getByRole('button', { name: 'Correct details' }));
+    const dialog = await screen.findByRole('dialog');
+    const nationalId = within(dialog).getByLabelText('National ID');
+    await user.clear(nationalId);
+    await user.type(nationalId, '30001010123457');
+    await user.type(within(dialog).getByLabelText(/Reason for the correction/), 'Typo');
+    await user.click(within(dialog).getByRole('button', { name: 'Save' }));
+
+    await waitFor(() =>
+      expect(within(dialog).getByLabelText('National ID')).toHaveAccessibleDescription(
+        expect.stringContaining('This National ID is already registered in QSMS.'),
+      ),
+    );
+  });
+
+  it('asks to set the gender of a student registered before it was recorded', async () => {
+    const user = userEvent.setup();
+    storeSession();
+    const api = mockApi({
+      ...studentPage(),
+      'GET /students/student-1': ok(student({ gender: null })),
+      'GET /students/student-1/history': ok([
+        historyEntry({ newGender: null }),
+        historyEntry({
+          id: 'history-2',
+          action: 'DETAILS_UPDATED',
+          newStatus: null,
+          newFullName: null,
+          newJoinDate: null,
+          newGender: null,
+          previousNationalId: '30001010123450',
+          newNationalId: '30001010123456',
+          reason: 'Typo at registration',
+        }),
+      ]),
+      'PATCH /students/student-1': (request) => ok(student(request.body as object)),
+    });
+    renderApp('/school/students/student-1');
+
+    expect(await screen.findByText(/registered before gender was recorded/)).toBeInTheDocument();
+    const history = screen.getByRole('region', { name: 'History' });
+    const [latest] = await within(history).findAllByRole('listitem');
+    expect(latest).toHaveTextContent('30001010123450');
+    expect(latest).toHaveTextContent('Typo at registration');
+
+    await user.click(screen.getByRole('button', { name: 'Set gender' }));
+    const dialog = await screen.findByRole('dialog');
+    await user.click(within(dialog).getByRole('radio', { name: 'Female' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Save' }));
+
+    await waitFor(() => expect(api.callsTo('PATCH /students/student-1')).toHaveLength(1));
+    expect(api.callsTo('PATCH /students/student-1')[0]?.body).toEqual({ gender: 'FEMALE' });
+    expect(await screen.findByText('Female', { selector: 'dd, dd *' })).toBeInTheDocument();
   });
 
   it('deactivates with a reason, then shows the new status and its actions', async () => {

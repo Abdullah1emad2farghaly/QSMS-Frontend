@@ -107,6 +107,7 @@ const SESSION = {
   cancelSource: 'TEACHER',
   cancelReason: 'The teacher travelled to attend a family occasion in another city',
   slotRetireReason: null,
+  substituteTeacherId: null,
 };
 
 const HISTORY = {

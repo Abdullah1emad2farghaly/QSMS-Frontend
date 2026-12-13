@@ -489,15 +489,71 @@ describe('students and results', () => {
     const results = await screen.findByRole('region', { name: 'Recorded results' });
     expect(await within(results).findByText('Omar Ahmed Mohamed')).toBeInTheDocument();
     expect(within(results).getByText('40.5')).toBeInTheDocument();
-    const scores = within(results).getByRole('list', { name: 'Score per question' });
-    expect(within(scores).getAllByRole('listitem')).toHaveLength(5);
-    expect(within(scores).getAllByRole('listitem')[0]).toHaveTextContent('Q18.5/10');
+    // Each question with its score and counters (0.83.0), and the counters summed.
+    const scores = within(results).getByRole('table', { name: 'Score per question' });
+    const rows = within(scores).getAllByRole('row').slice(1);
+    expect(rows).toHaveLength(5);
+    expect(rows[0]).toHaveTextContent('Q18.5/10201');
+    expect(
+      within(results).getByText('Hidden errors', { selector: 'dt' }).nextSibling,
+    ).toHaveTextContent('10');
 
     const absent = screen.getByRole('region', { name: 'Marked absent' });
     expect(within(absent).getByRole('link', { name: 'Laila Ahmed Mohamed' })).toBeInTheDocument();
     // No way to record, change or delete a result here.
     expect(within(results).queryByRole('button')).not.toBeInTheDocument();
     expect(within(results).queryByRole('textbox')).not.toBeInTheDocument();
+  });
+
+  it('approves the results once the exam completed, telling what it does', async () => {
+    const user = userEvent.setup();
+    storeSession();
+    const completed = exam({ status: 'COMPLETED' });
+    const api = mockApi(
+      examPage(completed, {
+        'GET /exams/exam-1/results': ok(examResults()),
+        'GET /students/student-1': ok(student()),
+        'POST /exams/exam-1/approve-results': ok({
+          ...completed,
+          resultsApprovedAt: '2026-12-07T11:00:00.000Z',
+        }),
+      }),
+    );
+    renderApp(`${EXAM_PATH}?tab=results`);
+
+    expect(await screen.findByText('Awaiting approval')).toBeInTheDocument();
+    const card = await screen.findByRole('region', {
+      name: 'The results are waiting for your approval',
+    });
+    expect(within(card).getByText('1 recorded · 1 absent')).toBeInTheDocument();
+    await user.click(within(card).getByRole('button', { name: 'Approve results' }));
+
+    const dialog = await screen.findByRole('alertdialog', {
+      name: 'Approve the results of this exam?',
+    });
+    expect(api.callsTo('POST /exams/exam-1/approve-results')).toHaveLength(0);
+    await user.click(within(dialog).getByRole('button', { name: 'Approve and notify parents' }));
+
+    expect(
+      await screen.findByText('The results are approved and the parents are notified.'),
+    ).toBeInTheDocument();
+    expect(api.callsTo('POST /exams/exam-1/approve-results')).toHaveLength(1);
+    expect(screen.getAllByText('Results approved').length).toBeGreaterThan(0);
+    expect(screen.queryByRole('button', { name: 'Approve results' })).not.toBeInTheDocument();
+  });
+
+  it('offers no approval while examiners still record', async () => {
+    storeSession();
+    mockApi(
+      examPage(exam({ status: 'STARTED' }), {
+        'GET /exams/exam-1/results': ok(examResults({ status: 'STARTED', absent: [] })),
+        'GET /students/student-1': ok(student()),
+      }),
+    );
+    renderApp(`${EXAM_PATH}?tab=results`);
+
+    expect(await screen.findByText('Examiners are still recording')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Approve results' })).not.toBeInTheDocument();
   });
 
   it("lists a student's exam results and absences on their record", async () => {

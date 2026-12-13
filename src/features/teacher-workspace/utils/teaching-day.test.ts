@@ -39,6 +39,7 @@ function session(
     cancelSource: null,
     cancelReason: null,
     slotRetireReason: null,
+    substituteTeacherId: null,
     ...overrides,
   };
 }

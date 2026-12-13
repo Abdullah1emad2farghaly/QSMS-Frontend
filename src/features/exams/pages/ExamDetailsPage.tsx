@@ -9,6 +9,7 @@ import { SCHOOL_AREA_ROUTES, useActiveSchoolId } from '@/features/schools';
 import { getErrorMessage } from '@/lib/api';
 import { formatNumber } from '@/lib/utils/format-number';
 
+import { ApproveResultsButton, ResultsApprovalBadge } from '../components/ApproveResults';
 import { ExamActions } from '../components/ExamActions';
 import { ExaminersPanel } from '../components/ExaminersPanel';
 import { ExamStatusBadge } from '../components/ExamStatusBadge';
@@ -82,6 +83,7 @@ function ExamView({ exam }: { exam: Exam }) {
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-sm font-medium text-primary">{t('details.role')}</span>
                 <ExamStatusBadge status={exam.status} />
+                <ResultsApprovalBadge exam={exam} />
               </div>
               <h1 className="text-2xl leading-tight font-semibold tracking-tight text-balance sm:text-[1.75rem]">
                 {t('details.title', { date: when.day })}
@@ -99,7 +101,10 @@ function ExamView({ exam }: { exam: Exam }) {
               </ul>
             </div>
           </div>
-          <ExamActions exam={exam} />
+          <div className="flex flex-wrap gap-2">
+            <ApproveResultsButton exam={exam} />
+            <ExamActions exam={exam} />
+          </div>
         </div>
         <div className="border-t border-border px-5 py-4 sm:px-6">
           <LifecycleTrack status={exam.status} />

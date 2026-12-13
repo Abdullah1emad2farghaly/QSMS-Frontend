@@ -48,7 +48,7 @@ const DAY = {
 const row = (rowNumber: number, name: string, status = 'OK', decision: string | null = 'NEW') => ({
   rowNumber,
   status,
-  student: { name, nationalId: '30001010123456', decision },
+  student: { name, nationalId: '30001010123456', gender: 'MALE', decision },
   parent: {
     name: 'Ahmed Mohamed Ali Abdelrahman',
     phone: '+201012345678',

@@ -5,7 +5,12 @@ import { STALE_TIME } from '@/lib/query';
 
 import { parentsApi } from '../api/parents.api';
 import { parentKeys } from '../constants/query-keys';
-import type { Parent, ParentListParams, RegisterParentRequest } from '../types/parent.types';
+import type {
+  Parent,
+  ParentListParams,
+  RegisterParentRequest,
+  UpdateParentAccountRequest,
+} from '../types/parent.types';
 
 /** The active school id, or a placeholder that keeps queries disabled. */
 function useScope() {
@@ -90,6 +95,35 @@ export function useUpdateParentLocality(parentId: string) {
       onChanged(parent);
       // The students feature keys its data under ['students', schoolId] (its address is the Parent's).
       void queryClient.invalidateQueries({ queryKey: ['students', schoolId] });
+    },
+  });
+}
+
+/**
+ * `PATCH /parents/{id}` with the account's name and/or phone. Students show
+ * their Parent's name and phone, so they are refetched too.
+ */
+export function useUpdateParentAccount(parentId: string) {
+  const queryClient = useQueryClient();
+  const { schoolId } = useScope();
+  const onChanged = useParentChanged();
+  return useMutation({
+    mutationFn: (body: UpdateParentAccountRequest) => parentsApi.updateAccount(parentId, body),
+    onSuccess: (parent) => {
+      onChanged(parent);
+      void queryClient.invalidateQueries({ queryKey: ['students', schoolId] });
+    },
+  });
+}
+
+/** `POST /parents/{id}/reset-password`: the answer (with the password) lives only in this mutation. */
+export function useResetParentPassword(parentId: string) {
+  const queryClient = useQueryClient();
+  const { schoolId } = useScope();
+  return useMutation({
+    mutationFn: () => parentsApi.resetPassword(parentId),
+    onSuccess: ({ parent }) => {
+      queryClient.setQueryData(parentKeys.detail(schoolId, parent.id), parent);
     },
   });
 }

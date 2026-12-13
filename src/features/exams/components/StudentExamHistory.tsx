@@ -12,7 +12,7 @@ import { useStudentExams } from '../hooks/useExams';
 import { useExamWhen } from '../hooks/useExamWhen';
 import type { ExamSort, StudentExamOutcome } from '../types/exam.types';
 import { formatScore } from '../utils/exam-display';
-import { QuestionScores } from './ResultsPanel';
+import { ErrorTotals, QuestionScores } from './ResultsPanel';
 
 function OutcomeRow({ outcome }: { outcome: StudentExamOutcome }) {
   const { t } = useTranslation('exams');
@@ -34,8 +34,10 @@ function OutcomeRow({ outcome }: { outcome: StudentExamOutcome }) {
             <p className="text-xs text-muted-foreground tabular-nums">{when.span}</p>
           </div>
         </div>
-        {outcome.outcome === 'ABSENT' || result === null ? (
+        {outcome.outcome === 'ABSENT' ? (
           <StatusBadge tone="danger" label={t('history.absent')} />
+        ) : result === null ? (
+          <StatusBadge tone="info" label={t('history.examined')} />
         ) : (
           <p className="text-end">
             <span className="sr-only">{t('results.total')}</span>
@@ -49,14 +51,25 @@ function OutcomeRow({ outcome }: { outcome: StudentExamOutcome }) {
           </p>
         )}
       </div>
-      {result === null ? (
+      {outcome.outcome === 'ABSENT' ? (
         <p className="text-sm text-muted-foreground">{t('history.absentNote')}</p>
+      ) : result === null ? (
+        <p className="text-sm text-muted-foreground">{t('history.awaitingApproval')}</p>
       ) : (
-        <QuestionScores
-          scores={result.scores}
-          maxScore={outcome.exam.maxScore}
-          language={when.language}
-        />
+        <>
+          {outcome.resultApproved ? null : (
+            <StatusBadge tone="warning" label={t('approval.badge.ready')} />
+          )}
+          {result.errorTotals ? (
+            <ErrorTotals totals={result.errorTotals} language={when.language} />
+          ) : null}
+          <QuestionScores
+            scores={result.scores}
+            maxScore={outcome.exam.maxScore}
+            language={when.language}
+            questions={result.questions}
+          />
+        </>
       )}
     </div>
   );

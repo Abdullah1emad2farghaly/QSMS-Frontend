@@ -1,13 +1,17 @@
 import type { ParentAddress } from '@/features/parents';
 
 /**
- * Types mirroring the Swagger "Students" contracts (API 0.77.2), School
+ * Types mirroring the Swagger "Students" contracts (API 0.81.0), School
  * Manager view. Field names and nullability follow Swagger.
  */
 
 /** ACTIVE, INACTIVE or ARCHIVED (final, read-only). */
 export type StudentStatus = 'ACTIVE' | 'INACTIVE' | 'ARCHIVED';
 export const STUDENT_STATUSES: readonly StudentStatus[] = ['ACTIVE', 'INACTIVE', 'ARCHIVED'];
+
+/** `MALE` or `FEMALE`. */
+export type StudentGender = 'MALE' | 'FEMALE';
+export const STUDENT_GENDERS: readonly StudentGender[] = ['MALE', 'FEMALE'];
 
 /** `Student` (full view: School Manager). */
 export interface Student {
@@ -19,8 +23,13 @@ export interface Student {
   parentId: string;
   /** At least three parts; parts 2 and 3 are the Parent's first and second names. */
   fullName: string;
-  /** Exactly 14 digits, unique across the whole system. Never changes in V1. */
+  /** Exactly 14 digits, unique across the whole system. Corrected only with a reason (0.81.0). */
   nationalId: string;
+  /**
+   * Required for every student registered since 0.80.0; null only for an
+   * older student whose gender was never set (set it with a correction).
+   */
+  gender: StudentGender | null;
   /** Business date (`YYYY-MM-DD`, Africa/Cairo). */
   joinDate: string;
   status: StudentStatus;
@@ -59,8 +68,13 @@ export interface StudentHistoryEntry {
   newStatus: StudentStatus | null;
   previousFullName: string | null;
   newFullName: string | null;
+  previousGender: StudentGender | null;
+  newGender: StudentGender | null;
   previousJoinDate: string | null;
   newJoinDate: string | null;
+  /** 0.81.0: the National ID before a correction; null when it did not change. */
+  previousNationalId: string | null;
+  newNationalId: string | null;
 }
 
 /** `POST /students` body. */
@@ -69,14 +83,22 @@ export interface RegisterStudentRequest {
   parentId: string;
   fullName: string;
   nationalId: string;
+  gender: StudentGender;
   /** `YYYY-MM-DD`; null lets the API use today (Africa/Cairo). */
   joinDate: string | null;
 }
 
-/** `PATCH /students/{id}` body: the name and/or the join date (ACTIVE or INACTIVE students only). */
+/**
+ * `PATCH /students/{id}` body (ACTIVE or INACTIVE students only): at least one
+ * of the name, the gender, the join date and the National ID. A National ID
+ * correction needs a `reason`, kept in the history.
+ */
 export interface UpdateStudentRequest {
   fullName?: string;
+  gender?: StudentGender;
   joinDate?: string;
+  nationalId?: string;
+  reason?: string;
 }
 
 /** Lifecycle operations: `POST /students/{id}/{deactivate|reactivate|archive}` with an optional reason. */

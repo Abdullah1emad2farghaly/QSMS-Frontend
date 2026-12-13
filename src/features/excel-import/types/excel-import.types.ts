@@ -14,6 +14,7 @@ export type TemplateLanguage = 'ar' | 'en';
 export type ImportColumn =
   | 'studentName'
   | 'studentNationalId'
+  | 'studentGender'
   | 'parentName'
   | 'parentPhone'
   | 'parentAddress'
@@ -43,7 +44,13 @@ export type Decision = 'NEW' | 'EXISTING' | null;
 export interface ImportRow {
   rowNumber: number;
   status: RowStatus;
-  student: { name: string; nationalId: string; decision: Decision };
+  student: {
+    name: string;
+    nationalId: string;
+    /** 0.80.0: read from the sheet (null when empty or not accepted); applied only to a NEW student. */
+    gender: 'MALE' | 'FEMALE' | null;
+    decision: Decision;
+  };
   parent: { name: string; phone: string; address: string; decision: Decision };
   teacher: { name: string; phone: string; decision: Decision };
   group: {

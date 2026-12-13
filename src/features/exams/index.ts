@@ -7,12 +7,13 @@
  * question, the sorts and the student outcome type.
  */
 export { ExamStatusBadge } from './components/ExamStatusBadge';
-export { QuestionScores } from './components/ResultsPanel';
+export { ErrorTotals, QuestionScores } from './components/ResultsPanel';
 export { StudentExamHistory } from './components/StudentExamHistory';
 export { examKeys } from './constants/query-keys';
 export { useExamWhen } from './hooks/useExamWhen';
 export type {
   Exam,
+  ExamErrorCounts,
   ExamPendingGroup,
   ExamPendingStudent,
   ExamSort,

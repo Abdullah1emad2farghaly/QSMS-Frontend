@@ -54,7 +54,7 @@
     "crumb": "Teacher",
     "recordTitle": "Teacher",
     "registeredAt": "Registered",
-    "accountNote": "The name and phone number belong to the teacher's account and are not changed here.",
+    "accountNote": "The name and phone belong to the teacher's sign-in account, so a new phone changes how they sign in.",
     "unavailableTitle": "This teacher is not available",
     "unavailableDescription": "They may not exist, or may not be linked to the school you are working in.",
     "backToList": "Back to teachers",
@@ -99,5 +99,10 @@
     "live": "Teaching now",
     "registeredOn": "Registered {{date}}",
     "call": "Call"
+  },
+  "account": {
+    "edit": "Edit",
+    "editTitle": "Edit the teacher's name and phone",
+    "password": "Temporary password"
   }
 }

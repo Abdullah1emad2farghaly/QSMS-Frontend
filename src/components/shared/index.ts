@@ -8,4 +8,5 @@ export { PageContainer, PageHeader } from './Page';
 export { PreferenceControls } from './PreferenceControls';
 export { CallLink, ProfileHeader, type ProfileFact } from './ProfileHeader';
 export { ReportLink } from './ReportLink';
+export { TemporaryPasswordDialog } from './TemporaryPasswordDialog';
 export { UnavailableRecord } from './UnavailableRecord';

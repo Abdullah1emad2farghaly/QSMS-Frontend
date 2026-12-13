@@ -4,10 +4,12 @@ import type {
   Parent,
   ParentChild,
   ParentListParams,
+  ParentPasswordReset,
   ParentRegistration,
   ParentSchoolLink,
   ParentWithChildrenCount,
   RegisterParentRequest,
+  UpdateParentAccountRequest,
 } from '../types/parent.types';
 
 const parentPath = (parentId: string) => `/parents/${encodeURIComponent(parentId)}`;
@@ -43,6 +45,17 @@ export const parentsApi = {
   /** `PATCH /parents/{id}`: only the free-text locality; `null` clears it. */
   updateLocality: (parentId: string, villageName: string | null) =>
     api.patch<Parent, { villageName: string | null }>(parentPath(parentId), { villageName }),
+
+  /**
+   * `PATCH /parents/{id}` with the account's name and/or phone (refused for an
+   * account with another role, or shared with schools the caller does not manage).
+   */
+  updateAccount: (parentId: string, body: UpdateParentAccountRequest) =>
+    api.patch<Parent, UpdateParentAccountRequest>(parentPath(parentId), body),
+
+  /** `POST /parents/{id}/reset-password` (no body): a NEW temporary password, returned once. */
+  resetPassword: (parentId: string) =>
+    api.post<ParentPasswordReset>(`${parentPath(parentId)}/reset-password`),
 
   /** `DELETE /parents/{id}/schools/{schoolId}`: ends the link to THIS school (refused while it has students here). */
   unlink: (parentId: string, schoolId: string) =>

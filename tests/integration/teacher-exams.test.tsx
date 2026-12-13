@@ -134,6 +134,18 @@ describe('recording a result', () => {
     await user.type(within(dialog).getByRole('textbox', { name: /^Question 2/ }), '9,5');
     await user.type(within(dialog).getByRole('textbox', { name: /^Question 3/ }), '10');
     expect(within(dialog).getByText('Total: 27.5 / 30')).toBeInTheDocument();
+    // Each question's counters start at 0 and are counted with − / + or typed.
+    const addHidden = within(dialog).getByRole('button', {
+      name: 'Add one: Hidden errors, Question 1',
+    });
+    await user.click(addHidden);
+    await user.click(addHidden);
+    expect(within(dialog).getByRole('textbox', { name: 'Hidden errors, Question 1' })).toHaveValue(
+      '2',
+    );
+    const prompts = within(dialog).getByRole('textbox', { name: 'Prompts, Question 3' });
+    await user.clear(prompts);
+    await user.type(prompts, '١');
     await user.click(within(dialog).getByRole('button', { name: 'Save the result' }));
 
     expect(
@@ -142,6 +154,11 @@ describe('recording a result', () => {
     expect(api.callsTo(RESULTS)[0]?.body).toEqual({
       studentId: 'student-omar',
       scores: [8, 9.5, 10],
+      errors: [
+        { hiddenErrors: 2, clearErrors: 0, prompts: 0 },
+        { hiddenErrors: 0, clearErrors: 0, prompts: 0 },
+        { hiddenErrors: 0, clearErrors: 0, prompts: 1 },
+      ],
       gps: READING,
     });
     await waitFor(() =>
@@ -163,7 +180,7 @@ describe('recording a result', () => {
 
     expect(
       within(dialog).getByText(
-        'Some scores are missing or not valid. Check the highlighted questions.',
+        'Some scores or counts are missing or not valid. Check the highlighted questions.',
       ),
     ).toBeInTheDocument();
     expect(within(dialog).getByText('From 0 to 10.')).toBeInTheDocument();

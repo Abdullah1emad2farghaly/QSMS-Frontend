@@ -134,7 +134,8 @@
     "learningMode": "Learning mode",
     "progression": "Progression",
     "startingSurah": "Starting surah",
-    "groupSchedule": "Group schedule"
+    "groupSchedule": "Group schedule",
+    "studentGender": "Student gender"
   },
   "rows": {
     "title": "Rows",
@@ -172,5 +173,9 @@
   "unavailable": {
     "title": "This preview is not available",
     "description": "It does not exist, belongs to another school, or was uploaded by someone else."
+  },
+  "gender": {
+    "MALE": "Male",
+    "FEMALE": "Female"
   }
 }

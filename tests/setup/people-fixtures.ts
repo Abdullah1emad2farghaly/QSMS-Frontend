@@ -96,6 +96,7 @@ export function student(overrides: Partial<StudentWithGroup> = {}): StudentWithG
     parentId: 'parent-1',
     fullName: 'Omar Ahmed Mohamed',
     nationalId: '30001010123456',
+    gender: 'MALE',
     joinDate: '2026-10-18',
     status: 'ACTIVE',
     address: ADDRESS,
@@ -119,8 +120,12 @@ export function historyEntry(overrides: Partial<StudentHistoryEntry> = {}): Stud
     newStatus: 'ACTIVE',
     previousFullName: null,
     newFullName: 'Omar Ahmed Mohamed',
+    previousGender: null,
+    newGender: 'MALE',
     previousJoinDate: null,
     newJoinDate: '2026-10-18',
+    previousNationalId: null,
+    newNationalId: null,
     ...overrides,
   };
 }

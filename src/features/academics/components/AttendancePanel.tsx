@@ -22,6 +22,7 @@ import { AttendanceStatusBadge } from './AttendanceStatusBadge';
 import { AttendanceToggle } from './AttendanceToggle';
 import { CorrectionDialog } from './CorrectionDialog';
 import { FormerMemberName } from './StudentLabel';
+import { SubstituteSection } from './SubstituteSection';
 
 type Subject = { type: 'TEACHER' } | { type: 'STUDENT'; studentId: string };
 type Filter = 'ALL' | AttendanceStatus | 'UNMARKED';
@@ -112,6 +113,7 @@ function SummaryTile({
  * A session's attendance for the School Manager: a summary of the class, the
  * Teacher's record and every student's record. The roster is the group's
  * CURRENT students plus anyone who has a record here and has left since.
+ * Under the Teacher, the session's substitute (0.82.0) is assigned or removed.
  * Each choice is sent at once for ONE subject (`PUT …/teacher` or
  * `PUT …/students/{id}`): a first marking needs nothing else, a change needs a
  * reason (asked in a dialog). Nothing is marked for a cancelled session.
@@ -410,6 +412,14 @@ export function AttendancePanel({
             />
           </div>
         </div>
+        <SubstituteSection
+          session={session}
+          // The attendance read is the freshest; a backend before 0.82.0 sends no field.
+          substituteTeacherId={attendance.data.substituteTeacherId ?? null}
+          groupTeacherName={teacherLabel}
+          language={language}
+          onStale={onSessionStale}
+        />
       </section>
 
       <section

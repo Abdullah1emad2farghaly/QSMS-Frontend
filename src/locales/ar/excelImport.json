@@ -146,7 +146,8 @@
     "learningMode": "نظام التعلم",
     "progression": "اتجاه التقدم",
     "startingSurah": "سورة البداية",
-    "groupSchedule": "جدول المجموعة"
+    "groupSchedule": "جدول المجموعة",
+    "studentGender": "نوع الطالب"
   },
   "rows": {
     "title": "الصفوف",
@@ -192,5 +193,9 @@
   "unavailable": {
     "title": "هذه المعاينة غير متاحة",
     "description": "غير موجودة، أو تخص مدرسة أخرى، أو رفعها شخص آخر."
+  },
+  "gender": {
+    "MALE": "ذكر",
+    "FEMALE": "أنثى"
   }
 }

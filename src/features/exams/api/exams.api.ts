@@ -77,6 +77,13 @@ export const examsApi = {
       { params: { page: String(page), pageSize: String(pageSize) } },
     ),
 
+  /**
+   * `POST /exams/{id}/approve-results` (0.83.0): approves the results of the
+   * WHOLE exam, once, after it COMPLETED (or ENDED). Parents are then told
+   * their child's final total (or the absence). No result changes.
+   */
+  approveResults: (examId: string) => api.post<Exam>(`${examPath(examId)}/approve-results`),
+
   /** `GET /exams/{id}/results`: every recorded result and the students marked ABSENT. */
   results: (examId: string) => api.get<ExamResults>(`${examPath(examId)}/results`),
 

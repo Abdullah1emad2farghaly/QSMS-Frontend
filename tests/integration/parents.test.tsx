@@ -422,6 +422,67 @@ describe('parent details', () => {
     expect(api.callsTo('PATCH /parents/parent-1')[1]?.body).toEqual({ villageName: null });
   });
 
+  it("corrects the account's name and phone, saying the children's names stay as they are", async () => {
+    const user = userEvent.setup();
+    storeSession();
+    const api = mockApi({
+      ...PEOPLE_BASE,
+      'POST /auth/refresh': ok(schoolManagerTokens()),
+      'GET /parents/parent-1': ok(AHMED),
+      'GET /students/parents/parent-1': page([]),
+      'PATCH /parents/parent-1': [
+        apiError(409, 'USER_PHONE_ALREADY_EXISTS'),
+        (request) => ok({ ...AHMED, ...(request.body as object) }),
+      ],
+    });
+    renderApp('/school/parents/parent-1');
+    await screen.findByRole('heading', { level: 1, name: 'Ahmed Mohamed Ali' });
+
+    await user.click(screen.getByRole('button', { name: 'Edit' }));
+    const dialog = await screen.findByRole('dialog', { name: "Edit the parent's name and phone" });
+    expect(within(dialog).getByText(/children's names are not changed/)).toBeInTheDocument();
+    const phone = within(dialog).getByLabelText('Phone number');
+    await user.clear(phone);
+    await user.type(phone, '01001234599');
+    await user.click(within(dialog).getByRole('button', { name: 'Save' }));
+    await waitFor(() =>
+      expect(within(dialog).getByLabelText('Phone number')).toHaveAttribute('aria-invalid', 'true'),
+    );
+
+    await user.clear(phone);
+    await user.type(phone, '01001234598');
+    await user.click(within(dialog).getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(api.callsTo('PATCH /parents/parent-1')[1]?.body).toEqual({ phone: '01001234598' });
+    expect(await screen.findByText(/They now sign in with the new number/)).toBeInTheDocument();
+  });
+
+  it('issues a temporary password for the parent and shows it once', async () => {
+    const user = userEvent.setup();
+    storeSession();
+    const api = mockApi({
+      ...PEOPLE_BASE,
+      'POST /auth/refresh': ok(schoolManagerTokens()),
+      'GET /parents/parent-1': ok(AHMED),
+      'GET /students/parents/parent-1': page([]),
+      'POST /parents/parent-1/reset-password': created({
+        parent: AHMED,
+        temporaryPassword: '70315528',
+        mustChangePassword: true,
+      }),
+    });
+    renderApp('/school/parents/parent-1');
+    await screen.findByRole('heading', { level: 1, name: 'Ahmed Mohamed Ali' });
+
+    await user.click(screen.getByRole('button', { name: 'Temporary password' }));
+    const confirm = await screen.findByRole('dialog', {
+      name: 'Issue a temporary password for Ahmed Mohamed Ali?',
+    });
+    await user.click(within(confirm).getByRole('button', { name: 'Issue temporary password' }));
+    expect(await screen.findByText('70315528')).toBeInTheDocument();
+    expect(api.callsTo('POST /parents/parent-1/reset-password')).toHaveLength(1);
+  });
+
   it('removes the parent from this school after confirmation, and explains the refusal while they have students', async () => {
     const user = userEvent.setup();
     storeSession();

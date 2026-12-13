@@ -121,7 +121,10 @@ function useRowColumns() {
           <Party
             name={row.original.student.name}
             decision={row.original.student.decision}
-            lines={[row.original.student.nationalId]}
+            lines={[
+              row.original.student.nationalId,
+              row.original.student.gender ? t(`gender.${row.original.student.gender}`) : null,
+            ]}
           />
         ),
       },

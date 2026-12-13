@@ -48,6 +48,7 @@ const ATTENDANCE = {
   sessionId: 'session-1',
   teacher: null,
   students: [record('omar', 'PRESENT'), record('former', 'ABSENT')],
+  substituteTeacherId: null,
 };
 
 describe('attendanceRows', () => {

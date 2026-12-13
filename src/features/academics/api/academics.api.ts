@@ -5,8 +5,10 @@ import type {
   AttendanceMarkRequest,
   AttendanceRecord,
   Evaluation,
+  AssignSubstituteRequest,
   HistoryParams,
   SessionAttendance,
+  SessionSubstituteChange,
   SessionEvaluations,
   SessionStudy,
   StudyKind,
@@ -42,6 +44,26 @@ export const attendanceApi = {
     api.put<AttendanceBatchResult, AttendanceMarkRequest>(
       `/attendance/sessions/${id(sessionId)}/teacher`,
       body,
+    ),
+
+  /**
+   * `POST /attendance/sessions/{id}/substitute`: another Teacher of the school
+   * covers THIS session; the group's Teacher is recorded ABSENT in the same step.
+   */
+  assignSubstitute: (sessionId: string, body: AssignSubstituteRequest) =>
+    api.post<SessionSubstituteChange, AssignSubstituteRequest>(
+      `/attendance/sessions/${id(sessionId)}/substitute`,
+      body,
+    ),
+
+  /**
+   * `POST /attendance/sessions/{id}/substitute/remove`: the group's Teacher
+   * arrived; they are recorded PRESENT and act again. What the substitute recorded stays.
+   */
+  removeSubstitute: (sessionId: string, reason: string | null) =>
+    api.post<SessionSubstituteChange, { reason: string | null }>(
+      `/attendance/sessions/${id(sessionId)}/substitute/remove`,
+      { reason },
     ),
 
   /** `PUT /attendance/sessions/{id}/students/{studentId}`: record or correct one student. */

@@ -243,6 +243,122 @@ describe('teacher details', () => {
     expect(api.callsTo('DELETE /teachers/teacher-1/schools/school-1')).toHaveLength(2);
   });
 
+  it("corrects the account's name and phone, warning that the phone is how they sign in", async () => {
+    const user = userEvent.setup();
+    storeSession();
+    const api = mockApi({
+      ...PEOPLE_BASE,
+      'POST /auth/refresh': ok(schoolManagerTokens()),
+      'GET /teachers/teacher-1': ok(KHALED),
+      'PATCH /teachers/teacher-1': (request) => ok({ ...KHALED, ...(request.body as object) }),
+    });
+    renderApp('/school/teachers/teacher-1');
+    await screen.findByRole('heading', { level: 1, name: 'Khaled Ahmed Hassan' });
+
+    await user.click(screen.getByRole('button', { name: 'Edit' }));
+    const dialog = await screen.findByRole('dialog', {
+      name: "Edit the teacher's name and phone",
+    });
+    const name = within(dialog).getByLabelText('Full name');
+    await user.clear(name);
+    await user.type(name, 'Khaled Ahmed');
+    await user.click(within(dialog).getByRole('button', { name: 'Save' }));
+    expect(
+      await within(dialog).findByText(
+        "Enter exactly three names: first name, father's name and grandfather's name.",
+      ),
+    ).toBeInTheDocument();
+    expect(api.callsTo('PATCH /teachers/teacher-1')).toHaveLength(0);
+
+    await user.type(name, '  Hussein');
+    expect(within(dialog).queryByText('The sign-in number will change')).not.toBeInTheDocument();
+    const phone = within(dialog).getByLabelText('Phone number');
+    await user.clear(phone);
+    await user.type(phone, '01001234599');
+    expect(within(dialog).getByText('The sign-in number will change')).toBeInTheDocument();
+    await user.click(within(dialog).getByRole('button', { name: 'Save' }));
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Khaled Ahmed Hussein' }),
+    ).toBeInTheDocument();
+    expect(api.callsTo('PATCH /teachers/teacher-1')[0]?.body).toEqual({
+      name: 'Khaled Ahmed Hussein',
+      phone: '01001234599',
+    });
+  });
+
+  it('explains an account it may not change, and sends nothing when nothing changed', async () => {
+    const user = userEvent.setup();
+    storeSession();
+    const api = mockApi({
+      ...PEOPLE_BASE,
+      'POST /auth/refresh': ok(schoolManagerTokens()),
+      'GET /teachers/teacher-1': ok(KHALED),
+      'PATCH /teachers/teacher-1': apiError(422, 'TEACHER_ACCOUNT_SHARED'),
+    });
+    renderApp('/school/teachers/teacher-1');
+    await screen.findByRole('heading', { level: 1, name: 'Khaled Ahmed Hassan' });
+
+    await user.click(screen.getByRole('button', { name: 'Edit' }));
+    let dialog = await screen.findByRole('dialog');
+    await user.click(within(dialog).getByRole('button', { name: 'Save' }));
+    expect(await screen.findByText('Nothing was changed.')).toBeInTheDocument();
+    expect(api.callsTo('PATCH /teachers/teacher-1')).toHaveLength(0);
+
+    await user.click(screen.getByRole('button', { name: 'Edit' }));
+    dialog = await screen.findByRole('dialog');
+    const name = within(dialog).getByLabelText('Full name');
+    await user.clear(name);
+    await user.type(name, 'Khaled Ahmed Hussein');
+    await user.click(within(dialog).getByRole('button', { name: 'Save' }));
+    expect(
+      await within(dialog).findByText(/also used at schools you don't manage/),
+    ).toBeInTheDocument();
+  });
+
+  it('issues a temporary password after saying what happens, and shows it only once', async () => {
+    const user = userEvent.setup();
+    storeSession();
+    const api = mockApi({
+      ...PEOPLE_BASE,
+      'POST /auth/refresh': ok(schoolManagerTokens()),
+      'GET /teachers/teacher-1': ok(KHALED),
+      'POST /teachers/teacher-1/reset-password': created({
+        teacher: KHALED,
+        temporaryPassword: '48215937',
+        mustChangePassword: true,
+      }),
+    });
+    renderApp('/school/teachers/teacher-1');
+    await screen.findByRole('heading', { level: 1, name: 'Khaled Ahmed Hassan' });
+
+    await user.click(screen.getByRole('button', { name: 'Temporary password' }));
+    let dialog = await screen.findByRole('dialog', {
+      name: 'Issue a temporary password for Khaled Ahmed Hassan?',
+    });
+    expect(within(dialog).getByText('They are signed out of every device.')).toBeInTheDocument();
+    expect(api.callsTo('POST /teachers/teacher-1/reset-password')).toHaveLength(0);
+    await user.click(within(dialog).getByRole('button', { name: 'Issue temporary password' }));
+
+    dialog = await screen.findByRole('dialog', {
+      name: 'Temporary password for Khaled Ahmed Hassan',
+    });
+    expect(within(dialog).getByText('48215937')).toBeInTheDocument();
+    expect(within(dialog).getByText(/This is the only time it is shown/)).toBeInTheDocument();
+    expect(api.callsTo('POST /teachers/teacher-1/reset-password')).toHaveLength(1);
+
+    await user.click(within(dialog).getByRole('button', { name: 'Done' }));
+    await waitFor(() => expect(screen.queryByText('48215937')).not.toBeInTheDocument());
+    // Opened again, it asks first: the earlier password is gone for good.
+    await user.click(screen.getByRole('button', { name: 'Temporary password' }));
+    expect(
+      await screen.findByRole('dialog', {
+        name: 'Issue a temporary password for Khaled Ahmed Hassan?',
+      }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText('48215937')).not.toBeInTheDocument();
+  });
+
   it.each([
     ['a teacher linked only to another school', ok(teacher({ schoolIds: ['school-2'] }))],
     ['403 ACCESS_DENIED', apiError(403, 'ACCESS_DENIED')],

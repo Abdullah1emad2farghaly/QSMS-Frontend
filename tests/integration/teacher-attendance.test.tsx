@@ -410,6 +410,45 @@ describe('attendance outside the window', () => {
   });
 });
 
+describe('a session covered by a substitute', () => {
+  it('lets the substitute record it without checking in', async () => {
+    renderPage({
+      'GET /sessions/session-fajr': ok(
+        mySession({
+          ...SESSION_FAJR_NOW,
+          teacherId: 'teacher-2',
+          substituteTeacherId: 'teacher-1',
+        }),
+      ),
+    });
+
+    expect(await screen.findByText('You are covering this session')).toBeInTheDocument();
+    const region = await attendanceRegion();
+    expect(
+      within(region).getByText(
+        "You don't check in: the school manager's assignment counts as your attendance.",
+      ),
+    ).toBeInTheDocument();
+    expect(within(region).queryByRole('button', { name: 'Check in' })).not.toBeInTheDocument();
+    expect(within(region).getByRole('region', { name: 'Students' })).toBeInTheDocument();
+  });
+
+  it("tells the group's own teacher that a substitute records it, and asks for nothing", async () => {
+    const api = renderPage({
+      'GET /sessions/session-fajr': ok(
+        mySession({ ...SESSION_FAJR_NOW, substituteTeacherId: 'teacher-2' }),
+      ),
+    });
+    const region = await screen.findByRole('region', { name: 'Attendance' });
+
+    expect(
+      await within(region).findByText(/assigned another teacher to this session/),
+    ).toBeInTheDocument();
+    expect(screen.getByText('A substitute is covering this session')).toBeInTheDocument();
+    expect(api.callsTo('GET /attendance/sessions/session-fajr')).toHaveLength(0);
+  });
+});
+
 describe('attendance in Arabic', () => {
   it('reads right to left with the same controls', async () => {
     await changeLanguage('ar');

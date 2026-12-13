@@ -1,5 +1,5 @@
 /**
- * Types mirroring the Swagger "Teachers" contracts (API 0.77.2). Field names
+ * Types mirroring the Swagger "Teachers" contracts (API 0.81.0). Field names
  * and nullability follow Swagger.
  */
 
@@ -52,6 +52,25 @@ export interface RegisterTeacherRequest {
   /** Exactly three parts. */
   name: string;
   phone: string;
+}
+
+/**
+ * `PATCH /teachers/{id}`: the name (exactly three parts) and/or the phone of
+ * the Teacher's login ACCOUNT. At least one; a new phone becomes the sign-in
+ * number and ends every session of the account.
+ */
+export interface UpdateTeacherRequest {
+  name?: string;
+  phone?: string;
+}
+
+/** Answer of `POST /teachers/{id}/reset-password`: the NEW temporary password, returned once. */
+export interface TeacherPasswordReset {
+  teacher: Teacher;
+  /** 8 digits; never stored in plain text and never readable again. */
+  temporaryPassword: string;
+  /** Always true: the Teacher must change it at the next sign-in. */
+  mustChangePassword: boolean;
 }
 
 /** Sorts of `GET /teachers/schools/{schoolId}` (the name lives on the account and cannot be sorted). */

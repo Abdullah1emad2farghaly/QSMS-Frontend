@@ -58,6 +58,7 @@ export function DecisionBadge({ decision }: { decision: Decision }) {
 const COLUMNS: readonly ImportColumn[] = [
   'studentName',
   'studentNationalId',
+  'studentGender',
   'parentName',
   'parentPhone',
   'parentAddress',

@@ -119,7 +119,9 @@
     "emptyTitle": "No exams scheduled",
     "emptyDescription": "Exams the school schedules appear here.",
     "schoolOf": "At the school of {{names}}",
-    "note": "An exam for specific groups may not include your child: the schedule does not say which groups. Each child's results are on their page, under Exams."
+    "note": "An exam for specific groups may not include your child: the schedule does not say which groups. Each child's results are on their page, under Exams.",
+    "resultsOut": "Results available",
+    "resultsPending": "Results not approved yet"
   },
   "reports": {
     "title": "Reports",

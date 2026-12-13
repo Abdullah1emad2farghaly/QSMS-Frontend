@@ -63,6 +63,7 @@ const STUDENT = {
   parentId: PARENT.id,
   fullName: 'Omar Abdelrahman Mohamed Abdelaziz',
   nationalId: '30001010123456',
+  gender: 'MALE',
   joinDate: '2026-10-18',
   status: 'ACTIVE',
   address: ADDRESS,

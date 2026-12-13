@@ -186,5 +186,41 @@
       "empty": "No evaluations yet.",
       "error": "The evaluations could not be loaded."
     }
+  },
+  "substitute": {
+    "badge": "Substitute",
+    "headerFact": "Covered by {{name}}",
+    "notListed": "A teacher no longer listed",
+    "noneTitle": "No substitute",
+    "noneDescription": "If the group's teacher can't come, another teacher of the school can cover this session only.",
+    "assign": "Assign a substitute",
+    "covering": "Covering this session for {{name}}: they record its attendance, memorization, revision and evaluations.",
+    "remove": "Remove substitute",
+    "window": {
+      "notYet": "A substitute can be assigned from {{from}} (15 minutes before the start) until {{until}}.",
+      "closed": "Substitutes can no longer be changed: the window closed at {{until}}, 30 minutes after the end."
+    },
+    "assignTitle": "Assign a substitute for this session",
+    "assignDescription": "Choose a teacher of this school to cover {{name}}'s session. Only this session changes.",
+    "teacher": "Substitute teacher",
+    "teacherPlaceholder": "Choose a teacher",
+    "chooseTeacher": "Choose the teacher who will cover the session.",
+    "points": {
+      "absent": "{{name}} is recorded absent for this session.",
+      "takesOver": "The substitute records the session's attendance, memorization, revision and evaluations.",
+      "noCheckIn": "They don't need to check in: this assignment is their attendance.",
+      "notified": "They are notified right away."
+    },
+    "reason": "Reason",
+    "reasonHint": "Kept in the attendance history. {{used}} of {{max}} characters.",
+    "assignReasonPlaceholder": "For example: the teacher did not come",
+    "assignConfirm": "Assign substitute",
+    "assigned": "{{name}} is covering this session.",
+    "removeTitle": "Remove {{name}} as substitute?",
+    "removeDescription": "{{teacher}} is recorded present and records the session again. What {{substitute}} already recorded stays.",
+    "removeNote": "{{name}} will not be counted as having covered this session.",
+    "removeReasonPlaceholder": "For example: the teacher arrived late",
+    "removeConfirm": "Remove substitute",
+    "removed": "{{name}} is back on this session and recorded present."
   }
 }

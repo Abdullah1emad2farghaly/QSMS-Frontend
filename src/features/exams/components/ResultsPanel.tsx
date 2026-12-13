@@ -9,10 +9,12 @@ import { SCHOOL_AREA_ROUTES } from '@/features/schools';
 import { useStudent } from '@/features/students';
 import { getErrorMessage } from '@/lib/api';
 import { formatDateTime } from '@/lib/utils/format-date';
+import { formatNumber } from '@/lib/utils/format-number';
 
 import { useExamResults } from '../hooks/useExams';
-import type { Exam, ExamResult } from '../types/exam.types';
+import type { Exam, ExamErrorCounts, ExamQuestionResult, ExamResult } from '../types/exam.types';
 import { formatScore } from '../utils/exam-display';
+import { ResultsApprovalCard } from './ApproveResults';
 
 /** A result's student, read by id (results carry no name). */
 function StudentName({ studentId }: { studentId: string }) {
@@ -23,20 +25,96 @@ function StudentName({ studentId }: { studentId: string }) {
   return <Skeleton className="inline-block h-4 w-32 align-middle" />;
 }
 
-/** The scores of one result, question by question, as recorded. */
+/** The three tajweed counters, in the order the examiner records them. */
+const COUNTERS = ['hiddenErrors', 'clearErrors', 'prompts'] as const;
+
+/** The counters summed over the questions (0.83.0), as small labelled figures. */
+export function ErrorTotals({ totals, language }: { totals: ExamErrorCounts; language: string }) {
+  const { t } = useTranslation('exams');
+  return (
+    <dl className="flex flex-wrap gap-2">
+      {COUNTERS.map((counter) => (
+        <div
+          key={counter}
+          className="inline-flex items-baseline gap-1.5 rounded-md border border-border px-2 py-1 text-xs"
+        >
+          <dt className="text-muted-foreground">{t(`counters.${counter}`)}</dt>
+          <dd className="font-semibold tabular-nums">{formatNumber(totals[counter], language)}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+/**
+ * The scores of one result, question by question, as recorded. With the
+ * counters of a result recorded since 0.83.0 (hidden errors, clear errors,
+ * prompts), each question is a row of a small table; an older result shows
+ * its scores only.
+ */
 export function QuestionScores({
   scores,
   maxScore,
   language,
+  questions,
 }: {
   scores: readonly number[];
   maxScore: number;
   language: string;
+  questions?: readonly ExamQuestionResult[] | undefined;
 }) {
   const { t } = useTranslation('exams');
+  const score = (value: number) =>
+    t('results.score', {
+      score: formatScore(value, language),
+      max: formatScore(maxScore, language),
+    });
+  const withCounters =
+    questions !== undefined &&
+    questions.length > 0 &&
+    questions.every((item) => COUNTERS.every((counter) => item[counter] !== null));
+
+  if (withCounters) {
+    return (
+      <table className="w-full table-fixed text-xs">
+        <caption className="sr-only">{t('results.byQuestion')}</caption>
+        <thead>
+          <tr className="text-muted-foreground">
+            <th scope="col" className="w-[22%] py-1.5 text-start font-medium">
+              {t('results.questionColumn')}
+            </th>
+            <th scope="col" className="py-1.5 text-start font-medium">
+              {t('results.scoreColumn')}
+            </th>
+            {COUNTERS.map((counter) => (
+              <th key={counter} scope="col" className="py-1.5 text-start font-medium">
+                {t(`counters.${counter}`)}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-border border-t border-border">
+          {questions.map((item) => (
+            <tr key={item.question} className="tabular-nums">
+              <th scope="row" className="py-1.5 text-start font-normal text-muted-foreground">
+                {t('results.question', { number: formatNumber(item.question, language) })}
+              </th>
+              <td className="py-1.5 font-semibold">{score(item.score)}</td>
+              {COUNTERS.map((counter) => (
+                <td key={counter} className="py-1.5">
+                  {formatNumber(item[counter] ?? 0, language)}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    );
+  }
+
   return (
     <ol aria-label={t('results.byQuestion')} className="flex flex-wrap gap-1.5">
-      {scores.map((score, index) => (
+      {scores.map((value, index) => (
         <li
           // The position is the question number: scores are in question order.
           key={index}
@@ -45,12 +123,7 @@ export function QuestionScores({
           <span className="text-muted-foreground">
             {t('results.question', { number: index + 1 })}
           </span>
-          <span className="font-semibold">
-            {t('results.score', {
-              score: formatScore(score, language),
-              max: formatScore(maxScore, language),
-            })}
-          </span>
+          <span className="font-semibold">{score(value)}</span>
         </li>
       ))}
     </ol>
@@ -96,7 +169,13 @@ function ResultRow({
           </span>
         </p>
       </div>
-      <QuestionScores scores={result.scores} maxScore={exam.maxScore} language={language} />
+      {result.errorTotals ? <ErrorTotals totals={result.errorTotals} language={language} /> : null}
+      <QuestionScores
+        scores={result.scores}
+        maxScore={exam.maxScore}
+        language={language}
+        questions={result.questions}
+      />
     </li>
   );
 }
@@ -104,8 +183,9 @@ function ResultRow({
 /**
  * Every recorded result of the exam (each question's score and the total, as
  * recorded by the examiners) and the students marked ABSENT when it
- * completed. Read-only: results are recorded by examiners and never change.
- * Nothing is ranked or computed here.
+ * completed, with the approval that publishes them to the Parents (0.83.0).
+ * Read-only: results are recorded by examiners and never change. Nothing is
+ * ranked or computed here.
  */
 export function ResultsPanel({ exam, language }: { exam: Exam; language: string }) {
   const { t } = useTranslation('exams');
@@ -150,6 +230,12 @@ export function ResultsPanel({ exam, language }: { exam: Exam; language: string 
 
   return (
     <div className="space-y-6">
+      <ResultsApprovalCard
+        exam={exam}
+        recorded={recorded.length}
+        absent={absent.length}
+        language={language}
+      />
       <p className="text-sm text-pretty text-muted-foreground">{t('results.readOnly')}</p>
       <section
         aria-labelledby="exam-results"

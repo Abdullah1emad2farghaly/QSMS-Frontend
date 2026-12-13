@@ -75,7 +75,7 @@
     "crumb": "Parent",
     "recordTitle": "Parent",
     "registeredAt": "Registered",
-    "accountNote": "The name and phone number belong to the parent's account and are not changed here.",
+    "accountNote": "The name and phone belong to the parent's sign-in account, so a new phone changes how they sign in.",
     "addressTitle": "Address",
     "addressDescription": "The area follows the school the parent was registered through. Their children's address is this address.",
     "unavailableTitle": "This parent is not available",
@@ -120,5 +120,11 @@
     "role": "Parent",
     "registeredOn": "Registered {{date}}",
     "call": "Call"
+  },
+  "account": {
+    "edit": "Edit",
+    "editTitle": "Edit the parent's name and phone",
+    "password": "Temporary password",
+    "childrenNote": "The children's names are not changed with it. If needed, correct each child's name on their page."
   }
 }

@@ -1,4 +1,4 @@
-import { Info, RotateCw, Unlink } from 'lucide-react';
+import { Info, KeyRound, Pencil, RotateCw, Unlink } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useParams } from 'react-router';
@@ -8,9 +8,11 @@ import {
   DetailRow,
   DetailSection,
   PageContainer,
+  TemporaryPasswordDialog,
   UnavailableRecord,
 } from '@/components/shared';
 import { Alert, Button, Skeleton } from '@/components/ui';
+import { EditAccountDialog } from '@/features/auth';
 import { SCHOOL_AREA_ROUTES, useActiveSchoolId } from '@/features/schools';
 import { getErrorMessage } from '@/lib/api';
 import { formatDateTime } from '@/lib/utils/format-date';
@@ -19,9 +21,14 @@ import { formatNumber } from '@/lib/utils/format-number';
 import { TeacherGroupsSection } from '../components/TeacherGroupsSection';
 import { TeacherProfileHeader } from '../components/TeacherProfileHeader';
 import { UnlinkTeacherDialog } from '../components/UnlinkTeacherDialog';
-import { useTeacher, useTeacherGroups } from '../hooks/useTeachers';
+import {
+  useResetTeacherPassword,
+  useTeacher,
+  useTeacherGroups,
+  useUpdateTeacher,
+} from '../hooks/useTeachers';
 import type { Teacher } from '../types/teacher.types';
-import { isTeacherUnavailable } from '../utils/teacher-errors';
+import { isTeacherUnavailable, UPDATE_CODE_FIELDS } from '../utils/teacher-errors';
 
 /** What the registration answered (`accountCreated`), carried once in the navigation state. */
 function registrationOutcome(state: unknown): 'new-account' | 'existing-account' | null {
@@ -34,7 +41,9 @@ function TeacherDetails({ teacher }: { teacher: Teacher }) {
   const { t, i18n } = useTranslation('teachers');
   const language = i18n.resolvedLanguage ?? i18n.language;
   const outcome = registrationOutcome(useLocation().state);
-  const [unlinkOpen, setUnlinkOpen] = useState(false);
+  const [dialog, setDialog] = useState<'edit' | 'password' | 'unlink' | null>(null);
+  const update = useUpdateTeacher(teacher.id);
+  const reset = useResetTeacherPassword(teacher.id);
   // The same query as the groups section (one request), kept to this school.
   const groups = useTeacherGroups(teacher.id);
   const activeGroups = groups.data?.filter((group) => group.status === 'ACTIVE') ?? [];
@@ -50,7 +59,16 @@ function TeacherDetails({ teacher }: { teacher: Teacher }) {
 
       <TeacherProfileHeader teacher={teacher} language={language} live={live} />
       <div className="mb-6 grid gap-6 md:grid-cols-2">
-        <DetailSection headingId="teacher-record" title={t('details.recordTitle')}>
+        <DetailSection
+          headingId="teacher-record"
+          title={t('details.recordTitle')}
+          aside={
+            <Button variant="secondary" size="sm" onClick={() => setDialog('edit')}>
+              <Pencil aria-hidden className="size-3.5" />
+              {t('account.edit')}
+            </Button>
+          }
+        >
           <dl className="divide-y divide-border">
             <DetailRow label={t('fields.name')}>{teacher.name}</DetailRow>
             <DetailRow label={t('fields.phone')}>
@@ -60,10 +78,23 @@ function TeacherDetails({ teacher }: { teacher: Teacher }) {
               {formatDateTime(teacher.createdAt, language)}
             </DetailRow>
           </dl>
-          <p className="flex gap-2 border-t border-border px-5 py-3 text-xs text-pretty text-muted-foreground">
-            <Info aria-hidden className="mt-px size-3.5 shrink-0" />
-            {t('details.accountNote')}
-          </p>
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-5 py-3">
+            <p className="flex min-w-0 flex-1 basis-56 gap-2 text-xs text-pretty text-muted-foreground">
+              <Info aria-hidden className="mt-px size-3.5 shrink-0" />
+              {t('details.accountNote')}
+            </p>
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => {
+                reset.reset();
+                setDialog('password');
+              }}
+            >
+              <KeyRound aria-hidden className="size-3.5" />
+              {t('account.password')}
+            </Button>
+          </div>
         </DetailSection>
 
         <DangerZone
@@ -79,7 +110,7 @@ function TeacherDetails({ teacher }: { teacher: Teacher }) {
               : null
           }
           action={
-            <Button variant="danger-outline" onClick={() => setUnlinkOpen(true)}>
+            <Button variant="danger-outline" onClick={() => setDialog('unlink')}>
               <Unlink aria-hidden className="size-4" />
               {t('unlink.open')}
             </Button>
@@ -89,7 +120,33 @@ function TeacherDetails({ teacher }: { teacher: Teacher }) {
 
       <TeacherGroupsSection teacherId={teacher.id} language={language} />
 
-      <UnlinkTeacherDialog teacher={teacher} open={unlinkOpen} onOpenChange={setUnlinkOpen} />
+      <EditAccountDialog
+        open={dialog === 'edit'}
+        onOpenChange={(open) => setDialog(open ? 'edit' : null)}
+        title={t('account.editTitle')}
+        name={teacher.name}
+        phone={teacher.phone}
+        save={update}
+        codeFields={UPDATE_CODE_FIELDS}
+      />
+      <TemporaryPasswordDialog
+        open={dialog === 'password'}
+        onOpenChange={(open) => {
+          setDialog(open ? 'password' : null);
+          // The password is shown once: it is dropped from memory when the dialog closes.
+          if (!open) reset.reset();
+        }}
+        name={teacher.name}
+        password={reset.data?.temporaryPassword ?? null}
+        pending={reset.isPending}
+        error={reset.error}
+        onIssue={() => reset.mutate()}
+      />
+      <UnlinkTeacherDialog
+        teacher={teacher}
+        open={dialog === 'unlink'}
+        onOpenChange={(open) => setDialog(open ? 'unlink' : null)}
+      />
     </PageContainer>
   );
 }

@@ -185,13 +185,17 @@
     "emptyDescription": "Results appear here as the examiners record them.",
     "absentTitle": "Marked absent",
     "absentDescription": "Not examined when the exam completed: no result and no score.",
-    "error": "The results could not be loaded."
+    "error": "The results could not be loaded.",
+    "questionColumn": "Question",
+    "scoreColumn": "Score"
   },
   "history": {
     "absent": "Absent",
     "absentNote": "Not examined: no result and no score.",
     "empty": "No exam results or absences yet.",
-    "error": "The exams could not be loaded."
+    "error": "The exams could not be loaded.",
+    "examined": "Examined",
+    "awaitingApproval": "Examined. The score appears here once the school approves the exam's results."
   },
   "actions": {
     "edit": "Edit",
@@ -232,5 +236,28 @@
       "confirm": "End exam",
       "done": "The exam is ended."
     }
+  },
+  "counters": {
+    "hiddenErrors": "Hidden errors",
+    "clearErrors": "Clear errors",
+    "prompts": "Prompts"
+  },
+  "approval": {
+    "open": "Approve results",
+    "title": "Approve the results of this exam?",
+    "description": "Each parent is told their child's final total, and parents of absent students are told of the absence. This is done once for the whole exam, and the results never change.",
+    "confirm": "Approve and notify parents",
+    "done": "The results are approved and the parents are notified.",
+    "badge": {
+      "approved": "Results approved",
+      "ready": "Awaiting approval"
+    },
+    "approvedTitle": "Results approved",
+    "approvedBody": "Approved {{date}}. Parents can see their children's results.",
+    "recordingTitle": "Examiners are still recording",
+    "recordingBody": "You can approve the results once the exam completes. Until then parents only know their child was examined.",
+    "readyTitle": "The results are waiting for your approval",
+    "readyBody": "Parents only know their child was examined. Review the results below, then approve them to notify every parent.",
+    "counts": "{{recorded}} recorded · {{absent}} absent"
   }
 }

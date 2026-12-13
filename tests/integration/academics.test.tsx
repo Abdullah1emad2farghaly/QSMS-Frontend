@@ -57,6 +57,7 @@ const ATTENDANCE = {
     attendanceRecord(),
     attendanceRecord({ id: 'att-9', subjectId: 'student-9', status: 'ABSENT' }),
   ],
+  substituteTeacherId: null,
 };
 
 const BASE = {
@@ -247,6 +248,177 @@ describe('a session page', () => {
       }),
     );
     expect(await screen.findByText('Khaled Ahmed Hassan is marked Present.')).toBeInTheDocument();
+  });
+
+  describe('a substitute teacher', () => {
+    const MONA = teacher({
+      id: 'teacher-2',
+      userId: 'user-22',
+      name: 'Mona Adel Fathy',
+      phone: '+201005556667',
+      groupsCount: 0,
+    });
+    const minutesFromNow = (minutes: number) =>
+      new Date(Date.now() + minutes * 60_000).toISOString();
+    // In progress now: a substitute can be assigned or removed.
+    const LIVE = classSession({
+      status: 'IN_PROGRESS',
+      scheduledStart: minutesFromNow(-10),
+      scheduledEnd: minutesFromNow(50),
+      completedAt: null,
+    });
+    const teacherRecord = (status: 'PRESENT' | 'ABSENT') =>
+      attendanceRecord({
+        id: 'att-t',
+        subjectType: 'TEACHER',
+        subjectId: 'teacher-1',
+        status,
+        recordedByRole: 'SCHOOL_MANAGER',
+        updatedByRole: 'SCHOOL_MANAGER',
+      });
+    const teachers = page([teacher({ groupsCount: 1 }), MONA]);
+
+    it('assigns another teacher of the school, recording the group teacher absent', async () => {
+      const user = userEvent.setup();
+      storeSession();
+      const covered = {
+        ...ATTENDANCE,
+        teacher: teacherRecord('ABSENT'),
+        substituteTeacherId: 'teacher-2',
+      };
+      const api = mockApi(
+        sessionPage({
+          'GET /sessions/session-1': ok(LIVE),
+          'GET /teachers/schools/school-1': teachers,
+          'GET /attendance/sessions/session-1': [ok(ATTENDANCE), ok(covered)],
+          'POST /attendance/sessions/session-1/substitute': [
+            apiError(409, 'CLASS_SESSION_SUBSTITUTE_BUSY'),
+            ok({
+              sessionId: 'session-1',
+              groupTeacherId: 'teacher-1',
+              substituteTeacherId: 'teacher-2',
+              groupTeacherAttendance: teacherRecord('ABSENT'),
+            }),
+          ],
+        }),
+      );
+      renderApp(SESSION_PATH);
+
+      const teacherSection = await screen.findByRole('region', { name: 'Teacher' });
+      expect(await within(teacherSection).findByText('No substitute')).toBeInTheDocument();
+      await user.click(within(teacherSection).getByRole('button', { name: 'Assign a substitute' }));
+
+      const dialog = await screen.findByRole('dialog', {
+        name: 'Assign a substitute for this session',
+      });
+      expect(
+        within(dialog).getByText('Khaled Ahmed Hassan is recorded absent for this session.'),
+      ).toBeInTheDocument();
+      await user.click(within(dialog).getByRole('button', { name: 'Assign substitute' }));
+      expect(
+        await within(dialog).findByText('Choose the teacher who will cover the session.'),
+      ).toBeInTheDocument();
+      expect(api.callsTo('POST /attendance/sessions/session-1/substitute')).toHaveLength(0);
+
+      // The group's own teacher is not offered.
+      await user.click(within(dialog).getByLabelText('Substitute teacher'));
+      expect(screen.queryByRole('option', { name: /Khaled Ahmed Hassan/ })).not.toBeInTheDocument();
+      await user.click(await screen.findByRole('option', { name: /Mona Adel Fathy/ }));
+      await user.type(within(dialog).getByLabelText(/Reason/), 'The teacher did not come');
+      await user.click(within(dialog).getByRole('button', { name: 'Assign substitute' }));
+
+      await waitFor(() =>
+        expect(within(dialog).getByLabelText('Substitute teacher')).toHaveAccessibleDescription(
+          expect.stringContaining('This teacher has another session at the same time.'),
+        ),
+      );
+      await user.click(within(dialog).getByRole('button', { name: 'Assign substitute' }));
+
+      expect(
+        await screen.findByText('Mona Adel Fathy is covering this session.'),
+      ).toBeInTheDocument();
+      expect(api.callsTo('POST /attendance/sessions/session-1/substitute')[1]?.body).toEqual({
+        teacherId: 'teacher-2',
+        reason: 'The teacher did not come',
+      });
+      expect(await within(teacherSection).findByText('Mona Adel Fathy')).toBeInTheDocument();
+      expect(within(teacherSection).getByText('Substitute')).toBeInTheDocument();
+      expect(
+        within(toggle('Khaled Ahmed Hassan')).getByRole('button', { name: 'Absent' }),
+      ).toHaveAttribute('aria-pressed', 'true');
+    });
+
+    it('removes the substitute when the group teacher arrives, recording them present', async () => {
+      const user = userEvent.setup();
+      storeSession();
+      const covered = {
+        ...ATTENDANCE,
+        teacher: teacherRecord('ABSENT'),
+        substituteTeacherId: 'teacher-2',
+      };
+      const api = mockApi(
+        sessionPage({
+          'GET /sessions/session-1': ok({ ...LIVE, substituteTeacherId: 'teacher-2' }),
+          'GET /teachers/schools/school-1': teachers,
+          'GET /attendance/sessions/session-1': [
+            ok(covered),
+            ok({ ...ATTENDANCE, teacher: teacherRecord('PRESENT') }),
+          ],
+          'POST /attendance/sessions/session-1/substitute/remove': ok({
+            sessionId: 'session-1',
+            groupTeacherId: 'teacher-1',
+            substituteTeacherId: null,
+            groupTeacherAttendance: teacherRecord('PRESENT'),
+          }),
+        }),
+      );
+      renderApp(SESSION_PATH);
+
+      // The header says who covers the session.
+      expect(await screen.findByText('Covered by Mona Adel Fathy')).toBeInTheDocument();
+      const teacherSection = screen.getByRole('region', { name: 'Teacher' });
+      await user.click(
+        await within(teacherSection).findByRole('button', { name: 'Remove substitute' }),
+      );
+      const dialog = await screen.findByRole('dialog', {
+        name: 'Remove Mona Adel Fathy as substitute?',
+      });
+      await user.click(within(dialog).getByRole('button', { name: 'Remove substitute' }));
+
+      expect(
+        await screen.findByText(
+          'Khaled Ahmed Hassan is back on this session and recorded present.',
+        ),
+      ).toBeInTheDocument();
+      expect(api.callsTo('POST /attendance/sessions/session-1/substitute/remove')[0]?.body).toEqual(
+        { reason: null },
+      );
+      expect(await within(teacherSection).findByText('No substitute')).toBeInTheDocument();
+    });
+
+    it('is not offered outside the window the API allows', async () => {
+      storeSession();
+      mockApi(
+        sessionPage({
+          'GET /sessions/session-1': ok(
+            classSession({
+              scheduledStart: minutesFromNow(-180),
+              scheduledEnd: minutesFromNow(-120),
+            }),
+          ),
+          'GET /teachers/schools/school-1': teachers,
+        }),
+      );
+      renderApp(SESSION_PATH);
+
+      const teacherSection = await screen.findByRole('region', { name: 'Teacher' });
+      expect(
+        await within(teacherSection).findByText(/Substitutes can no longer be changed/),
+      ).toBeInTheDocument();
+      expect(
+        within(teacherSection).getByRole('button', { name: 'Assign a substitute' }),
+      ).toBeDisabled();
+    });
   });
 
   it('explains a refusal and shows the attendance again as it is now', async () => {

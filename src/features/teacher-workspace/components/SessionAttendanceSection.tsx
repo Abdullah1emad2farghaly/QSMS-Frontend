@@ -10,6 +10,7 @@ import { formatTimeInZone } from '@/lib/utils/format-date';
 
 import { useGroupRoster, useSessionAttendance } from '../hooks/useSessionAttendance';
 import { attendanceRows } from '../utils/attendance-draft';
+import { actsForSession, sessionRoleOf } from '../utils/session-rules';
 import { StudentAttendanceSheet } from './StudentAttendanceSheet';
 import { TeacherCheckInCard } from './TeacherCheckInCard';
 
@@ -53,7 +54,9 @@ function WindowNote({ session, language }: { session: ClassSession; language: st
  * check-in and the students' sheet, writable only while the session is OPEN
  * or IN_PROGRESS (from 15 minutes before the start to the scheduled end), and
  * otherwise read only. Another Teacher's session shows no attendance: the API
- * gives it to the assigned Teacher only.
+ * gives it to the assigned Teacher only. While a substitute covers the session
+ * (0.82.0), the substitute records it without checking in, and the group's
+ * Teacher reads that it is covered.
  */
 export function SessionAttendanceSection({
   session,
@@ -67,7 +70,8 @@ export function SessionAttendanceSection({
 }) {
   const { t } = useTranslation('teacherWorkspace');
   const teacherId = profile.data?.id ?? null;
-  const own = teacherId !== null && session.teacherId === teacherId;
+  const role = sessionRoleOf(session, teacherId);
+  const own = actsForSession(role);
   const editable = session.status === 'OPEN' || session.status === 'IN_PROGRESS';
   const attendance = useSessionAttendance(session.groupId, session.id, {
     enabled: own,
@@ -110,7 +114,7 @@ export function SessionAttendanceSection({
       ) : !own ? (
         <p className="flex items-start gap-2 text-sm text-pretty text-muted-foreground">
           <Info aria-hidden className="mt-0.5 size-4 shrink-0" />
-          {t('attendance.notYours')}
+          {role === 'replaced' ? t('substitute.replaced') : t('attendance.notYours')}
         </p>
       ) : (
         <QueryContent
@@ -120,13 +124,18 @@ export function SessionAttendanceSection({
         >
           {(data) => (
             <div className="space-y-6">
-              <TeacherCheckInCard
-                groupId={session.groupId}
-                sessionId={session.id}
-                record={data.attendance.teacher}
-                editable={editable}
-                language={language}
-              />
+              {role === 'substitute' ? (
+                // A substitute does not check in: the School Manager's assignment is their attendance.
+                <Alert tone="info">{t('substitute.noCheckIn')}</Alert>
+              ) : (
+                <TeacherCheckInCard
+                  groupId={session.groupId}
+                  sessionId={session.id}
+                  record={data.attendance.teacher}
+                  editable={editable}
+                  language={language}
+                />
+              )}
               <StudentAttendanceSheet
                 groupId={session.groupId}
                 sessionId={session.id}

@@ -4,9 +4,11 @@ import type { ClassSession, ClassSessionStatus } from '@/features/groups';
 import { HttpError } from '@/lib/axios';
 
 import {
+  actsForSession,
   canCancelSession,
   isCancelReasonError,
   isRecordUnavailable,
+  sessionRoleOf,
   slotMinutes,
 } from './session-rules';
 
@@ -29,6 +31,7 @@ function session(status: ClassSessionStatus, teacherId = 'teacher-1'): ClassSess
     cancelSource: null,
     cancelReason: null,
     slotRetireReason: null,
+    substituteTeacherId: null,
   };
 }
 
@@ -49,6 +52,27 @@ describe('canCancelSession', () => {
   it('is never offered for another Teacher’s session, or before the profile is known', () => {
     expect(canCancelSession(session('OPEN', 'teacher-2'), 'teacher-1')).toBe(false);
     expect(canCancelSession(session('OPEN'), null)).toBe(false);
+  });
+});
+
+describe('sessionRoleOf', () => {
+  const covered = { teacherId: 'teacher-1', substituteTeacherId: 'teacher-2' };
+
+  it.each([
+    [
+      'the group teacher, without a substitute',
+      { teacherId: 'teacher-1', substituteTeacherId: null },
+      'teacher-1',
+      'teacher',
+      true,
+    ],
+    ['the substitute', covered, 'teacher-2', 'substitute', true],
+    ['the group teacher, while a substitute covers', covered, 'teacher-1', 'replaced', false],
+    ['another teacher', covered, 'teacher-3', 'other', false],
+    ['an unknown caller', covered, null, 'other', false],
+  ] as const)('%s', (_case, value, teacherId, role, acts) => {
+    expect(sessionRoleOf(value, teacherId)).toBe(role);
+    expect(actsForSession(sessionRoleOf(value, teacherId))).toBe(acts);
   });
 });
 

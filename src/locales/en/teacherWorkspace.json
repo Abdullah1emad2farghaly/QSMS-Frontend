@@ -425,17 +425,34 @@
       "title": "Result of {{name}}",
       "description_one": "{{formatted}} question, scored from 0 to {{max}}.",
       "description_other": "{{formatted}} questions, each scored from 0 to {{max}}.",
-      "final": "A saved result is final: nobody can change or delete it. Check every score before saving.",
+      "final": "A saved result is final: nobody can change or delete it. The parent sees the score only after the school approves the results.",
       "question": "Question {{number}}",
       "placeholder": "0–{{max}}",
       "total": "Total: {{total}} / {{max}}",
-      "fix": "Some scores are missing or not valid. Check the highlighted questions.",
+      "fix": "Some scores or counts are missing or not valid. Check the highlighted questions.",
       "errors": {
         "required": "Required.",
         "invalid": "From 0 to {{max}}."
       },
       "submit": "Save the result",
-      "saved": "The result of {{name}} is saved."
+      "saved": "The result of {{name}} is saved.",
+      "counters": {
+        "hiddenErrors": "Hidden errors",
+        "clearErrors": "Clear errors",
+        "prompts": "Prompts"
+      },
+      "counterOf": "{{counter}}, {{question}}",
+      "increase": "Add one: {{name}}",
+      "decrease": "Remove one: {{name}}"
     }
+  },
+  "substitute": {
+    "badge": "Substitute",
+    "coveredGroup": "A group you are covering",
+    "youCoverTitle": "You are covering this session",
+    "youCover": "The school manager assigned you as the substitute for this session only. Record its attendance, memorization, revision and evaluations as usual.",
+    "noCheckIn": "You don't check in: the school manager's assignment counts as your attendance.",
+    "replacedTitle": "A substitute is covering this session",
+    "replaced": "The school manager assigned another teacher to this session, so they record it. If you have arrived, ask the school manager to remove the substitute."
   }
 }

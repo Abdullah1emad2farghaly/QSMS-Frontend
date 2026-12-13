@@ -151,7 +151,7 @@ export function DataTable<TRow>({
                     {first ? (
                       <div
                         className={cn(
-                          'min-w-0 break-words',
+                          'min-w-0 wrap-break-word',
                           metaClass(first.column.columnDef.meta),
                         )}
                       >
@@ -167,7 +167,7 @@ export function DataTable<TRow>({
                             </dt>
                             <dd
                               className={cn(
-                                'mt-1 min-w-0 text-sm break-words',
+                                'mt-1 min-w-0 text-sm wrap-break-word',
                                 metaClass(cell.column.columnDef.meta),
                               )}
                             >
@@ -218,7 +218,7 @@ export function DataTable<TRow>({
                 <tr key={`loading-${index}`}>
                   {Array.from({ length: columnCount }, (_, cell) => (
                     <td key={cell} className="px-4 py-3.5">
-                      <Skeleton className="h-4 w-full max-w-[12rem]" />
+                      <Skeleton className="h-4 w-full max-w-48" />
                     </td>
                   ))}
                 </tr>
@@ -236,7 +236,7 @@ export function DataTable<TRow>({
                     <td
                       key={cell.id}
                       className={cn(
-                        'px-4 py-3.5 align-middle break-words',
+                        'px-4 py-3.5 align-middle wrap-break-word',
                         metaClass(cell.column.columnDef.meta),
                       )}
                     >

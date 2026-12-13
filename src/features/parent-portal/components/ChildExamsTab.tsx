@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { DateTile } from '@/components/shared';
 import { StatusBadge } from '@/components/ui';
 import {
+  ErrorTotals,
   formatExamScore,
   QuestionScores,
   useExamWhen,
@@ -16,8 +17,9 @@ import { ChildHistory, type HistoryPaging } from './ChildHistory';
 
 /**
  * One exam of the child: its day and time (Africa/Cairo), then the total
- * out of the exam's maximum and the score of each question as recorded, or
- * "Absent" (no result, no score).
+ * out of the exam's maximum and each question as recorded, or "Absent" (no
+ * result, no score). Until the school approves the exam's results (0.83.0)
+ * the API gives no score: the row only says the child was examined.
  */
 function ExamRow({ outcome }: { outcome: StudentExamOutcome }) {
   const { t } = useTranslation('exams');
@@ -34,8 +36,10 @@ function ExamRow({ outcome }: { outcome: StudentExamOutcome }) {
             <p className="text-xs text-muted-foreground tabular-nums">{when.span}</p>
           </div>
         </div>
-        {outcome.outcome === 'ABSENT' || result === null ? (
+        {outcome.outcome === 'ABSENT' ? (
           <StatusBadge tone="danger" label={t('history.absent')} />
+        ) : result === null ? (
+          <StatusBadge tone="info" label={t('history.examined')} />
         ) : (
           <p className="text-end">
             <span className="sr-only">{t('results.total')}</span>
@@ -49,14 +53,22 @@ function ExamRow({ outcome }: { outcome: StudentExamOutcome }) {
           </p>
         )}
       </div>
-      {result === null ? (
+      {outcome.outcome === 'ABSENT' ? (
         <p className="text-sm text-muted-foreground">{t('history.absentNote')}</p>
+      ) : result === null ? (
+        <p className="text-sm text-muted-foreground">{t('history.awaitingApproval')}</p>
       ) : (
-        <QuestionScores
-          scores={result.scores}
-          maxScore={outcome.exam.maxScore}
-          language={when.language}
-        />
+        <>
+          {result.errorTotals ? (
+            <ErrorTotals totals={result.errorTotals} language={when.language} />
+          ) : null}
+          <QuestionScores
+            scores={result.scores}
+            maxScore={outcome.exam.maxScore}
+            language={when.language}
+            questions={result.questions}
+          />
+        </>
       )}
     </li>
   );

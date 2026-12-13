@@ -124,6 +124,7 @@ export function mySession(
     cancelSource: null,
     cancelReason: null,
     slotRetireReason: null,
+    substituteTeacherId: null,
     ...overrides,
   };
 }
@@ -341,7 +342,13 @@ export function attendanceRecord(
 
 /** `SessionAttendance`. */
 export function sessionAttendance(overrides: Partial<SessionAttendance> = {}): SessionAttendance {
-  return { sessionId: 'session-fajr', teacher: null, students: [], ...overrides };
+  return {
+    sessionId: 'session-fajr',
+    teacher: null,
+    students: [],
+    substituteTeacherId: null,
+    ...overrides,
+  };
 }
 
 /** `AttendanceBatchResult`: one result per record, in order. */
@@ -582,6 +589,7 @@ export function assignedExam(overrides: Partial<Exam> & Pick<Exam, 'id'>): Exam 
     maxTotal: 30,
     examiners: [{ teacherId: 'teacher-1', assignedAt: '2026-11-25T09:00:00.000Z' }],
     createdAt: '2026-11-25T09:00:00.000Z',
+    resultsApprovedAt: null,
     ...overrides,
   };
 }

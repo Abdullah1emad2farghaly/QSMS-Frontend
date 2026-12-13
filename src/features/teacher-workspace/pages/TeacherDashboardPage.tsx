@@ -131,7 +131,12 @@ export default function TeacherDashboardPage() {
 
       <div className="grid gap-6 lg:grid-cols-5">
         <div className="min-w-0 lg:col-span-3">
-          <TodayPanel query={today} now={now} language={language} />
+          <TodayPanel
+            query={today}
+            now={now}
+            language={language}
+            teacherId={profile.data?.id ?? null}
+          />
         </div>
         <div className="min-w-0 lg:col-span-2">
           <WeekPanel query={schedule} today={now.dayOfWeek} language={language} />

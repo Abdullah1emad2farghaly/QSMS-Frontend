@@ -1,5 +1,5 @@
 /**
- * Types mirroring the Swagger "Parents" contracts (API 0.77.2). Field names
+ * Types mirroring the Swagger "Parents" contracts (API 0.81.0). Field names
  * and nullability follow Swagger.
  */
 
@@ -29,6 +29,24 @@ export interface Parent {
   schoolIds: string[];
   createdAt: string;
   updatedAt: string;
+}
+
+/**
+ * `PATCH /parents/{id}` with the name (exactly three parts) and/or the phone
+ * of the Parent's login ACCOUNT (0.81.0). The locality is changed on its own.
+ */
+export interface UpdateParentAccountRequest {
+  name?: string;
+  phone?: string;
+}
+
+/** Answer of `POST /parents/{id}/reset-password`: the NEW temporary password, returned once. */
+export interface ParentPasswordReset {
+  parent: Parent;
+  /** 8 digits; never stored in plain text and never readable again. */
+  temporaryPassword: string;
+  /** Always true: the Parent must change it at the next sign-in. */
+  mustChangePassword: boolean;
 }
 
 /** `ParentWithChildrenCount`: an item of `GET /parents/schools/{schoolId}`. */

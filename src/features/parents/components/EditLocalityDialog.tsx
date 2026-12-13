@@ -23,8 +23,8 @@ interface EditLocalityDialogProps {
 
 /**
  * `PATCH /parents/{id}`: the only part of the address the School Manager types.
- * The area follows the school; the name and phone belong to the account and
- * are never changed here. A blank locality clears it.
+ * The area follows the school; the account's name and phone are corrected in
+ * their own dialog. A blank locality clears it.
  */
 export function EditLocalityDialog({ parent, open, onOpenChange }: EditLocalityDialogProps) {
   const { t } = useTranslation('parents');

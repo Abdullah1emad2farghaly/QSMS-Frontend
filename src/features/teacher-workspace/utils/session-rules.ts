@@ -2,6 +2,30 @@ import type { ClassSession } from '@/features/groups';
 import { hasErrorCode } from '@/lib/axios';
 
 /**
+ * The caller's part in a session (0.82.0 substitutes): its group's own Teacher
+ * (`teacher`), the substitute a School Manager assigned to it (`substitute`),
+ * the group's Teacher while a substitute covers it (`replaced`), or nobody
+ * (`other`). `teacherId` is `GET /teachers/me` → `id`.
+ */
+export type SessionRole = 'teacher' | 'substitute' | 'replaced' | 'other';
+
+export function sessionRoleOf(
+  session: Pick<ClassSession, 'teacherId' | 'substituteTeacherId'>,
+  teacherId: string | null,
+): SessionRole {
+  if (teacherId === null) return 'other';
+  if (session.substituteTeacherId === teacherId) return 'substitute';
+  if (session.teacherId !== teacherId) return 'other';
+  return session.substituteTeacherId ? 'replaced' : 'teacher';
+}
+
+/**
+ * Who records the session's attendance, memorization, revision and
+ * evaluations: its substitute while one is assigned, otherwise the group's Teacher.
+ */
+export const actsForSession = (role: SessionRole) => role === 'teacher' || role === 'substitute';
+
+/**
  * Whether the cancel action is offered, following `POST /sessions/{id}/cancel`:
  * only an OPEN or IN_PROGRESS session, and only by the Teacher assigned to it
  * (`session.teacherId` is the Teacher record, `GET /teachers/me` → `id`).

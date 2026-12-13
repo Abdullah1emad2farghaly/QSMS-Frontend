@@ -11,6 +11,7 @@ const child = (id: string, status: StudentWithGroup['status']): StudentWithGroup
   parentId: 'parent-1',
   fullName: id,
   nationalId: '29001010101010',
+  gender: 'MALE',
   joinDate: '2026-09-15',
   status,
   address: { administrativeUnitId: null, villageName: null, since: '2026-09-01T08:00:00.000Z' },

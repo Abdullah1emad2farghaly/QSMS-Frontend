@@ -79,6 +79,11 @@ function ScheduleRow({
             : t('targets.someGroups', { ns: 'exams' })}
         </Badge>
         <ExamStatusBadge status={exam.status} />
+        {exam.status === 'COMPLETED' || exam.status === 'ENDED' ? (
+          <Badge tone={exam.resultsApproved ? 'success' : 'neutral'}>
+            {t(exam.resultsApproved ? 'exams.resultsOut' : 'exams.resultsPending')}
+          </Badge>
+        ) : null}
       </div>
     </li>
   );

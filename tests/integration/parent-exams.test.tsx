@@ -30,20 +30,30 @@ const EXAMINED: StudentExamOutcome = {
     wholeSchool: true,
     startAt: '2026-11-28T07:00:00.000Z',
     endAt: '2026-11-28T09:00:00.000Z',
+    resultsApproved: true,
     questionCount: 3,
     maxScore: 10,
   },
   outcome: 'EXAMINED',
+  resultApproved: true,
+  // Recorded before 0.83.0: no counters.
   result: {
     scores: [9, 8.5, 7],
     total: 24.5,
     maxTotal: 30,
     recordedAt: '2026-11-28T08:30:00.000Z',
+    questions: [
+      { question: 1, score: 9, hiddenErrors: null, clearErrors: null, prompts: null },
+      { question: 2, score: 8.5, hiddenErrors: null, clearErrors: null, prompts: null },
+      { question: 3, score: 7, hiddenErrors: null, clearErrors: null, prompts: null },
+    ],
+    errorTotals: null,
   },
 };
 const ABSENT: StudentExamOutcome = {
   exam: { ...EXAMINED.exam, id: 'exam-0', startAt: '2026-11-14T07:00:00.000Z', endAt: null },
   outcome: 'ABSENT',
+  resultApproved: true,
   result: null,
 };
 
@@ -54,6 +64,7 @@ function scheduled(overrides: Partial<ExamSchedule> & Pick<ExamSchedule, 'id'>):
     wholeSchool: true,
     startAt: '2026-12-12T07:00:00.000Z',
     endAt: '2026-12-12T09:00:00.000Z',
+    resultsApproved: false,
     ...overrides,
   };
 }
@@ -124,6 +135,55 @@ describe("a child's exams", () => {
         sort: 'startAt',
       }),
     );
+  });
+
+  it('shows the counters of each question once approved, and only "examined" before', async () => {
+    storeSession();
+    const withCounters: StudentExamOutcome = {
+      ...EXAMINED,
+      result: {
+        scores: [9, 8.5, 7],
+        total: 24.5,
+        maxTotal: 30,
+        recordedAt: '2026-11-28T08:30:00.000Z',
+        questions: [
+          { question: 1, score: 9, hiddenErrors: 1, clearErrors: 0, prompts: 0 },
+          { question: 2, score: 8.5, hiddenErrors: 2, clearErrors: 1, prompts: 1 },
+          { question: 3, score: 7, hiddenErrors: 3, clearErrors: 0, prompts: 2 },
+        ],
+        errorTotals: { hiddenErrors: 6, clearErrors: 1, prompts: 3 },
+      },
+    };
+    // Not approved yet: the API gives a Parent no score, only that the child was examined.
+    const awaiting: StudentExamOutcome = {
+      ...EXAMINED,
+      exam: {
+        ...EXAMINED.exam,
+        id: 'exam-5',
+        startAt: '2026-12-05T07:00:00.000Z',
+        resultsApproved: false,
+      },
+      resultApproved: false,
+      result: null,
+    };
+    mockApi(examsApi({ 'GET /exams/students/student-1': page([awaiting, withCounters]) }));
+    renderApp('/parent/children/student-1?tab=exams');
+
+    const list = await screen.findByRole('list', { name: 'Exams' });
+    const [pending, approved] = within(list)
+      .getAllByRole('listitem')
+      .filter((item) => item.parentElement === list);
+    expect(pending).toHaveTextContent('Examined');
+    expect(pending).toHaveTextContent(/once the school approves/);
+    expect(pending).not.toHaveTextContent('Absent');
+
+    const table = within(approved as HTMLElement).getByRole('table', {
+      name: 'Score per question',
+    });
+    expect(within(table).getAllByRole('row')[2]).toHaveTextContent('Q28.5/10211');
+    expect(approved).toHaveTextContent('Hidden errors6');
+    expect(approved).toHaveTextContent('Clear errors1');
+    expect(approved).toHaveTextContent('Prompts3');
   });
 
   it('says in words when there is no result yet, and reports a failure with a retry', async () => {

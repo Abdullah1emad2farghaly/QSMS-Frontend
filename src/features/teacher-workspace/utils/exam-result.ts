@@ -4,6 +4,7 @@
  * is sent. The API stays the judge (Module 30).
  */
 import type { Exam, ExamStatus } from '@/features/exams';
+import { toAsciiDigits } from '@/features/auth';
 import { hasErrorCode } from '@/lib/axios';
 
 import { parseBoundedScore, roundScore } from './score';
@@ -60,6 +61,59 @@ export function validateExamScores(
     return null;
   });
   return { errors, scores: errors.every((error) => error === null) ? scores : null };
+}
+
+/** The highest value the API accepts for a counter (`EXAM_INVALID_ERROR_COUNTS`). */
+export const MAX_ERROR_COUNT = 1000;
+
+/** The tajweed counters of one question as typed (0.83.0): hidden errors, clear errors, prompts. */
+export interface ErrorCountTexts {
+  hiddenErrors: string;
+  clearErrors: string;
+  prompts: string;
+}
+
+export const ERROR_COUNTERS = ['hiddenErrors', 'clearErrors', 'prompts'] as const;
+export type ErrorCounter = (typeof ERROR_COUNTERS)[number];
+
+export const emptyErrorCounts = (): ErrorCountTexts => ({
+  hiddenErrors: '0',
+  clearErrors: '0',
+  prompts: '0',
+});
+
+/** A whole number from 0 to 1000 typed as text (Arabic-Indic digits accepted), or null. */
+export function parseErrorCount(text: string): number | null {
+  const value = toAsciiDigits(text.trim());
+  if (!/^\d{1,4}$/.test(value)) return null;
+  const count = Number(value);
+  return count <= MAX_ERROR_COUNT ? count : null;
+}
+
+/**
+ * Every question needs its three counters (0.83.0), each a whole number from
+ * 0 to 1000; they start at 0. The errors name the questions and counters that
+ * are not valid.
+ */
+export function validateErrorCounts(
+  texts: readonly ErrorCountTexts[],
+  questionCount: number,
+): {
+  invalid: Set<string>;
+  counts: { hiddenErrors: number; clearErrors: number; prompts: number }[] | null;
+} {
+  const invalid = new Set<string>();
+  const counts = Array.from({ length: questionCount }, (_, index) => {
+    const row = texts[index] ?? emptyErrorCounts();
+    const parsed = {} as Record<ErrorCounter, number>;
+    for (const counter of ERROR_COUNTERS) {
+      const value = parseErrorCount(row[counter]);
+      if (value === null) invalid.add(`${index}:${counter}`);
+      parsed[counter] = value ?? 0;
+    }
+    return parsed;
+  });
+  return { invalid, counts: invalid.size === 0 ? counts : null };
 }
 
 /**

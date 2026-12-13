@@ -1,5 +1,5 @@
 /**
- * Types mirroring the Swagger "Exams" contracts (Module 30, API 0.77.2),
+ * Types mirroring the Swagger "Exams" contracts (Module 30, API 0.83.0),
  * School Manager view. Field names, enums and nullability follow Swagger.
  */
 
@@ -43,6 +43,12 @@ export interface Exam {
   maxTotal: number;
   examiners: ExamExaminer[];
   createdAt: string;
+  /**
+   * 0.83.0: when the School Manager approved the results
+   * (`POST /exams/{id}/approve-results`); null: not approved yet. Until then a
+   * Parent sees no score, only that the child was examined.
+   */
+  resultsApprovedAt: string | null;
 }
 
 export type ExamSort = '-startAt' | 'startAt';
@@ -93,6 +99,26 @@ export interface ExamPendingStudent {
   examinationStatus: 'PENDING';
 }
 
+/** Tajweed counters of one question (0.83.0), each a whole number from 0 to 1000. */
+export interface ExamErrorCounts {
+  /** Hidden errors (لحن خفي). */
+  hiddenErrors: number;
+  /** Clear errors (لحن جلي). */
+  clearErrors: number;
+  /** Prompts (استفتاح): how many times the examiner opened for the student. */
+  prompts: number;
+}
+
+/** A question of a recorded result; the counters are null for a result recorded before 0.83.0. */
+export interface ExamQuestionResult {
+  /** The question number (1-based). */
+  question: number;
+  score: number;
+  hiddenErrors: number | null;
+  clearErrors: number | null;
+  prompts: number | null;
+}
+
 export interface ExamResult {
   id: string;
   examId: string;
@@ -103,12 +129,18 @@ export interface ExamResult {
   total: number;
   maxTotal: number;
   recordedAt: string;
+  /** 0.83.0: every question with its score and counters. */
+  questions: ExamQuestionResult[];
+  /** The counters summed over the questions; null for a result recorded before 0.83.0. */
+  errorTotals: ExamErrorCounts | null;
 }
 
 /** `ExamResults` (School Manager only). */
 export interface ExamResults {
   examId: string;
   status: ExamStatus;
+  /** 0.83.0: when the School Manager approved the results; null: not yet. */
+  resultsApprovedAt: string | null;
   results: ExamResult[];
   /** Marked ABSENT when the exam COMPLETED: no result and no score. */
   absent: { studentId: string; groupId: string; fullName: string }[];
@@ -123,12 +155,26 @@ export interface StudentExamOutcome {
     wholeSchool: boolean;
     startAt: string;
     endAt: string | null;
+    /** 0.83.0: whether the School Manager approved the exam's results. */
+    resultsApproved: boolean;
     questionCount: number;
     maxScore: number;
   };
   outcome: 'EXAMINED' | 'ABSENT';
-  /** null for ABSENT. */
-  result: { scores: number[]; total: number; maxTotal: number; recordedAt: string } | null;
+  /** 0.83.0: whether the School Manager approved the exam's results. */
+  resultApproved: boolean;
+  /**
+   * null for ABSENT, and for a Parent while the results are not approved (the
+   * outcome EXAMINED then only says the child was examined).
+   */
+  result: {
+    scores: number[];
+    total: number;
+    maxTotal: number;
+    recordedAt: string;
+    questions: ExamQuestionResult[];
+    errorTotals: ExamErrorCounts | null;
+  } | null;
 }
 
 export const MAX_QUESTION_COUNT = 200;

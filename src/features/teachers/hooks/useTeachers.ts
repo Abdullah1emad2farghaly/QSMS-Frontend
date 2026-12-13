@@ -5,7 +5,11 @@ import { STALE_TIME } from '@/lib/query';
 
 import { teachersApi } from '../api/teachers.api';
 import { teacherKeys } from '../constants/query-keys';
-import type { RegisterTeacherRequest, TeacherListParams } from '../types/teacher.types';
+import type {
+  RegisterTeacherRequest,
+  TeacherListParams,
+  UpdateTeacherRequest,
+} from '../types/teacher.types';
 
 /** The active school id, or a placeholder that keeps queries disabled. */
 function useScope() {
@@ -83,6 +87,36 @@ export function useRegisterTeacher() {
     onSuccess: ({ teacher }) => {
       queryClient.setQueryData(teacherKeys.detail(schoolId, teacher.id), teacher);
       onChanged();
+    },
+  });
+}
+
+/**
+ * `PATCH /teachers/{id}`: the account's name and/or phone. The Teacher shows
+ * under their name in the lists, groups and sessions, so those are refetched.
+ */
+export function useUpdateTeacher(teacherId: string) {
+  const queryClient = useQueryClient();
+  const { schoolId } = useScope();
+  const onChanged = useTeachersChanged();
+  return useMutation({
+    mutationFn: (body: UpdateTeacherRequest) => teachersApi.update(teacherId, body),
+    onSuccess: (teacher) => {
+      queryClient.setQueryData(teacherKeys.detail(schoolId, teacher.id), teacher);
+      onChanged();
+      void queryClient.invalidateQueries({ queryKey: ['groups', schoolId] });
+    },
+  });
+}
+
+/** `POST /teachers/{id}/reset-password`: the answer (with the password) lives only in this mutation. */
+export function useResetTeacherPassword(teacherId: string) {
+  const queryClient = useQueryClient();
+  const { schoolId } = useScope();
+  return useMutation({
+    mutationFn: () => teachersApi.resetPassword(teacherId),
+    onSuccess: ({ teacher }) => {
+      queryClient.setQueryData(teacherKeys.detail(schoolId, teacher.id), teacher);
     },
   });
 }

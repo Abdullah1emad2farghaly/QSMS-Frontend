@@ -93,6 +93,7 @@ const SESSION = {
   cancelSource: 'TEACHER',
   cancelReason: 'The teacher travelled to attend a family occasion in another city',
   slotRetireReason: null,
+  substituteTeacherId: null,
 };
 
 const META = { page: 1, pageSize: 20, total: 1, totalPages: 1 };
@@ -123,6 +124,7 @@ const STUDENT = {
   parentId: '5d8e2a14-7b36-4c09-9f21-a8c4e6b0d173',
   fullName: MEMBER.fullName,
   nationalId: '30001010123456',
+  gender: 'MALE',
   joinDate: '2026-10-18',
   status: 'ACTIVE',
   address: { administrativeUnitId: null, villageName: null, since: '2026-09-01T08:00:00.000Z' },

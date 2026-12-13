@@ -15,6 +15,7 @@ import { formatTimeInZone } from '@/lib/utils/format-date';
 
 import { useGroupRoster } from '../hooks/useSessionAttendance';
 import type { StudyKit, TeacherStudyKind } from '../types/study-kit.types';
+import { actsForSession, sessionRoleOf } from '../utils/session-rules';
 import { studyRows } from '../utils/study';
 import { NextAssignmentPanel } from './NextAssignmentPanel';
 import { RangeInMushaf } from './RangeInMushaf';
@@ -92,7 +93,8 @@ export function SessionStudySection<TRange>({
 }) {
   const { t } = useTranslation('teacherWorkspace');
   const teacherId = profile.data?.id ?? null;
-  const own = teacherId !== null && session.teacherId === teacherId;
+  const role = sessionRoleOf(session, teacherId);
+  const own = actsForSession(role);
   const editable = session.status === 'OPEN' || session.status === 'IN_PROGRESS';
   const assignable = session.status === 'IN_PROGRESS';
   const { kind } = kit;
@@ -130,7 +132,7 @@ export function SessionStudySection<TRange>({
       ) : !own ? (
         <p className="flex items-start gap-2 text-sm text-pretty text-muted-foreground">
           <Info aria-hidden className="mt-0.5 size-4 shrink-0" />
-          {t(`${kind}.notYours`)}
+          {role === 'replaced' ? t('substitute.replaced') : t(`${kind}.notYours`)}
         </p>
       ) : (
         <QueryContent

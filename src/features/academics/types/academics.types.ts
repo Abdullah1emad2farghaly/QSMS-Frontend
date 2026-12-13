@@ -1,6 +1,6 @@
 /**
  * Types mirroring the Swagger "Attendance", "Memorization", "Revision" and
- * "Evaluations" contracts (API 0.77.2), School Manager view. Field names,
+ * "Evaluations" contracts (API 0.82.0), School Manager view. Field names,
  * enums and nullability follow Swagger.
  */
 
@@ -38,8 +38,30 @@ export interface AttendanceRecord {
 /** `SessionAttendance`: only subjects with a record; a student without one is UNMARKED. */
 export interface SessionAttendance {
   sessionId: string;
+  /** Always the record of the group's OWN Teacher, also while a substitute covers the session. */
   teacher: AttendanceRecord | null;
   students: AttendanceRecord[];
+  /** 0.82.0: the substitute Teacher assigned to this session, or null. */
+  substituteTeacherId: string | null;
+}
+
+/**
+ * `SessionSubstituteChange`: the answer of `POST /attendance/sessions/{id}/substitute`
+ * (the group's Teacher is recorded ABSENT) and of `…/substitute/remove` (recorded PRESENT).
+ */
+export interface SessionSubstituteChange {
+  sessionId: string;
+  /** The group's own Teacher. */
+  groupTeacherId: string;
+  /** The substitute now; null after a removal. */
+  substituteTeacherId: string | null;
+  groupTeacherAttendance: AttendanceRecord;
+}
+
+/** Bodies of the substitute operations; the reason (≤ 500) is optional and kept in the history. */
+export interface AssignSubstituteRequest {
+  teacherId: string;
+  reason: string | null;
 }
 
 /** RECORDED: first marking. CORRECTED: status changed (reason kept). UNCHANGED: same status sent. */

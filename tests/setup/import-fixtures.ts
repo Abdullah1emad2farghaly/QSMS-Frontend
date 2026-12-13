@@ -12,7 +12,12 @@ export function importRow(overrides: Partial<ImportRow> = {}): ImportRow {
   return {
     rowNumber: 2,
     status: 'OK',
-    student: { name: 'Omar Ahmed Mohamed', nationalId: '30001010123456', decision: 'NEW' },
+    student: {
+      name: 'Omar Ahmed Mohamed',
+      nationalId: '30001010123456',
+      gender: 'MALE',
+      decision: 'NEW',
+    },
     parent: {
       name: 'Ahmed Mohamed Ali',
       phone: '+201012345678',
@@ -95,7 +100,12 @@ export function preview(overrides: Partial<ImportPreview> = {}): ImportPreview {
         importRow(),
         importRow({
           rowNumber: 3,
-          student: { name: 'Hoda Samia Hassan', nationalId: '30002020123456', decision: 'NEW' },
+          student: {
+            name: 'Hoda Samia Hassan',
+            nationalId: '30002020123456',
+            gender: 'FEMALE',
+            decision: 'NEW',
+          },
         }),
       ],
       page: 1,
@@ -138,7 +148,7 @@ export function blockedPreview(): ImportPreview {
         importRow({
           rowNumber: 3,
           status: 'ERROR',
-          student: { name: 'Hoda Samia Hassan', nationalId: '123', decision: null },
+          student: { name: 'Hoda Samia Hassan', nationalId: '123', gender: null, decision: null },
         }),
       ],
       page: 1,

@@ -81,6 +81,38 @@ function Entry({
         entry.previousFullName !== entry.newFullName ? (
           <Change label={t('history.name')} from={entry.previousFullName} to={entry.newFullName} />
         ) : null}
+        {entry.action === 'DETAILS_UPDATED' &&
+        entry.newGender !== null &&
+        entry.previousGender !== entry.newGender ? (
+          <Change
+            label={t('history.gender')}
+            from={
+              entry.previousGender === null ? (
+                <span className="text-muted-foreground">{t('gender.unset')}</span>
+              ) : (
+                t(`gender.${entry.previousGender}`)
+              )
+            }
+            to={t(`gender.${entry.newGender}`)}
+          />
+        ) : null}
+        {entry.previousNationalId !== null &&
+        entry.newNationalId !== null &&
+        entry.previousNationalId !== entry.newNationalId ? (
+          <Change
+            label={t('history.nationalId')}
+            from={
+              <bdi dir="ltr" className="tabular-nums">
+                {entry.previousNationalId}
+              </bdi>
+            }
+            to={
+              <bdi dir="ltr" className="tabular-nums">
+                {entry.newNationalId}
+              </bdi>
+            }
+          />
+        ) : null}
         {entry.previousJoinDate !== null &&
         entry.newJoinDate !== null &&
         entry.previousJoinDate !== entry.newJoinDate ? (

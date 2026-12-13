@@ -1792,3 +1792,43 @@ a web app manifest the project does not have yet; there the page says the browse
 `notification:new`, errors, server-closed). The fake API answers `GET /notifications/unread-count` with 0
 unless a test gives its own (the bell is on every shell page). `tests/setup/notification-fixtures.ts` installs a fake Web Push browser (secure
 origin, Notification, service worker, PushManager) for the push flows.
+
+## 51. API 0.80–0.83: student gender, account corrections, substitutes and exam approval
+
+**Students (0.80.0 / 0.81.0).** `Student.gender` is `MALE | FEMALE`, required when registering
+(`GenderChoice`, never preselected) and `null` only for a student registered before it was recorded: the
+student's page then invites the manager to set it. `PATCH /students/{id}` also corrects the gender and the
+National ID; a new National ID needs a `reason` (checked by `makeUpdateStudentSchema` against the stored one,
+then by the API: `STUDENT_NATIONAL_ID_REASON_REQUIRED`, `STUDENT_NATIONAL_ID_CONFLICT`). The history shows
+gender and National ID changes. The Excel import preview shows the gender read from the sheet
+(`studentGender` column).
+
+**Teacher and Parent accounts (0.81.0).** `PATCH /teachers/{id}` and `PATCH /parents/{id}` correct the
+name and phone of the login ACCOUNT through one dialog, `EditAccountDialog` (`auth`): only what changed is
+sent, a new phone is announced as the new sign-in number (every session ends), and the API's refusals for an
+account with another role or shared with other schools (`*_ACCOUNT_PRIVILEGED`, `*_ACCOUNT_SHARED`) are shown
+as given. `POST /teachers|parents/{id}/reset-password` issues a temporary password of 8 digits that the API
+returns ONCE: `TemporaryPasswordDialog` (shared) says what happens first, then shows it large with a copy
+action. It lives only in the mutation and is dropped when the dialog closes; nothing stores it.
+
+**Substitute teacher (0.82.0).** `ClassSession.substituteTeacherId` and `SessionAttendance.substituteTeacherId`
+name the Teacher a School Manager assigned to ONE session. On the manager's session page the attendance
+"Teacher" card shows the substitute or offers to assign one (`POST /attendance/sessions/{id}/substitute`,
+the group's Teacher recorded ABSENT) and to remove them (`…/substitute/remove`, recorded PRESENT). Both are
+offered from 15 minutes before the start until 30 minutes after the scheduled end, never for a cancelled
+session (`substituteWindow`); the API decides again. In the Teacher area, `sessionRoleOf` tells the
+group's Teacher, the substitute and the replaced Teacher apart: the substitute records the session without
+checking in (`ATTENDANCE_SUBSTITUTE_CHECK_IN_NOT_NEEDED`), the replaced Teacher reads that someone else covers
+it, and the day's list marks the sessions the caller covers.
+
+**Exams (0.83.0).** `POST /exams/{id}/results` requires, for every question, `hiddenErrors` (لحن خفي),
+`clearErrors` (لحن جلي) and `prompts` (استفتاح), whole numbers 0–1000: the examiner's form has a − / +
+counter for each, starting at 0. Results carry `questions` (score and counters) and `errorTotals`; a result
+recorded before 0.83.0 has null counters and is shown as scores only. The School Manager approves the WHOLE
+exam's results once it COMPLETED or ENDED (`POST /exams/{id}/approve-results`, `resultsApprovedAt`): until
+then a Parent's `GET /exams/students/{id}` gives `result: null` for an EXAMINED outcome, shown as "Examined"
+(never as absent), and the exam schedule says whether results are out.
+
+**Session window.** Since 0.82.0 the API accepts a session's records until 30 minutes after its scheduled
+end (it said "until it ends" before). The Teacher area still writes only while a session is OPEN or
+IN_PROGRESS, so this grace period is not offered there yet (see the open question in the delivery notes).

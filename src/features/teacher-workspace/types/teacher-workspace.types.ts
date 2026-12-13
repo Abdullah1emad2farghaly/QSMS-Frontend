@@ -245,7 +245,13 @@ export const MAX_EVALUATION_NOTE_LENGTH = 200;
  */
 export interface SubmitExamResultRequest {
   studentId: string;
+  /** One score per question, in order; typed by the examiner, never derived from the counters. */
   scores: number[];
+  /**
+   * 0.83.0, required: one entry per question, in the same order as `scores`:
+   * hidden errors (لحن خفي), clear errors (لحن جلي) and prompts (استفتاح), 0–1000 each.
+   */
+  errors: { hiddenErrors: number; clearErrors: number; prompts: number }[];
   gps: Gps;
 }
 

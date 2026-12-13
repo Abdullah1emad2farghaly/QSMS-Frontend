@@ -32,4 +32,6 @@ export interface ExamSchedule {
   wholeSchool: boolean;
   startAt: string;
   endAt: string | null;
+  /** 0.83.0: whether the School Manager approved the results (the children's scores are then shown). */
+  resultsApproved: boolean;
 }

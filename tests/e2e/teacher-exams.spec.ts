@@ -43,10 +43,17 @@ test('an examiner opens the exam in progress and records a result, with the devi
   const body = (await save).postDataJSON() as {
     studentId: string;
     scores: number[];
+    errors: { hiddenErrors: number; clearErrors: number; prompts: number }[];
     gps: { accuracyMeters: number };
   };
   expect(body.studentId).toBe('student-omar');
   expect(body.scores).toEqual([8, 9.5, 10]);
+  // Every question's counters are sent; untouched, they stay at 0.
+  expect(body.errors).toEqual([
+    { hiddenErrors: 0, clearErrors: 0, prompts: 0 },
+    { hiddenErrors: 0, clearErrors: 0, prompts: 0 },
+    { hiddenErrors: 0, clearErrors: 0, prompts: 0 },
+  ]);
   expect(body.gps.accuracyMeters).toBeLessThanOrEqual(20);
   await expect(dialog).toBeHidden();
 });

@@ -47,6 +47,21 @@ export function examActions(exam: Exam) {
   };
 }
 
+/**
+ * Where the approval of an exam's results stands (0.83.0): `approved` once
+ * `resultsApprovedAt` is set; `ready` when the School Manager can approve
+ * (COMPLETED or ENDED); `recording` while examiners still record (STARTED);
+ * `none` before the start or for a cancelled exam.
+ */
+export type ResultsApproval = 'approved' | 'ready' | 'recording' | 'none';
+
+export function resultsApproval(exam: Pick<Exam, 'status' | 'resultsApprovedAt'>): ResultsApproval {
+  if (exam.resultsApprovedAt !== null) return 'approved';
+  if (exam.status === 'COMPLETED' || exam.status === 'ENDED') return 'ready';
+  if (exam.status === 'STARTED') return 'recording';
+  return 'none';
+}
+
 /** Results exist only once the exam has started. */
 export const hasResults = (status: ExamStatus) =>
   status === 'STARTED' || status === 'COMPLETED' || status === 'ENDED';

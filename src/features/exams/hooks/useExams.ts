@@ -132,6 +132,8 @@ const STALE_CODES = [
   'EXAM_EXAMINER_ALREADY_ASSIGNED',
   'EXAM_EXAMINER_NOT_ASSIGNED',
   'EXAM_NOT_FOUND',
+  'EXAM_RESULTS_ALREADY_APPROVED',
+  'EXAM_RESULTS_NOT_COMPLETED',
 ] as const;
 
 function useReloadExamIfStale(examId: string) {
@@ -168,6 +170,17 @@ export function useExamTransition(examId: string) {
   const onError = useReloadExamIfStale(examId);
   return useMutation({
     mutationFn: (action: ExamTransition) => examsApi.transition(examId, action),
+    onSuccess: onChanged,
+    onError,
+  });
+}
+
+/** `POST /exams/{id}/approve-results`: the answer is the exam with `resultsApprovedAt` set. */
+export function useApproveExamResults(examId: string) {
+  const onChanged = useExamChanged();
+  const onError = useReloadExamIfStale(examId);
+  return useMutation({
+    mutationFn: () => examsApi.approveResults(examId),
     onSuccess: onChanged,
     onError,
   });

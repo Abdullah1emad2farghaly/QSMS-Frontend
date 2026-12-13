@@ -12,6 +12,7 @@ import { getErrorMessage } from '@/lib/api';
 import { applyServerFieldErrors, fieldErrorMessage, zodResolver } from '@/lib/forms';
 import { toast } from '@/stores/toast.store';
 
+import { GenderChoice } from '../components/GenderChoice';
 import { StudentNameFields } from '../components/StudentNameFields';
 import { useRegisterStudent } from '../hooks/useStudents';
 import {
@@ -23,7 +24,7 @@ import { MAX_STUDENT_NAME_LENGTH } from '../types/student.types';
 import { REGISTER_CODE_FIELDS, STUDENT_FIELD_ALIASES } from '../utils/student-errors';
 import { composeStudentName, familyNamesOf } from '../utils/student-name';
 
-const SERVER_FIELDS = ['parentId', 'ownName', 'nationalId', 'joinDate'] as const;
+const SERVER_FIELDS = ['parentId', 'ownName', 'nationalId', 'gender', 'joinDate'] as const;
 
 const cancelClassName =
   'inline-flex h-11 items-center justify-center rounded-lg border border-input bg-surface px-4 text-sm font-medium hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none';
@@ -35,7 +36,8 @@ const secondaryLinkClassName =
  * Parent actively linked to this school (chosen from this school's Parents
  * only); that link is made here and never changes. The name carries the
  * Parent's first and second names as parts 2 and 3; the National ID has 14
- * digits and is unique system-wide; an empty join date lets the API use today
+ * digits and is unique system-wide; the gender is required (0.80.0) and never
+ * preselected; an empty join date lets the API use today
  * (Africa/Cairo). The student has no address of their own: it is the Parent's.
  */
 export default function RegisterStudentPage() {
@@ -48,7 +50,14 @@ export default function RegisterStudentPage() {
   const register = useRegisterStudent();
   const form = useForm<RegisterStudentInput, unknown, RegisterStudentValues>({
     resolver: zodResolver(registerStudentSchema),
-    defaultValues: { parentId: '', ownName: '', restOfName: '', nationalId: '', joinDate: '' },
+    defaultValues: {
+      parentId: '',
+      ownName: '',
+      restOfName: '',
+      nationalId: '',
+      gender: '',
+      joinDate: '',
+    },
   });
   const errors = form.formState.errors;
   const [parentId, ownName, restOfName] = useWatch({
@@ -94,6 +103,7 @@ export default function RegisterStudentPage() {
         parentId: values.parentId,
         fullName,
         nationalId: values.nationalId,
+        gender: values.gender,
         joinDate: values.joinDate === '' ? null : values.joinDate,
       },
       {
@@ -187,6 +197,18 @@ export default function RegisterStudentPage() {
               ownError={fieldErrorMessage(errors.ownName)}
               restError={fieldErrorMessage(errors.restOfName)}
               preview={preview}
+            />
+            <Controller
+              control={form.control}
+              name="gender"
+              render={({ field, fieldState }) => (
+                <GenderChoice
+                  value={field.value}
+                  onChange={field.onChange}
+                  onBlur={field.onBlur}
+                  error={fieldErrorMessage(fieldState.error)}
+                />
+              )}
             />
             <div className="grid gap-5 sm:grid-cols-2">
               <FormField

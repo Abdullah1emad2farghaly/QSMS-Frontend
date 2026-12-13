@@ -5,7 +5,9 @@ import type { Exam } from '@/features/exams';
 import {
   examRecording,
   orderAssignedExams,
+  parseErrorCount,
   provisionalTotal,
+  validateErrorCounts,
   validateExamScores,
 } from './exam-result';
 import { parseBoundedScore, roundScore } from './score';
@@ -24,6 +26,7 @@ function exam(id: string, status: Exam['status'], startAt: string): Exam {
     maxTotal: 30,
     examiners: [],
     createdAt: '2026-11-01T08:00:00.000Z',
+    resultsApprovedAt: null,
   };
 }
 
@@ -82,5 +85,38 @@ describe('validateExamScores', () => {
   it('previews the total as the API computes it, ignoring what is not a score', () => {
     expect(provisionalTotal(['8.255', '1', 'x', ''], 10)).toBe(9.26);
     expect(provisionalTotal([], 10)).toBe(0);
+  });
+});
+
+describe('error counts', () => {
+  it('accepts whole numbers from 0 to 1000, with Arabic-Indic digits', () => {
+    expect(parseErrorCount('0')).toBe(0);
+    expect(parseErrorCount(' ١٢ ')).toBe(12);
+    expect(parseErrorCount('1000')).toBe(1000);
+    for (const text of ['', '-1', '1.5', '1001', 'abc']) expect(parseErrorCount(text)).toBeNull();
+  });
+
+  it('needs the three counters of every question, and names the invalid ones', () => {
+    const valid = validateErrorCounts(
+      [
+        { hiddenErrors: '2', clearErrors: '0', prompts: '1' },
+        { hiddenErrors: '0', clearErrors: '٣', prompts: '0' },
+      ],
+      2,
+    );
+    expect(valid.counts).toEqual([
+      { hiddenErrors: 2, clearErrors: 0, prompts: 1 },
+      { hiddenErrors: 0, clearErrors: 3, prompts: 0 },
+    ]);
+
+    const invalid = validateErrorCounts(
+      [
+        { hiddenErrors: '', clearErrors: '0', prompts: '0' },
+        { hiddenErrors: '0', clearErrors: '0', prompts: '2000' },
+      ],
+      2,
+    );
+    expect(invalid.counts).toBeNull();
+    expect([...invalid.invalid]).toEqual(['0:hiddenErrors', '1:prompts']);
   });
 });

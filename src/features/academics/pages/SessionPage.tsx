@@ -1,4 +1,4 @@
-import { BookOpenText, Clock, RotateCw, Users } from 'lucide-react';
+import { BookOpenText, Clock, RotateCw, UserRoundCheck, Users } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams, useSearchParams } from 'react-router';
@@ -67,6 +67,11 @@ function SessionView({
   const teacherName =
     teachers.data?.find((teacher) => teacher.id === session.teacherId)?.name ??
     t('session.teacherNotListed');
+  const substituteName =
+    session.substituteTeacherId === null
+      ? null
+      : (teachers.data?.find((teacher) => teacher.id === session.substituteTeacherId)?.name ??
+        t('substitute.notListed'));
   const date = formatCalendarDate(session.occurrenceDate, language);
 
   const selectTab = (value: string) => {
@@ -120,6 +125,13 @@ function SessionView({
               <Fact icon={BookOpenText} label={t('session.teacher')}>
                 {teacherName}
               </Fact>
+              {substituteName === null ? null : (
+                <Fact icon={UserRoundCheck} label={t('substitute.badge')}>
+                  <span className="font-medium text-primary">
+                    {t('substitute.headerFact', { name: substituteName })}
+                  </span>
+                </Fact>
+              )}
             </ul>
           </div>
         </div>

@@ -6,6 +6,8 @@ import { Link, useParams, useSearchParams } from 'react-router';
 import type { SectionQuery } from '@/components/feedback';
 import { PageContainer, PageHeader, UnavailableRecord } from '@/components/shared';
 import {
+  Alert,
+  Badge,
   Button,
   LiveBadge,
   Skeleton,
@@ -35,7 +37,7 @@ import { MEMORIZATION_KIT, REVISION_KIT } from '../components/study-kits';
 import { TEACHER_AREA_ROUTES } from '../constants/routes';
 import { useMyTeacherProfile } from '../hooks/useTeacherDashboard';
 import { useTeacherGroup, useTeacherSession } from '../hooks/useTeacherGroup';
-import { canCancelSession, isRecordUnavailable } from '../utils/session-rules';
+import { canCancelSession, isRecordUnavailable, sessionRoleOf } from '../utils/session-rules';
 
 const SESSION_TABS = ['attendance', 'memorization', 'revision', 'evaluations'] as const;
 type SessionTab = (typeof SESSION_TABS)[number];
@@ -228,6 +230,7 @@ function SessionView({
   });
   const live = session.status === 'OPEN' || session.status === 'IN_PROGRESS';
   const cancellable = canCancelSession(session, profile.data?.id ?? null);
+  const role = sessionRoleOf(session, profile.data?.id ?? null);
 
   return (
     <PageContainer>
@@ -237,6 +240,7 @@ function SessionView({
           <>
             <span className="text-sm font-medium text-primary">{t('session.role')}</span>
             {live ? <LiveBadge label={t('sessionState.OPEN', { ns: 'groups' })} /> : null}
+            {role === 'substitute' ? <Badge tone="primary">{t('substitute.badge')}</Badge> : null}
           </>
         }
         description={`${group.name} · ${range}`}
@@ -249,6 +253,16 @@ function SessionView({
           ) : null
         }
       />
+
+      {role === 'substitute' ? (
+        <Alert tone="info" className="mb-6" title={t('substitute.youCoverTitle')}>
+          {t('substitute.youCover')}
+        </Alert>
+      ) : role === 'replaced' ? (
+        <Alert tone="warning" className="mb-6" title={t('substitute.replacedTitle')}>
+          {t('substitute.replaced')}
+        </Alert>
+      ) : null}
 
       <div className="grid gap-6 lg:grid-cols-5">
         <section

@@ -123,6 +123,19 @@ function StudentDetails({ student }: { student: StudentWithGroup }) {
         {student.status === 'INACTIVE' ? (
           <Alert tone="warning">{t('details.inactiveNotice')}</Alert>
         ) : null}
+        {student.gender === null && canEditStudent(student.status) ? (
+          <Alert
+            tone="info"
+            action={
+              <Button variant="secondary" size="sm" onClick={() => setDialog('edit')}>
+                <Pencil aria-hidden className="size-3.5" />
+                {t('details.setGender')}
+              </Button>
+            }
+          >
+            {t('details.genderMissing')}
+          </Alert>
+        ) : null}
 
         <div className="grid gap-6 lg:grid-cols-12">
           <div className="min-w-0 space-y-6 lg:col-span-8">
@@ -133,6 +146,13 @@ function StudentDetails({ student }: { student: StudentWithGroup }) {
                   <bdi dir="ltr" className="tabular-nums">
                     {student.nationalId}
                   </bdi>
+                </DetailRow>
+                <DetailRow label={t('fields.gender')}>
+                  {student.gender === null ? (
+                    <span className="text-muted-foreground">{t('gender.unset')}</span>
+                  ) : (
+                    t(`gender.${student.gender}`)
+                  )}
                 </DetailRow>
                 <DetailRow label={t('fields.joinDate')}>
                   <time dateTime={student.joinDate}>

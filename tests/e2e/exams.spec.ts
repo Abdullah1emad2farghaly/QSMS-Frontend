@@ -190,6 +190,7 @@ async function signInAsSchoolManager(page: Page, status = 'DRAFT') {
           parentId: '5d8e2a14-7b36-4c09-9f21-a8c4e6b0d173',
           fullName: MEMBER.fullName,
           nationalId: '30001010123456',
+          gender: 'MALE',
           joinDate: '2026-10-18',
           status: 'ACTIVE',
           address: {

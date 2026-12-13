@@ -58,7 +58,10 @@ export const studentsApi = {
   register: (body: RegisterStudentRequest) =>
     api.post<Student, RegisterStudentRequest>('/students', body),
 
-  /** `PATCH /students/{id}`: name and/or join date; the Parent, school and National ID never change. */
+  /**
+   * `PATCH /students/{id}`: name, gender, join date and/or National ID (with a
+   * reason); the Parent and the school never change.
+   */
   update: (studentId: string, body: UpdateStudentRequest) =>
     api.patch<Student, UpdateStudentRequest>(studentPath(studentId), body),
 

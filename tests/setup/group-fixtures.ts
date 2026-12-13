@@ -80,6 +80,7 @@ export function classSession(overrides: Partial<ClassSession> = {}): ClassSessio
     cancelSource: null,
     cancelReason: null,
     slotRetireReason: null,
+    substituteTeacherId: null,
     ...overrides,
   };
 }

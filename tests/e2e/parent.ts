@@ -64,6 +64,7 @@ function child(
     parentId: parent.id,
     fullName,
     nationalId: '30001010123456',
+    gender: 'MALE',
     joinDate: '2026-10-18',
     status,
     address,

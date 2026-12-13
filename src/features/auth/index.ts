@@ -4,6 +4,7 @@
  */
 export { AccountChip } from './components/AccountChip';
 export { ContextSwitcher } from './components/ContextSwitcher';
+export { EditAccountDialog, type AccountChanges } from './components/EditAccountDialog';
 export { RequireRole } from './components/RequireRole';
 export { AuthBootstrap, RequireAuth } from './components/RouteGuards';
 export { AUTH_ROUTES } from './constants/routes';

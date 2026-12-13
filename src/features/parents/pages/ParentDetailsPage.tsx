@@ -1,4 +1,4 @@
-import { CalendarDays, Info, Pencil, Phone, RotateCw, Unlink } from 'lucide-react';
+import { CalendarDays, Info, KeyRound, Pencil, Phone, RotateCw, Unlink } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useParams } from 'react-router';
@@ -11,9 +11,11 @@ import {
   PageContainer,
   ProfileHeader,
   ReportLink,
+  TemporaryPasswordDialog,
   UnavailableRecord,
 } from '@/components/shared';
 import { Alert, Button, Skeleton } from '@/components/ui';
+import { EditAccountDialog } from '@/features/auth';
 import { SCHOOL_AREA_ROUTES, useActiveSchoolId } from '@/features/schools';
 import { getErrorMessage } from '@/lib/api';
 import { formatDate, formatDateTime } from '@/lib/utils/format-date';
@@ -23,9 +25,14 @@ import { AddressDetails } from '../components/AddressDetails';
 import { EditLocalityDialog } from '../components/EditLocalityDialog';
 import { ParentChildrenSection } from '../components/ParentChildrenSection';
 import { UnlinkParentDialog } from '../components/UnlinkParentDialog';
-import { useParent, useParentChildren } from '../hooks/useParents';
+import {
+  useParent,
+  useParentChildren,
+  useResetParentPassword,
+  useUpdateParentAccount,
+} from '../hooks/useParents';
 import type { Parent } from '../types/parent.types';
-import { isParentUnavailable } from '../utils/parent-errors';
+import { ACCOUNT_CODE_FIELDS, isParentUnavailable } from '../utils/parent-errors';
 
 /** What the registration answered (`accountCreated`), carried once in the navigation state. */
 function registrationOutcome(state: unknown): 'new-account' | 'existing-account' | null {
@@ -39,7 +46,9 @@ function ParentDetails({ parent }: { parent: Parent }) {
   const language = i18n.resolvedLanguage ?? i18n.language;
   const location = useLocation();
   const outcome = registrationOutcome(location.state);
-  const [dialog, setDialog] = useState<'locality' | 'unlink' | null>(null);
+  const [dialog, setDialog] = useState<'account' | 'password' | 'locality' | 'unlink' | null>(null);
+  const updateAccount = useUpdateParentAccount(parent.id);
+  const reset = useResetParentPassword(parent.id);
   // The same query as the children section (one request), kept to this school:
   // the removal is refused while the Parent has students here.
   const children = useParentChildren(parent.id);
@@ -81,7 +90,16 @@ function ParentDetails({ parent }: { parent: Parent }) {
       />
 
       <div className="mb-6 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-        <DetailSection headingId="parent-record" title={t('details.recordTitle')}>
+        <DetailSection
+          headingId="parent-record"
+          title={t('details.recordTitle')}
+          aside={
+            <Button variant="secondary" size="sm" onClick={() => setDialog('account')}>
+              <Pencil aria-hidden className="size-3.5" />
+              {t('account.edit')}
+            </Button>
+          }
+        >
           <dl className="divide-y divide-border">
             <DetailRow label={t('fields.name')}>{parent.name}</DetailRow>
             <DetailRow label={t('fields.phone')}>
@@ -91,10 +109,23 @@ function ParentDetails({ parent }: { parent: Parent }) {
               {formatDateTime(parent.createdAt, language)}
             </DetailRow>
           </dl>
-          <p className="flex gap-2 border-t border-border px-5 py-3 text-xs text-pretty text-muted-foreground">
-            <Info aria-hidden className="mt-px size-3.5 shrink-0" />
-            {t('details.accountNote')}
-          </p>
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-5 py-3">
+            <p className="flex min-w-0 flex-1 basis-56 gap-2 text-xs text-pretty text-muted-foreground">
+              <Info aria-hidden className="mt-px size-3.5 shrink-0" />
+              {t('details.accountNote')}
+            </p>
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => {
+                reset.reset();
+                setDialog('password');
+              }}
+            >
+              <KeyRound aria-hidden className="size-3.5" />
+              {t('account.password')}
+            </Button>
+          </div>
         </DetailSection>
 
         <DetailSection
@@ -136,6 +167,29 @@ function ParentDetails({ parent }: { parent: Parent }) {
 
       <ParentChildrenSection parent={parent} language={language} />
 
+      <EditAccountDialog
+        open={dialog === 'account'}
+        onOpenChange={(open) => setDialog(open ? 'account' : null)}
+        title={t('account.editTitle')}
+        name={parent.name}
+        phone={parent.phone}
+        save={updateAccount}
+        codeFields={ACCOUNT_CODE_FIELDS}
+        note={t('account.childrenNote')}
+      />
+      <TemporaryPasswordDialog
+        open={dialog === 'password'}
+        onOpenChange={(open) => {
+          setDialog(open ? 'password' : null);
+          // The password is shown once: it is dropped from memory when the dialog closes.
+          if (!open) reset.reset();
+        }}
+        name={parent.name}
+        password={reset.data?.temporaryPassword ?? null}
+        pending={reset.isPending}
+        error={reset.error}
+        onIssue={() => reset.mutate()}
+      />
       <EditLocalityDialog
         parent={parent}
         open={dialog === 'locality'}

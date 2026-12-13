@@ -121,6 +121,7 @@ const sessions = [
     cancelSource: null,
     cancelReason: null,
     slotRetireReason: null,
+    substituteTeacherId: null,
   },
 ];
 

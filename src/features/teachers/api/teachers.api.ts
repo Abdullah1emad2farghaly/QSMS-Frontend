@@ -6,8 +6,10 @@ import type {
   Teacher,
   TeacherGroup,
   TeacherListParams,
+  TeacherPasswordReset,
   TeacherRegistration,
   TeacherSchoolLink,
+  UpdateTeacherRequest,
 } from '../types/teacher.types';
 
 const teacherPath = (teacherId: string) => `/teachers/${encodeURIComponent(teacherId)}`;
@@ -55,6 +57,18 @@ export const teachersApi = {
   /** `POST /teachers`: registers (or reuses by name) and links to the school. The password is never returned. */
   register: (body: RegisterTeacherRequest) =>
     api.post<TeacherRegistration, RegisterTeacherRequest>('/teachers', body),
+
+  /**
+   * `PATCH /teachers/{id}`: corrects the account's name and/or phone (refused
+   * for an account with another role, or shared with schools the caller does
+   * not manage).
+   */
+  update: (teacherId: string, body: UpdateTeacherRequest) =>
+    api.patch<Teacher, UpdateTeacherRequest>(teacherPath(teacherId), body),
+
+  /** `POST /teachers/{id}/reset-password` (no body): a NEW temporary password, returned once. */
+  resetPassword: (teacherId: string) =>
+    api.post<TeacherPasswordReset>(`${teacherPath(teacherId)}/reset-password`),
 
   /** `DELETE /teachers/{id}/schools/{schoolId}`: ends the link to THIS school (refused while it has groups here). */
   unlink: (teacherId: string, schoolId: string) =>

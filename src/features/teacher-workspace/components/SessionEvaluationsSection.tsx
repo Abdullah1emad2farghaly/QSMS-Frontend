@@ -23,6 +23,7 @@ import {
   evaluationRows,
   type EvaluationPhase,
 } from '../utils/evaluation-draft';
+import { actsForSession, sessionRoleOf } from '../utils/session-rules';
 import { EvaluationSheet } from './EvaluationSheet';
 
 function EvaluationsSkeleton() {
@@ -107,7 +108,8 @@ export function SessionEvaluationsSection({
   const now = useClock();
   const phase = evaluationPhase(session, now);
   const teacherId = profile.data?.id ?? null;
-  const own = teacherId !== null && session.teacherId === teacherId;
+  const role = sessionRoleOf(session, teacherId);
+  const own = actsForSession(role);
   const live = phase === 'open' || phase === 'grace';
   const options = { enabled: own, live };
   const evaluations = useSessionEvaluations(session.groupId, session.id, options);
@@ -157,7 +159,7 @@ export function SessionEvaluationsSection({
       ) : !own ? (
         <p className="flex items-start gap-2 text-sm text-pretty text-muted-foreground">
           <Info aria-hidden className="mt-0.5 size-4 shrink-0" />
-          {t('evaluations.notYours')}
+          {role === 'replaced' ? t('substitute.replaced') : t('evaluations.notYours')}
         </p>
       ) : (
         <QueryContent

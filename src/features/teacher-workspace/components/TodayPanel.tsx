@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 
 import { EmptyState, QueryContent, type SectionQuery } from '@/components/feedback';
-import { LiveBadge, Skeleton, StatusBadge } from '@/components/ui';
+import { Badge, LiveBadge, Skeleton, StatusBadge } from '@/components/ui';
 import { ClassSessionBadge, type DayOfWeek } from '@/features/groups';
 import { cn } from '@/lib/utils/cn';
 import { formatWallClock } from '@/lib/utils/format-date';
@@ -47,7 +47,14 @@ const nameLinkClassName =
 function useEntryText(language: string) {
   const { t } = useTranslation('teacherWorkspace');
   return {
-    name: (entry: TodayEntry) => entry.groupName ?? t('dashboard.today.unnamedGroup'),
+    // A session covered as a substitute is of a group outside the caller's own lists.
+    name: (entry: TodayEntry) =>
+      entry.groupName ??
+      t(
+        entry.session?.substituteTeacherId
+          ? 'substitute.coveredGroup'
+          : 'dashboard.today.unnamedGroup',
+      ),
     range: (entry: TodayEntry) =>
       t('dashboard.today.timeRange', {
         start: formatWallClock(entry.startTime, language),
@@ -113,9 +120,17 @@ function Spotlight({ entry, language }: { entry: TodayEntry; language: string })
   );
 }
 
-function EntryStatus({ entry }: { entry: TodayEntry }) {
+function EntryStatus({ entry, teacherId }: { entry: TodayEntry; teacherId: string | null }) {
   const { t } = useTranslation('teacherWorkspace');
-  if (entry.session) return <ClassSessionBadge status={entry.session.status} />;
+  if (entry.session) {
+    const covering = teacherId !== null && entry.session.substituteTeacherId === teacherId;
+    return (
+      <span className="flex flex-wrap items-center gap-1.5">
+        {covering ? <Badge tone="primary">{t('substitute.badge')}</Badge> : null}
+        <ClassSessionBadge status={entry.session.status} />
+      </span>
+    );
+  }
   return (
     <StatusBadge
       tone="neutral"
@@ -151,10 +166,13 @@ export function TodayPanel({
   query,
   now,
   language,
+  teacherId = null,
 }: {
   query: SectionQuery<TodayData>;
   now: BusinessMoment;
   language: string;
+  /** `GET /teachers/me` → `id`: marks the sessions the caller covers as a substitute. */
+  teacherId?: string | null;
 }) {
   const { t } = useTranslation('teacherWorkspace');
   const text = useEntryText(language);
@@ -227,7 +245,7 @@ export function TodayPanel({
                       <CancelNote entry={entry} />
                     </div>
                     <div className="shrink-0">
-                      <EntryStatus entry={entry} />
+                      <EntryStatus entry={entry} teacherId={teacherId} />
                     </div>
                   </li>
                 ))}
