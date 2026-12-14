@@ -273,7 +273,7 @@ export function EvaluationSheet({
           {showErrors && errorRows > 0 ? (
             <Alert tone="warning">{t('evaluations.save.fix')}</Alert>
           ) : null}
-          <GpsProblemAlert problem={gps.problem} />
+          <GpsProblemAlert problem={gps.problem} acquisition={gps.acquisition} />
           {record.isError ? <Alert tone="danger">{getErrorMessage(record.error)}</Alert> : null}
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="text-sm font-medium" aria-live="polite">

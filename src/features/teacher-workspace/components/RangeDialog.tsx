@@ -5,7 +5,7 @@ import { Alert, Button, Dialog } from '@/components/ui';
 import type { QuranRange, RangeDirection } from '@/features/academics';
 import { getErrorMessage } from '@/lib/api';
 
-import type { GpsProblem } from '../hooks/useGpsAction';
+import type { GpsAcquisition, GpsProblem } from '../hooks/useGpsAction';
 import type { StudyRangeFormProps } from '../types/study-kit.types';
 import { GpsProblemAlert } from './GpsProblemAlert';
 
@@ -29,6 +29,8 @@ interface RangeDialogProps<TRange> {
   /** The last refusal of the request, shown as the API states it. */
   error: unknown;
   gpsProblem?: GpsProblem | null;
+  /** While the location is being acquired: its progress. */
+  gpsAcquisition?: GpsAcquisition | null;
   onSubmit: (range: TRange, reason: string | undefined) => void;
 }
 
@@ -52,6 +54,7 @@ export function RangeDialog<TRange>({
   pending,
   error,
   gpsProblem = null,
+  gpsAcquisition = null,
   onSubmit,
 }: RangeDialogProps<TRange>) {
   const { t } = useTranslation('teacherWorkspace');
@@ -88,7 +91,7 @@ export function RangeDialog<TRange>({
             onSubmit={onSubmit}
           />
         ) : null}
-        <GpsProblemAlert problem={gpsProblem} />
+        <GpsProblemAlert problem={gpsProblem} acquisition={gpsAcquisition} />
         {error ? <Alert tone="danger">{getErrorMessage(error)}</Alert> : null}
       </div>
     </Dialog>

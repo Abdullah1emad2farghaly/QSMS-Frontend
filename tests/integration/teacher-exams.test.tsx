@@ -10,6 +10,11 @@ import { changeLanguage } from '@/lib/i18n';
 import { storeSession } from '../setup/auth-fixtures';
 import { apiError, mockApi, ok } from '../setup/fake-api';
 import {
+  answerEveryWatch,
+  coordsWithAccuracy,
+  installGeolocation,
+} from '../setup/fake-geolocation';
+import {
   EXAM_NOW,
   EXAM_OTHER_SCHOOL,
   pageOf,
@@ -34,17 +39,8 @@ const FAJR_STUDENTS = 'GET /exams/exam-now/groups/group-fajr/students';
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime(TEACHER_NOW);
-  Object.defineProperty(window, 'isSecureContext', { value: true, configurable: true });
-  Object.defineProperty(navigator, 'geolocation', {
-    configurable: true,
-    value: {
-      getCurrentPosition: (success: PositionCallback) =>
-        success({
-          coords: { latitude: 30.0444, longitude: 31.2357, accuracy: 8 },
-          timestamp: Date.now(),
-        } as unknown as GeolocationPosition),
-    },
-  });
+  // The device answers every watch at once with an 8 m reading.
+  answerEveryWatch(installGeolocation(), () => coordsWithAccuracy(8));
 });
 
 afterEach(() => {

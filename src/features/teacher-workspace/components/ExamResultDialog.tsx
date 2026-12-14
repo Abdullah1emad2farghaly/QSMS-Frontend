@@ -315,7 +315,7 @@ export function ExamResultDialog({
             }}
           />
         ) : null}
-        <GpsProblemAlert problem={gps.problem} />
+        <GpsProblemAlert problem={gps.problem} acquisition={gps.acquisition} />
         {submit.isError ? <Alert tone="danger">{getErrorMessage(submit.error)}</Alert> : null}
       </div>
     </Dialog>

@@ -5,6 +5,7 @@ import { Alert, Button } from '@/components/ui';
 import { cn } from '@/lib/utils/cn';
 
 import { useGeolocation } from '../hooks/useGeolocation';
+import { GpsAcquisitionStatus } from './GpsAcquisitionStatus';
 import { MAX_GPS_ACCURACY_METERS, type Gps } from '../types/public-creation.types';
 
 interface GpsFieldProps {
@@ -15,13 +16,15 @@ interface GpsFieldProps {
 }
 
 /**
- * School GPS position from the device. The backend requires an accuracy of
- * 20 m or better, so a coarse reading is shown with guidance to try again;
- * coordinates are never typed by hand.
+ * School GPS position from the device, watched until it reaches the accuracy
+ * the backend requires (20 m or better) for up to 30 seconds, with the best
+ * accuracy so far on screen. Only a precise enough reading is kept; a value
+ * that is too coarse (e.g. stored before) is shown with guidance to try again.
+ * Coordinates are never typed by hand.
  */
 export function GpsField({ value, onChange, error, id }: GpsFieldProps) {
   const { t, i18n } = useTranslation('registration');
-  const { state, locate } = useGeolocation(onChange);
+  const { state, locate, cancel } = useGeolocation(onChange);
   const locating = state.status === 'locating';
   const tooCoarse = value !== null && value.accuracyMeters > MAX_GPS_ACCURACY_METERS;
   const number = new Intl.NumberFormat(i18n.resolvedLanguage ?? i18n.language, {
@@ -65,14 +68,14 @@ export function GpsField({ value, onChange, error, id }: GpsFieldProps) {
                 </a>
               </div>
             </div>
-            <Button variant="secondary" size="sm" onClick={locate} loading={locating}>
+            <Button variant="secondary" size="sm" onClick={() => locate()} loading={locating}>
               {t('gps.retake')}
             </Button>
           </div>
         ) : (
           <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-sm text-muted-foreground">{t('gps.instructions')}</p>
-            <Button onClick={locate} disabled={locating}>
+            <Button onClick={() => locate()} disabled={locating}>
               {locating ? (
                 <LoaderCircle aria-hidden className="size-4 animate-spin" />
               ) : (
@@ -84,15 +87,20 @@ export function GpsField({ value, onChange, error, id }: GpsFieldProps) {
         )}
       </div>
 
-      <p aria-live="polite" className="sr-only">
-        {locating ? t('gps.locating') : ''}
-      </p>
+      {state.status === 'locating' ? (
+        <GpsAcquisitionStatus bestAccuracy={state.bestAccuracy} onCancel={cancel} />
+      ) : null}
 
       {tooCoarse ? (
         <Alert tone="warning">{t('gps.tooInaccurateHelp', { max: MAX_GPS_ACCURACY_METERS })}</Alert>
       ) : null}
       {state.status === 'error' ? (
-        <Alert tone="danger">{t(`gps.errors.${state.error}` as const)}</Alert>
+        <Alert tone="danger">
+          {t(`gps.errors.${state.error}` as const, {
+            meters: number.format(state.bestAccuracy ?? 0),
+            max: MAX_GPS_ACCURACY_METERS,
+          })}
+        </Alert>
       ) : null}
       {error && !tooCoarse ? <p className="text-sm text-destructive">{error}</p> : null}
     </div>

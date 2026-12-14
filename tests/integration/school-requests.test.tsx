@@ -11,6 +11,7 @@ import { changeLanguage } from '@/lib/i18n';
 import { entity, roleResult, storeSession, tokens } from '../setup/auth-fixtures';
 import { dashboardRoutes, NO_DASHBOARD_DATA } from '../setup/dashboard-fixtures';
 import { apiError, mockApi, ok, type FakeRequest, type FakeResponse } from '../setup/fake-api';
+import { answerEveryWatch, installGeolocation } from '../setup/fake-geolocation';
 import { assignment, GEOGRAPHY, school, schoolPage } from '../setup/school-fixtures';
 import { renderWithProviders } from '../setup/test-utils';
 
@@ -232,14 +233,7 @@ describe('reviewing a request', () => {
 
   beforeEach(() => {
     coords = { latitude: 30.05, longitude: 31.24, accuracy: 6 };
-    Object.defineProperty(window, 'isSecureContext', { value: true, configurable: true });
-    Object.defineProperty(navigator, 'geolocation', {
-      configurable: true,
-      value: {
-        getCurrentPosition: (success: PositionCallback) =>
-          success({ coords, timestamp: Date.now() } as unknown as GeolocationPosition),
-      },
-    });
+    answerEveryWatch(installGeolocation(), () => coords);
   });
 
   it('shows what the API returns about the request', async () => {
@@ -426,13 +420,16 @@ describe('reviewing a request', () => {
     const save = within(dialog).getByRole('button', { name: 'Save position' });
     expect(save).toBeDisabled();
 
-    // A coarse reading cannot be saved.
+    // A coarse reading is never kept, so it cannot be saved.
     coords = { latitude: 30.05, longitude: 31.24, accuracy: 35 };
     await user.click(within(dialog).getByRole('button', { name: 'Use my current location' }));
+    expect(
+      await within(dialog).findByText(/the best reading in 30 seconds was 35 m/),
+    ).toBeInTheDocument();
     expect(save).toBeDisabled();
 
     coords = { latitude: 30.05, longitude: 31.24, accuracy: 6 };
-    await user.click(within(dialog).getByRole('button', { name: 'Capture again' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Use my current location' }));
     await waitFor(() => expect(save).toBeEnabled());
     await user.click(save);
 

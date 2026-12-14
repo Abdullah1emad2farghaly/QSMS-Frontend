@@ -113,7 +113,7 @@ export function TeacherCheckInCard({
               error={reasonError}
             />
           ) : null}
-          <GpsProblemAlert problem={gps.problem} />
+          <GpsProblemAlert problem={gps.problem} acquisition={gps.acquisition} />
           {checkIn.isError && reasonError === undefined ? (
             <Alert tone="danger">{getErrorMessage(checkIn.error)}</Alert>
           ) : null}

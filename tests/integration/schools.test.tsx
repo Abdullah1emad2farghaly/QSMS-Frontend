@@ -18,6 +18,11 @@ import {
   type FakeRequest,
   type FakeResponse,
 } from '../setup/fake-api';
+import {
+  answerEveryWatch,
+  coordsWithAccuracy,
+  installGeolocation,
+} from '../setup/fake-geolocation';
 import { assignment, GEOGRAPHY, school, schoolPage } from '../setup/school-fixtures';
 import { renderWithProviders } from '../setup/test-utils';
 
@@ -521,17 +526,7 @@ describe('school details', () => {
 
 describe('add a school', () => {
   beforeEach(() => {
-    Object.defineProperty(window, 'isSecureContext', { value: true, configurable: true });
-    Object.defineProperty(navigator, 'geolocation', {
-      configurable: true,
-      value: {
-        getCurrentPosition: (success: PositionCallback) =>
-          success({
-            coords: { latitude: 30.0444, longitude: 31.2357, accuracy: 8 },
-            timestamp: Date.now(),
-          } as unknown as GeolocationPosition),
-      },
-    });
+    answerEveryWatch(installGeolocation(), () => coordsWithAccuracy(8));
   });
 
   it('creates a PENDING school in the active organization and opens it', async () => {

@@ -8,6 +8,11 @@ import { initAuth } from '@/features/auth';
 
 import { storeSession, tokens } from '../setup/auth-fixtures';
 import { apiError, created, mockApi, ok, type FakeResponse } from '../setup/fake-api';
+import {
+  answerEveryWatch,
+  coordsWithAccuracy,
+  installGeolocation,
+} from '../setup/fake-geolocation';
 import { renderWithProviders } from '../setup/test-utils';
 
 type User = ReturnType<typeof userEvent.setup>;
@@ -258,14 +263,7 @@ describe('school submission', () => {
   let coords = { latitude: 30.0444, longitude: 31.2357, accuracy: 8 };
 
   beforeEach(() => {
-    Object.defineProperty(window, 'isSecureContext', { value: true, configurable: true });
-    Object.defineProperty(navigator, 'geolocation', {
-      configurable: true,
-      value: {
-        getCurrentPosition: (success: PositionCallback) =>
-          success({ coords, timestamp: Date.now() } as unknown as GeolocationPosition),
-      },
-    });
+    answerEveryWatch(installGeolocation(), () => coords);
   });
 
   afterEach(() => {
@@ -334,16 +332,21 @@ describe('school submission', () => {
     });
   });
 
-  it('refuses a GPS reading coarser than 20 m', async () => {
+  it('keeps no GPS reading coarser than 20 m, and says the best accuracy reached', async () => {
     const user = userEvent.setup();
-    coords = { latitude: 30.0444, longitude: 31.2357, accuracy: 45 };
+    coords = coordsWithAccuracy(45);
     const api = mockApi({ ...GEOGRAPHY, 'GET /organizations/lookup': LOOKUP });
     renderApp('/register/school');
 
     await fillSchoolSteps(user);
     await user.click(screen.getByRole('button', { name: 'Continue' }));
 
-    expect(await screen.findByText(/This reading isn’t precise enough/)).toBeInTheDocument();
+    expect(
+      await screen.findByText(
+        /the best reading in 30 seconds was 45 m, and 20 m or better is needed/,
+      ),
+    ).toBeInTheDocument();
+    expect(await screen.findByText('Capture the school’s location.')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Location' })).toBeInTheDocument();
     expect(api.callsTo('POST /schools/submissions')).toHaveLength(0);
   });

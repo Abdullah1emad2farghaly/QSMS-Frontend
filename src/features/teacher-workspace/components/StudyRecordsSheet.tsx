@@ -266,7 +266,7 @@ export function StudyRecordsSheet<TRange>({
           {tooMany ? (
             <Alert tone="warning">{t(`${kind}.save.tooMany`, { max: kit.maxRecords })}</Alert>
           ) : null}
-          <GpsProblemAlert problem={batchGps.problem} />
+          <GpsProblemAlert problem={batchGps.problem} acquisition={batchGps.acquisition} />
           {batch.isError ? <Alert tone="danger">{getErrorMessage(batch.error)}</Alert> : null}
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="text-sm font-medium" aria-live="polite">
@@ -318,6 +318,7 @@ export function StudyRecordsSheet<TRange>({
         pending={dialogBusy}
         error={dialog?.kind === 'correct' ? correct.error : single.error}
         gpsProblem={dialogGps.problem}
+        gpsAcquisition={dialogGps.acquisition}
         onSubmit={(range, reason) => {
           const current = dialog;
           if (!current) return;

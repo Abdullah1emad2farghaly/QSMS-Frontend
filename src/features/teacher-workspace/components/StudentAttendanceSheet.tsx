@@ -242,7 +242,7 @@ export function StudentAttendanceSheet({
               {t('attendance.save.tooMany', { max: MAX_ATTENDANCE_RECORDS })}
             </Alert>
           ) : null}
-          <GpsProblemAlert problem={gps.problem} />
+          <GpsProblemAlert problem={gps.problem} acquisition={gps.acquisition} />
           {record.isError ? <Alert tone="danger">{getErrorMessage(record.error)}</Alert> : null}
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="text-sm font-medium" aria-live="polite">

@@ -1832,3 +1832,29 @@ then a Parent's `GET /exams/students/{id}` gives `result: null` for an EXAMINED 
 **Session window.** Since 0.82.0 the API accepts a session's records until 30 minutes after its scheduled
 end (it said "until it ends" before). The Teacher area still writes only while a session is OPEN or
 IN_PROGRESS, so this grace period is not offered there yet (see the open question in the delivery notes).
+
+## 52. Smart GPS Guards: the location is watched until it is precise enough
+
+`useGeolocation` (public-creation; used by `GpsField` and, through `useGpsAction`, by every Smart Guard
+action of the Teacher area) no longer takes ONE reading with `getCurrentPosition`. A device idle for hours
+often answers first with a coarse fix, so `locate()` starts `watchPosition` (`enableHighAccuracy: true`,
+`maximumAge: 0`, `timeout` 30 s) and follows the readings:
+
+- the most precise reading is kept, and never replaced by a less precise one;
+- as soon as it is within `MAX_GPS_ACCURACY_METERS` (20 m, unchanged) it is handed over, in the same
+  `Gps` shape as before (`latitude`, `longitude`, `accuracyMeters`), and the watch stops;
+- after 30 seconds (`GPS_ACQUISITION_TIMEOUT_MS`) without such a reading the watch stops with
+  `inaccurate` (with the best accuracy reached) or `timeout` (no reading at all). An imprecise reading is
+  never handed over or sent; the user tries again from the same screen.
+
+Errors: `denied` (permission refused; when the Permissions API already says "denied", no watch starts and
+no prompt is shown), `unavailable` (no position at all: location services off or no signal; after a first
+reading a passing loss of signal only waits for the window to end), `timeout`, `inaccurate`, plus
+`unsupported` and `insecure` as before. One acquisition at a time: `locate()` returns false while one runs.
+Every watch and its timer are cleared on success, failure, timeout, `cancel()` and unmount, and callbacks
+of a finished acquisition are ignored.
+
+While acquiring, `GpsAcquisitionStatus` shows the progress: waiting for the first reading, then the best
+accuracy so far against the 20 m needed (with a bar), and "Stop". `GpsProblemAlert` shows it for the
+Teacher's actions (`acquisition` from `useGpsAction`) and the reason afterwards. Tests fake the device with
+`tests/setup/fake-geolocation.ts` (`installGeolocation`, `answerEveryWatch`); the API contract is unchanged.

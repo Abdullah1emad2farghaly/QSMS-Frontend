@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -9,6 +9,14 @@ import { changeLanguage } from '@/lib/i18n';
 
 import { storeSession } from '../setup/auth-fixtures';
 import { apiError, mockApi, ok } from '../setup/fake-api';
+import {
+  answerEveryWatch,
+  coordsWithAccuracy,
+  installGeolocation,
+  type FakeCoords,
+  type FakeGeolocation,
+  type FakeGeolocationError,
+} from '../setup/fake-geolocation';
 import {
   attendanceRecord,
   batchResult,
@@ -31,36 +39,21 @@ import { renderWithProviders } from '../setup/test-utils';
 
 const PAGE = '/teacher/groups/group-fajr/sessions/session-fajr';
 const READING = { latitude: 30.0444, longitude: 31.2357, accuracyMeters: 8 };
-type Coords = { latitude: number; longitude: number; accuracy: number };
 
-let position: Coords | 'denied' = { latitude: 30.0444, longitude: 31.2357, accuracy: 8 };
+let position: FakeCoords | FakeGeolocationError = coordsWithAccuracy(8);
+let geo: FakeGeolocation;
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime(TEACHER_NOW);
-  Object.defineProperty(window, 'isSecureContext', { value: true, configurable: true });
-  Object.defineProperty(navigator, 'geolocation', {
-    configurable: true,
-    value: {
-      getCurrentPosition: (success: PositionCallback, failure: PositionErrorCallback) => {
-        if (position === 'denied') {
-          failure({
-            code: 1,
-            PERMISSION_DENIED: 1,
-            POSITION_UNAVAILABLE: 2,
-            TIMEOUT: 3,
-          } as GeolocationPositionError);
-          return;
-        }
-        success({ coords: position, timestamp: Date.now() } as unknown as GeolocationPosition);
-      },
-    },
-  });
+  // Every watch is answered at once with `position` (a reading, or an error).
+  geo = installGeolocation();
+  answerEveryWatch(geo, () => position);
 });
 
 afterEach(() => {
   vi.useRealTimers();
-  position = { latitude: 30.0444, longitude: 31.2357, accuracy: 8 };
+  position = coordsWithAccuracy(8);
 });
 
 function renderPage(overrides: Parameters<typeof teacherAttendanceApi>[0] = {}) {
@@ -268,9 +261,9 @@ describe('student attendance', () => {
     });
   });
 
-  it('does not send a reading less precise than 20 m, and says so', async () => {
+  it('sends no reading less precise than 20 m, and says the best accuracy reached', async () => {
     const user = userEvent.setup();
-    position = { latitude: 30.0444, longitude: 31.2357, accuracy: 35 };
+    position = coordsWithAccuracy(35);
     const api = renderPage();
     const students = within(await attendanceRegion()).getByRole('region', { name: 'Students' });
     await user.click(
@@ -284,16 +277,64 @@ describe('student attendance', () => {
 
     expect(
       await within(students).findByText(
-        /This reading isn’t precise enough \(it must be 20 m or better\)/,
+        /the best reading in 30 seconds was 35 m, and 20 m or better is needed/,
       ),
     ).toBeInTheDocument();
     expect(api.callsTo('POST /attendance/sessions/session-fajr/students')).toHaveLength(0);
     expect(within(students).getByText('1 change not saved')).toBeInTheDocument();
+    expect(geo.active).toBe(0);
+  });
+
+  it('shows the accuracy improving, sends the first reading within 20 m, then stops watching', async () => {
+    const user = userEvent.setup();
+    geo.onWatch = null; // This test plays the device itself.
+    const api = renderPage();
+    const you = within(await attendanceRegion()).getByRole('region', { name: 'Your attendance' });
+    await user.click(within(you).getByRole('button', { name: 'Check in' }));
+
+    expect(await within(you).findByText(/Waiting for the first GPS reading/)).toBeInTheDocument();
+    await waitFor(() => expect(geo.active).toBe(1));
+    act(() => geo.emit(coordsWithAccuracy(64)));
+    expect(await within(you).findByText(/Best accuracy so far: 64 m/)).toBeInTheDocument();
+    act(() => geo.emit(coordsWithAccuracy(27)));
+    expect(await within(you).findByText(/Best accuracy so far: 27 m/)).toBeInTheDocument();
+    // Another tap while acquiring starts no second watch.
+    expect(within(you).getByRole('button', { name: 'Check in' })).toBeDisabled();
+    act(() => geo.emit(coordsWithAccuracy(9)));
+
+    await waitFor(() =>
+      expect(api.callsTo('POST /attendance/sessions/session-fajr/teacher/check-in')).toHaveLength(
+        1,
+      ),
+    );
+    expect(api.callsTo('POST /attendance/sessions/session-fajr/teacher/check-in')[0]?.body).toEqual(
+      { gps: { latitude: 30.0444, longitude: 31.2357, accuracyMeters: 9 } },
+    );
+    expect(geo.watchPosition).toHaveBeenCalledTimes(1);
+    expect(geo.active).toBe(0);
+    expect(within(you).queryByText(/Best accuracy so far/)).not.toBeInTheDocument();
+  });
+
+  it('stops acquiring on "Stop", sending nothing', async () => {
+    const user = userEvent.setup();
+    geo.onWatch = null;
+    const api = renderPage();
+    const you = within(await attendanceRegion()).getByRole('region', { name: 'Your attendance' });
+    await user.click(within(you).getByRole('button', { name: 'Check in' }));
+    await waitFor(() => expect(geo.active).toBe(1));
+    act(() => geo.emit(coordsWithAccuracy(48)));
+
+    await user.click(await within(you).findByRole('button', { name: 'Stop' }));
+    expect(geo.active).toBe(0);
+    expect(within(you).queryByText(/Best accuracy so far/)).not.toBeInTheDocument();
+    expect(within(you).getByRole('button', { name: 'Check in' })).toBeEnabled();
+    act(() => geo.emit(coordsWithAccuracy(5)));
+    expect(api.callsTo('POST /attendance/sessions/session-fajr/teacher/check-in')).toHaveLength(0);
   });
 
   it('explains a blocked location and sends nothing', async () => {
     const user = userEvent.setup();
-    position = 'denied';
+    position = 'PERMISSION_DENIED';
     const api = renderPage();
     const you = within(await attendanceRegion()).getByRole('region', { name: 'Your attendance' });
     await user.click(within(you).getByRole('button', { name: 'Check in' }));
