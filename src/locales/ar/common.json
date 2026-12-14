@@ -208,6 +208,7 @@
       "QURAN_RANGE_AMOUNT_INVALID": "أدخل مقدارًا صحيحًا من 1 فأكثر.",
       "QURAN_RANGE_START_INVALID": "نقطة البداية المختارة غير موجودة في المصحف.",
       "QURAN_RANGE_EXCEEDS_QURAN": "هذا المقطع يتجاوز نهاية المصحف. اختر مقدارًا أصغر.",
+      "RECITATION_NOTHING_TO_SAVE": "أضف تسجيلًا واحدًا على الأقل للحفظ أو المراجعة، ثم احفظ.",
       "REVISION_READ_NOT_ALLOWED": "لا يمكنك الاطلاع على مراجعة هذه الجلسة.",
       "REVISION_NOT_SESSION_TEACHER": "لا يقوم بهذا إلا المعلم المسند إلى هذه الجلسة.",
       "REVISION_RANGE_REQUIRED": "أدخل المقطع.",

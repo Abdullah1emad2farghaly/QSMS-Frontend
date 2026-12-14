@@ -80,7 +80,9 @@ test.describe('public screens', () => {
 test.describe('sign in', () => {
   test('signs in and lands on the account page', async ({ page }) => {
     await mockApi(page, { 'POST /auth/login': ok(authTokens()) });
+    // From the landing page, as a visitor would.
     await page.goto('/');
+    await page.getByRole('banner').getByRole('link', { name: 'Sign in' }).click();
     await expect(page).toHaveURL(/\/login/);
 
     await page.getByLabel('Phone number').fill('01001234567');

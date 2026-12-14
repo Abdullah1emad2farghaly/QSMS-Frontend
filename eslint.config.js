@@ -26,7 +26,14 @@ const FEATURES = {
   message: 'Shared code must not depend on features.',
 };
 const INFRASTRUCTURE = {
-  group: ['axios', '@/lib/axios', '@/lib/axios/*', '@/services', '@/services/*', '@tanstack/react-query'],
+  group: [
+    'axios',
+    '@/lib/axios',
+    '@/lib/axios/*',
+    '@/services',
+    '@/services/*',
+    '@tanstack/react-query',
+  ],
   message: 'UI primitives stay presentational: no HTTP, services or server state.',
 };
 

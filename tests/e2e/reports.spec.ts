@@ -104,6 +104,27 @@ const answers: Record<string, { data: unknown; meta?: unknown }> = {
         schoolId: '0d3c3d6e-3d1a-4b55-9d39-2b5f1b9e7a10',
         schoolName: 'Dar Al Arqam Quran School for Girls of Nasr City',
         timestamp: '2026-11-29T09:30:00.000Z',
+        // 0.84.0: readable fields, in the request's language (long values must wrap).
+        eventType: 'SchoolApproved',
+        language: 'en',
+        actionLabel: 'Approved',
+        moduleLabel: 'Schools',
+        entityTypeLabel: 'School',
+        description:
+          'Mariam Adel Hassan Abdel Fattah approved the school Dar Al Arqam Quran School for Girls of Nasr City.',
+        beforeDetails: [
+          { field: 'status', label: 'Status', value: 'PENDING', displayValue: 'Pending review' },
+          {
+            field: 'note',
+            label: 'Note',
+            value: 'A long value that must wrap inside the dialog rather than scroll sideways',
+            displayValue:
+              'A long value that must wrap inside the dialog rather than scroll sideways',
+          },
+        ],
+        afterDetails: [
+          { field: 'status', label: 'Status', value: 'APPROVED', displayValue: 'Approved' },
+        ],
       },
     ],
     meta: { page: 1, pageSize: 20, total: 1, totalPages: 1 },
@@ -187,12 +208,17 @@ test('lists the activity log and opens an entry without breaking the layout', as
   await page.goto('/org/activity-log');
 
   await expect(page.getByRole('heading', { level: 1, name: 'Activity log' })).toBeVisible();
-  await expect(page.getByText('Mariam Adel Hassan Abdel Fattah')).toBeVisible();
+  await expect(page.getByText('Mariam Adel Hassan Abdel Fattah', { exact: true })).toBeVisible();
   await expectNoHorizontalOverflow(page);
 
   // The whole row (or card on small screens) opens the entry.
-  await page.getByText('Mariam Adel Hassan Abdel Fattah').click();
+  await page.getByText('Mariam Adel Hassan Abdel Fattah', { exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Activity details' });
+  await expect(dialog.getByRole('table', { name: 'Changes' })).toBeVisible();
+  await expect(dialog.getByText('Changed: 2 of 2')).toBeVisible();
+  await expectNoHorizontalOverflow(page);
+
+  await dialog.getByRole('button', { name: 'Technical details' }).click();
   await expect(dialog.getByText('10.0.0.8')).toBeVisible();
   await expectNoHorizontalOverflow(page);
 });

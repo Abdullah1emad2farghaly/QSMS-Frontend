@@ -35,7 +35,7 @@
     "when": "When",
     "actor": "By",
     "action": "Action",
-    "entity": "Record"
+    "event": "What happened"
   },
   "filters": {
     "label": "Activity filters",
@@ -70,6 +70,21 @@
     "organization": "Organization",
     "school": "School",
     "entityKey": "Stored type",
-    "notAvailable": "Not available"
+    "notAvailable": "Not available",
+    "changes": "Changes",
+    "changesSummary": "Changed: {{changed}} of {{total}}",
+    "recorded": "Recorded values",
+    "previous": "Previous values",
+    "field": "Field",
+    "value": "Value",
+    "changed": "Changed",
+    "unchanged": "Unchanged",
+    "notRecorded": "Not recorded",
+    "noChanges": "No values were recorded for this entry.",
+    "technical": "Technical details",
+    "eventType": "Event",
+    "moduleKey": "Stored area",
+    "rawBefore": "Before, as stored",
+    "rawAfter": "After, as stored"
   }
 }

@@ -19,15 +19,11 @@ export const DASHBOARD_PREVIEW_SIZE = { requests: 5, activity: 6 } as const;
 export const dashboardApi = {
   /** `GET /organizations/{id}/dashboard`: school counts per status + pending requests. */
   counts: (organizationId: string) =>
-    api.get<OrganizationDashboard>(
-      `/organizations/${encodeURIComponent(organizationId)}/dashboard`,
-    ),
+    api.get<OrganizationDashboard>(`/organizations/${encodeURIComponent(organizationId)}/dashboard`),
 
   /** `GET /organizations/{id}/statistics`: active schools, groups and students. */
   statistics: (organizationId: string) =>
-    api.get<OrganizationStatistics>(
-      `/organizations/${encodeURIComponent(organizationId)}/statistics`,
-    ),
+    api.get<OrganizationStatistics>(`/organizations/${encodeURIComponent(organizationId)}/statistics`),
 
   /** `GET /schools?filter[status]=PENDING`: the newest requests awaiting a decision. */
   pendingRequests: () =>
@@ -39,13 +35,17 @@ export const dashboardApi = {
       },
     }),
 
-  /** `GET /audit-logs`: the newest records of the active organization. */
-  recentActivity: (organizationId: string) =>
+  /**
+   * `GET /audit-logs`: the newest records of the active organization, their
+   * sentences written in `language` (sent as `Accept-Language`, 0.84.0).
+   */
+  recentActivity: (organizationId: string, language: string) =>
     api.getPage<AuditRecord>('/audit-logs', {
       params: {
         'filter[organizationId]': organizationId,
         sort: '-timestamp',
         pageSize: String(DASHBOARD_PREVIEW_SIZE.activity),
       },
+      headers: { 'Accept-Language': language },
     }),
 };

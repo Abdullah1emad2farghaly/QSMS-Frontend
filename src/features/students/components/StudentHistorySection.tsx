@@ -54,7 +54,7 @@ function Entry({
   return (
     <li className="relative flex gap-4 ps-5 pe-5 pb-6 last:pb-5">
       {last ? null : (
-        <span aria-hidden className="absolute top-9 bottom-0 start-9 w-px bg-border" />
+        <span aria-hidden className="absolute start-9 top-9 bottom-0 w-px bg-border" />
       )}
       <span
         aria-hidden

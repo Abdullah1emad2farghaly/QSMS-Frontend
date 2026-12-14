@@ -11,8 +11,9 @@ export const academicKeys = {
     ['academics', schoolId, 'session', sessionId] as const,
   sessionAttendance: (schoolId: string, sessionId: string) =>
     ['academics', schoolId, 'session', sessionId, 'attendance'] as const,
-  sessionStudy: (schoolId: string, sessionId: string, kind: StudyKind) =>
-    ['academics', schoolId, 'session', sessionId, kind] as const,
+  /** `GET /recitation/sessions/{id}`: memorization and revision, read once for both. */
+  sessionRecitation: (schoolId: string, sessionId: string) =>
+    ['academics', schoolId, 'session', sessionId, 'recitation'] as const,
   sessionEvaluations: (schoolId: string, sessionId: string) =>
     ['academics', schoolId, 'session', sessionId, 'evaluations'] as const,
   student: (schoolId: string, studentId: string) =>

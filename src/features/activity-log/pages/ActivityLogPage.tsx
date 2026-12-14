@@ -29,7 +29,12 @@ import { formatDateTime, formatRelativeTime } from '@/lib/utils/format-date';
 import { formatNumber } from '@/lib/utils/format-number';
 
 import { toActivityQuery } from '../api/activity.api';
-import { ActionBadge, ActorName, EntityTypeLabel } from '../components/ActivityLabels';
+import {
+  ActionBadge,
+  ActivitySentence,
+  ActorName,
+  EntityTypeLabel,
+} from '../components/ActivityLabels';
 import { ActivityRecordDialog } from '../components/ActivityRecordDialog';
 import { useActivityLog } from '../hooks/useActivity';
 import {
@@ -126,25 +131,25 @@ export default function ActivityLogPage() {
       {
         id: 'action',
         header: t('columns.action'),
-        cell: ({ row }) => <ActionBadge action={row.original.action} />,
+        cell: ({ row }) => <ActionBadge record={row.original} />,
       },
       {
-        id: 'entity',
-        header: t('columns.entity'),
-        // The API's names (0.74.0); a missing name is left out, never replaced by the id.
+        id: 'event',
+        header: t('columns.event'),
+        // The API's own sentence (0.84.0), with names; then the record type and the school.
         cell: ({ row }) => (
-          <div className="min-w-0 space-y-0.5">
-            <p className="font-medium">
-              <EntityTypeLabel record={row.original} />
+          <div className="min-w-0 max-w-prose space-y-1">
+            <p>
+              <ActivitySentence record={row.original} />
             </p>
-            {row.original.entityName ? (
-              <p className="break-words">{row.original.entityName}</p>
-            ) : null}
-            {row.original.schoolName ? (
-              <p className="text-xs text-muted-foreground">
-                {t('details.inSchool', { school: row.original.schoolName })}
-              </p>
-            ) : null}
+            <p className="flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-muted-foreground">
+              <span>
+                <EntityTypeLabel record={row.original} />
+              </span>
+              {row.original.schoolName ? (
+                <span>{t('details.inSchool', { school: row.original.schoolName })}</span>
+              ) : null}
+            </p>
           </div>
         ),
       },

@@ -4,7 +4,8 @@ The single web application for every QSMS role. It is a React + TypeScript singl
 organized as a **feature-based modular monolith**. It supports English and Arabic (LTR and RTL),
 light and dark themes, and is built mobile-first.
 
-> **Status:** foundation + **Authentication** and **Public creation** (organization registration,
+> **Status:** foundation + the **brand identity** and the public **landing page** at `/` (see
+> [BRAND.md](./BRAND.md)) + **Authentication** and **Public creation** (organization registration,
 > school submission) + the **app shell with role/entity switching**, the Organization Manager's
 > **dashboard**, **schools**, **school requests**, **school and region managers**, **reports**,
 > **activity log** and organization profile, and the School Manager's **area and school dashboard**
@@ -55,6 +56,14 @@ cp .env.example .env.local      # then adjust values
 npm run test:e2e:install        # once: downloads the Playwright browser
 ```
 
+The landing page shows real Madinah Mushaf pages and a recitation by Sheikh Abdul Basit. Install
+them once (10 page images and one ayah file, with their sources in `public/mushaf/manifest.json`)
+and commit them:
+
+```bash
+npm run assets:landing
+```
+
 The Mushaf reader uses the King Fahd Complex's Uthmanic Hafs font, which is not on npm: put it in
 `public/fonts/` as described in [public/fonts/README.md](./public/fonts/README.md). Without it the
 reader falls back to other Arabic fonts.
@@ -65,15 +74,17 @@ Variables are read from `.env`, `.env.local`, `.env.[mode]` and `.env.[mode].loc
 ([Vite env files](https://vite.dev/guide/env-and-mode)). Only `VITE_*` variables reach the
 browser, and **everything in them is public**, so never put secrets in them.
 
-| Variable                     | Required | Default      | Description                                    |
-| ---------------------------- | -------- | ------------ | ---------------------------------------------- |
-| `VITE_API_BASE_URL`          | yes      | none         | API base URL **including `/api/v1`**           |
-| `VITE_APP_NAME`              | no       | `QSMS`       | Application display name                       |
-| `VITE_API_TIMEOUT_MS`        | no       | `15000`      | Request timeout in milliseconds                |
-| `VITE_DEFAULT_LANGUAGE`      | no       | `en`         | Language before the user picks one (`en`/`ar`) |
-| `VITE_ENABLE_QUERY_DEVTOOLS` | no       | `false`      | TanStack Query Devtools (development only)     |
-| `VITE_REALTIME_ENABLED`      | no       | `true`       | Live notifications over Socket.IO              |
-| `VITE_SOCKET_IO_PATH`        | no       | `/socket.io` | Socket.IO path on the API's origin             |
+| Variable                     | Required | Default                                          | Description                                                                                                              |
+| ---------------------------- | -------- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
+| `VITE_API_BASE_URL`          | yes      | none                                             | API base URL **including `/api/v1`**                                                                                     |
+| `VITE_APP_NAME`              | no       | `QSMS`                                           | Application display name                                                                                                 |
+| `VITE_API_TIMEOUT_MS`        | no       | `15000`                                          | Request timeout in milliseconds                                                                                          |
+| `VITE_DEFAULT_LANGUAGE`      | no       | `en`                                             | Language before the user picks one (`en`/`ar`)                                                                           |
+| `VITE_ENABLE_QUERY_DEVTOOLS` | no       | `false`                                          | TanStack Query Devtools (development only)                                                                               |
+| `VITE_REALTIME_ENABLED`      | no       | `true`                                           | Live notifications over Socket.IO                                                                                        |
+| `VITE_SOCKET_IO_PATH`        | no       | `/socket.io`                                     | Socket.IO path on the API's origin                                                                                       |
+| `VITE_RECITATION_URL`        | no       | `/audio/al-baqarah-121-abdul-basit-murattal.mp3` | Landing page recitation (Abdul Basit, 2:121); a path or an https URL; empty turns it off (ARCHITECTURE §53 on licensing) |
+| `VITE_MUSHAF_PAGES_URL`      | no       | `/mushaf/pages/{page}.webp`                      | Madinah Mushaf page images for the landing page; `{page}` → `019`; empty keeps the Mushaf closed                         |
 
 Variables are validated at startup by `src/lib/env/env.ts`. A missing or invalid value
 fails fast with one error that lists every problem. Application code reads
@@ -95,6 +106,7 @@ configuration only through `import { env } from '@/lib/env'`.
 | `npm run test:watch`               | Vitest in watch mode                                   |
 | `npm run test:e2e`                 | Playwright end-to-end tests against a production build |
 | `npm run feature:create -- <name>` | Scaffold a new feature module                          |
+| `npm run assets:landing`           | Install the landing page's Mushaf pages and recitation |
 | `npm run validate`                 | typecheck, lint, format check, tests, build (CI gate)  |
 
 ## Windows note
@@ -109,8 +121,10 @@ general: ask IT for an exception for the project folder or develop in WSL2.
 ```text
 src/
   app/          composition: providers, router, layouts, app config
-  features/     auth, reference-data, public-creation, organizations, schools, region-managers,
-                reports, activity-log (one folder per business module)
+  features/     one folder per business module: landing, auth, reference-data, public-creation,
+                organizations, schools, region-managers, reports, activity-log, students, parents,
+                teachers, groups, quran, academics, exams, billing, school-reports, excel-import,
+                school-activity, teacher-workspace, parent-portal, notifications
   components/   shared UI: ui/ (primitives), shared/, feedback/
   lib/          infrastructure: axios, query, env, i18n, theme, forms, router, utils
   hooks/ stores/ services/ types/ utils/ constants/   shared, cross-feature code only

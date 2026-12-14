@@ -18,9 +18,15 @@ import {
   GROUP_FAJR,
   mySession,
   quranRange,
+  RECITATION,
+  RECITATION_ASSIGNMENTS,
+  RECITATION_RECORDS,
+  recitationAssignments,
+  recitationBatch,
   SESSION_FAJR_NOW,
   SHARED_SCHEDULED,
   sessionMemorization,
+  sessionRecitation,
   studyAssignment,
   studyRecord,
   teacherMemorizationApi,
@@ -70,7 +76,8 @@ async function memorizationRegion() {
   return region;
 }
 
-const RECORDS = 'POST /memorization/sessions/session-fajr/records';
+/** Memorization is recorded through the session's recitation (its memorization part only). */
+const RECORDS = RECITATION_RECORDS;
 
 describe('memorization records', () => {
   it('saves the students who recited the assignment together, with one GPS reading', async () => {
@@ -82,11 +89,22 @@ describe('memorization records', () => {
       matchesAssignment: true,
     });
     const api = renderPage({
-      'GET /memorization/sessions/session-fajr': [
-        ok(sessionMemorization({ scheduled: [SHARED_SCHEDULED] })),
-        ok(sessionMemorization({ scheduled: [SHARED_SCHEDULED], records: [omarRecord] })),
+      [RECITATION]: [
+        ok(
+          sessionRecitation({
+            memorization: sessionMemorization({ scheduled: [SHARED_SCHEDULED] }),
+          }),
+        ),
+        ok(
+          sessionRecitation({
+            memorization: sessionMemorization({
+              scheduled: [SHARED_SCHEDULED],
+              records: [omarRecord],
+            }),
+          }),
+        ),
       ],
-      [RECORDS]: ok({ sessionId: 'session-fajr', results: [omarRecord] }),
+      [RECORDS]: ok(recitationBatch('memorization', [omarRecord])),
     });
     const region = await memorizationRegion();
 
@@ -110,7 +128,7 @@ describe('memorization records', () => {
     expect(await screen.findByText('Memorization saved: 1 record.')).toBeInTheDocument();
     expect(api.callsTo(RECORDS)[0]?.body).toEqual({
       gps: READING,
-      records: [
+      memorization: [
         {
           studentId: 'student-omar',
           range: { start: { surah: 78, ayah: 1 }, unit: 'AYAHS', amount: 5, direction: 'FORWARD' },
@@ -129,12 +147,11 @@ describe('memorization records', () => {
   it('records another range from a form that starts from the assignment', async () => {
     const user = userEvent.setup();
     const api = renderPage({
-      [RECORDS]: ok({
-        sessionId: 'session-fajr',
-        results: [
+      [RECORDS]: ok(
+        recitationBatch('memorization', [
           studyRecord({ id: 'r', studentId: 'student-yusuf', range: quranRange(78, 1, 3) }),
-        ],
-      }),
+        ]),
+      ),
     });
     const region = await memorizationRegion();
 
@@ -162,7 +179,7 @@ describe('memorization records', () => {
     );
     expect(api.callsTo(RECORDS)[0]?.body).toEqual({
       gps: READING,
-      records: [
+      memorization: [
         {
           studentId: 'student-yusuf',
           range: { start: { surah: 78, ayah: 1 }, unit: 'AYAHS', amount: 3, direction: 'FORWARD' },
@@ -185,8 +202,10 @@ describe('memorization records', () => {
       matchesAssignment: false,
     });
     const api = renderPage({
-      'GET /memorization/sessions/session-fajr': ok(
-        sessionMemorization({ scheduled: [SHARED_SCHEDULED], records: [record] }),
+      [RECITATION]: ok(
+        sessionRecitation({
+          memorization: sessionMemorization({ scheduled: [SHARED_SCHEDULED], records: [record] }),
+        }),
       ),
       'PUT /memorization/records/record-omar': ok({ outcome, record }),
     });
@@ -237,11 +256,13 @@ describe('the next session’s assignment', () => {
     const user = userEvent.setup();
     const api = renderPage({
       'GET /sessions/session-fajr': IN_PROGRESS,
-      'POST /memorization/sessions/session-fajr/assignments': {
+      [RECITATION_ASSIGNMENTS]: {
         status: 201,
         body: {
           success: true,
-          data: studyAssignment({ id: 'next', definedInSessionId: 'session-fajr' }),
+          data: recitationAssignments('memorization', [
+            studyAssignment({ id: 'next', definedInSessionId: 'session-fajr' }),
+          ]),
         },
       },
     });
@@ -260,9 +281,13 @@ describe('the next session’s assignment', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Set the assignment' }));
 
     expect(await screen.findByText('The assignment is saved.')).toBeInTheDocument();
-    const call = api.callsTo('POST /memorization/sessions/session-fajr/assignments')[0];
+    const call = api.callsTo(RECITATION_ASSIGNMENTS)[0];
     expect(call?.body).toEqual({
-      range: { start: { surah: 78, ayah: 6 }, unit: 'AYAHS', amount: 10, direction: 'FORWARD' },
+      memorization: [
+        {
+          range: { start: { surah: 78, ayah: 6 }, unit: 'AYAHS', amount: 10, direction: 'FORWARD' },
+        },
+      ],
     });
   });
 
@@ -275,8 +300,10 @@ describe('the next session’s assignment', () => {
     });
     const api = renderPage({
       'GET /sessions/session-fajr': IN_PROGRESS,
-      'GET /memorization/sessions/session-fajr': ok(
-        sessionMemorization({ scheduled: [SHARED_SCHEDULED], defined: [active] }),
+      [RECITATION]: ok(
+        sessionRecitation({
+          memorization: sessionMemorization({ scheduled: [SHARED_SCHEDULED], defined: [active] }),
+        }),
       ),
       'PUT /memorization/assignments/next': ok(active),
       'POST /memorization/assignments/next/cancel': ok({ ...active, status: 'CANCELLED' }),
@@ -315,11 +342,10 @@ describe('the next session’s assignment', () => {
     const api = renderPage({
       'GET /groups/group-fajr': ok({ ...GROUP_FAJR, learningMode: 'INDIVIDUAL' }),
       'GET /sessions/session-fajr': IN_PROGRESS,
-      'GET /memorization/sessions/session-fajr': ok(sessionMemorization({ scheduled: [own] })),
-      'POST /memorization/sessions/session-fajr/assignments': apiError(
-        422,
-        'MEMORIZATION_REPEAT_REQUIRED',
+      [RECITATION]: ok(
+        sessionRecitation({ memorization: sessionMemorization({ scheduled: [own] }) }),
       ),
+      [RECITATION_ASSIGNMENTS]: apiError(422, 'MEMORIZATION_REPEAT_REQUIRED'),
     });
     const next = within(await memorizationRegion()).getByRole('region', {
       name: 'Set for the next session',
@@ -347,9 +373,13 @@ describe('the next session’s assignment', () => {
         'This student did not recite the assignment: the next assignment must repeat it in full.',
       ),
     ).toBeInTheDocument();
-    expect(api.callsTo('POST /memorization/sessions/session-fajr/assignments')[0]?.body).toEqual({
-      studentId: 'student-omar',
-      range: { start: { surah: 67, ayah: 1 }, unit: 'AYAHS', amount: 4, direction: 'FORWARD' },
+    expect(api.callsTo(RECITATION_ASSIGNMENTS)[0]?.body).toEqual({
+      memorization: [
+        {
+          studentId: 'student-omar',
+          range: { start: { surah: 67, ayah: 1 }, unit: 'AYAHS', amount: 4, direction: 'FORWARD' },
+        },
+      ],
     });
   });
 
@@ -371,10 +401,12 @@ describe('memorization outside the window', () => {
   it('a completed session shows its memorization read only', async () => {
     renderPage({
       'GET /sessions/session-fajr': ok(mySession({ ...SESSION_FAJR_NOW, status: 'COMPLETED' })),
-      'GET /memorization/sessions/session-fajr': ok(
-        sessionMemorization({
-          scheduled: [SHARED_SCHEDULED],
-          records: [studyRecord({ id: 'r', studentId: 'student-omar', matchesAssignment: true })],
+      [RECITATION]: ok(
+        sessionRecitation({
+          memorization: sessionMemorization({
+            scheduled: [SHARED_SCHEDULED],
+            records: [studyRecord({ id: 'r', studentId: 'student-omar', matchesAssignment: true })],
+          }),
         }),
       ),
     });
@@ -400,7 +432,7 @@ describe('memorization outside the window', () => {
         'Only the teacher assigned to this session records its memorization.',
       ),
     ).toBeInTheDocument();
-    expect(api.callsTo('GET /memorization/sessions/session-fajr')).toHaveLength(0);
+    expect(api.callsTo(RECITATION)).toHaveLength(0);
   });
 
   it('opens on attendance by default and does not read the memorization until its tab is chosen', async () => {
@@ -414,7 +446,7 @@ describe('memorization outside the window', () => {
     renderWithProviders(<RouterProvider router={router} />);
 
     expect(await screen.findByRole('region', { name: 'Attendance' })).toBeInTheDocument();
-    expect(api.callsTo('GET /memorization/sessions/session-fajr')).toHaveLength(0);
+    expect(api.callsTo(RECITATION)).toHaveLength(0);
     await user.click(screen.getByRole('tab', { name: 'Memorization' }));
     expect(await screen.findByRole('region', { name: 'Memorization' })).toBeInTheDocument();
     expect(router.state.location.search).toBe('?tab=memorization');

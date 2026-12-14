@@ -83,4 +83,10 @@ export interface AuditRecord {
   organizationId: string | null;
   schoolId: string | null;
   timestamp: string;
+  /** 0.84.0: the language of the readable fields (the request's `Accept-Language`). */
+  language: 'ar' | 'en';
+  /** 0.84.0: `action` in the response language. */
+  actionLabel: string;
+  /** 0.84.0: one sentence, who did what to whom, with names, in the response language. */
+  description: string;
 }

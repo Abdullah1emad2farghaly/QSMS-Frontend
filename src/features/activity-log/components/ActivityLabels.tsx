@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 
 import { Badge } from '@/components/ui';
+import { cn } from '@/lib/utils/cn';
 
 import { AUDIT_ACTIONS, type AuditAction, type AuditRecord } from '../types/activity.types';
 
@@ -17,11 +18,22 @@ const TONE: Partial<Record<AuditAction, 'success' | 'warning' | 'primary'>> = {
   DEACTIVATE: 'warning',
 };
 
-/** The action's name; an action this build does not know is shown exactly as recorded. */
-export function ActionBadge({ action }: { action: string }) {
-  const { t } = useTranslation('activity');
-  if (!isKnownAction(action)) return <Badge>{action}</Badge>;
-  return <Badge tone={TONE[action] ?? 'neutral'}>{t(`actions.${action}`)}</Badge>;
+/**
+ * The action as the API names it in the response language (`actionLabel`,
+ * 0.84.0); its tone comes from the stable `action`. An action this build does
+ * not know keeps a neutral tone.
+ */
+export function ActionBadge({
+  record,
+}: {
+  record: Pick<AuditRecord, 'action' | 'actionLabel' | 'language'>;
+}) {
+  const tone = isKnownAction(record.action) ? (TONE[record.action] ?? 'neutral') : 'neutral';
+  return (
+    <Badge tone={tone}>
+      <span lang={record.language}>{record.actionLabel}</span>
+    </Badge>
+  );
 }
 
 /** Who did it: the current name, "System" for a system event, never a guessed name. */
@@ -35,19 +47,42 @@ export function ActorName({ record }: { record: Pick<AuditRecord, 'actorName' | 
   );
 }
 
-/** The record type in the UI language, from the API's `{ ar, en }` labels; the stored machine value only when the API has no label. */
+/**
+ * The record type: the API's label in the response language (0.84.0), else its
+ * `{ ar, en }` label in the interface language (0.74.0), else the stored
+ * machine value for a type the API does not know.
+ */
 export function EntityTypeLabel({
   record,
 }: {
-  record: Pick<AuditRecord, 'entityType' | 'entityTypeName'>;
+  record: Pick<AuditRecord, 'entityType' | 'entityTypeName' | 'entityTypeLabel' | 'language'>;
 }) {
   const { i18n } = useTranslation();
   const language = i18n.resolvedLanguage ?? i18n.language;
+  if (record.entityTypeLabel) return <span lang={record.language}>{record.entityTypeLabel}</span>;
   if (record.entityTypeName)
     return <>{language.startsWith('ar') ? record.entityTypeName.ar : record.entityTypeName.en}</>;
   return (
     <bdi dir="ltr" className="font-mono text-xs">
       {record.entityType}
     </bdi>
+  );
+}
+
+/**
+ * What happened, in one sentence written by the API (0.84.0): who did what to
+ * which record, with names. Marked with the language it was written in.
+ */
+export function ActivitySentence({
+  record,
+  className,
+}: {
+  record: Pick<AuditRecord, 'description' | 'language'>;
+  className?: string;
+}) {
+  return (
+    <span lang={record.language} className={cn('text-pretty break-words', className)}>
+      {record.description}
+    </span>
   );
 }

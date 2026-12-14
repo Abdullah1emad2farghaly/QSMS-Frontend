@@ -38,15 +38,17 @@ test('a Teacher records who recited the assignment, with the device location', a
   const save = page.waitForRequest(
     (request) =>
       request.method() === 'POST' &&
-      request.url().endsWith('/memorization/sessions/session-1/records'),
+      request.url().endsWith('/recitation/sessions/session-1/records'),
   );
   await memorization.getByRole('button', { name: 'Save records' }).click();
   const body = (await save).postDataJSON() as {
     gps: { accuracyMeters: number };
-    records: { studentId: string; range: { amount: number } }[];
+    memorization: { studentId: string; range: { amount: number } }[];
+    revision?: unknown;
   };
   expect(body.gps.accuracyMeters).toBeLessThanOrEqual(20);
-  expect(body.records).toEqual([
+  expect(body.revision).toBeUndefined();
+  expect(body.memorization).toEqual([
     {
       studentId: 'student-omar',
       range: { start: { surah: 78, ayah: 1 }, unit: 'AYAHS', amount: 5, direction: 'FORWARD' },

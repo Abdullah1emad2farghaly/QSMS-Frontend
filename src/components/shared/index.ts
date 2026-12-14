@@ -6,6 +6,7 @@ export { DetailRow, DetailSection } from './DetailSection';
 export { GeometricPattern } from './GeometricPattern';
 export { PageContainer, PageHeader } from './Page';
 export { PreferenceControls } from './PreferenceControls';
+export { QsmsMark, QsmsWordmark } from './QsmsLogo';
 export { CallLink, ProfileHeader, type ProfileFact } from './ProfileHeader';
 export { ReportLink } from './ReportLink';
 export { TemporaryPasswordDialog } from './TemporaryPasswordDialog';

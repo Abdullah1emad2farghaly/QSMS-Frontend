@@ -11,7 +11,9 @@ import { storeSession } from '../setup/auth-fixtures';
 import { mockApi, ok } from '../setup/fake-api';
 import {
   quranStructureMocks,
+  RECITATION,
   SHARED_REVISION,
+  sessionRecitation,
   sessionRevision,
   teacherMemorizationApi,
   teacherMushafApi,
@@ -138,8 +140,8 @@ describe('quarter and page pickers', () => {
     const user = userEvent.setup();
     renderAt(`${SESSION}?tab=revision`, {
       ...teacherRevisionApi({
-        'GET /revision/sessions/session-fajr': ok(
-          sessionRevision({ scheduled: [SHARED_REVISION] }),
+        [RECITATION]: ok(
+          sessionRecitation({ revision: sessionRevision({ scheduled: [SHARED_REVISION] }) }),
         ),
       }),
       ...quranStructureMocks(),

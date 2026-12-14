@@ -12,6 +12,8 @@ import type {
   AttendanceMarkRequest,
   HistoryParams,
   SessionAttendance,
+  SessionRecitation,
+  SessionStudy,
   SessionSubstituteChange,
   StudyKind,
 } from '../types/academics.types';
@@ -34,6 +36,11 @@ export function useSessionAttendance(sessionId: string, options: { enabled?: boo
   });
 }
 
+/**
+ * One kind of a session's study. Memorization and revision come from the same
+ * answer (`GET /recitation/sessions/{id}`) under one key, so the two panels
+ * share one request; each keeps only its own part.
+ */
 export function useSessionStudy(
   kind: StudyKind,
   sessionId: string,
@@ -41,8 +48,10 @@ export function useSessionStudy(
 ) {
   const { schoolId, enabled } = useScope();
   return useQuery({
-    queryKey: academicKeys.sessionStudy(schoolId, sessionId, kind),
-    queryFn: () => studyApi.session(kind, sessionId),
+    queryKey: academicKeys.sessionRecitation(schoolId, sessionId),
+    queryFn: () => studyApi.session(sessionId),
+    select: (recitation: SessionRecitation): SessionStudy =>
+      kind === 'memorization' ? recitation.memorization : recitation.revision,
     enabled: enabled && sessionId !== '' && (options.enabled ?? true),
     staleTime: STALE_TIME.short,
   });

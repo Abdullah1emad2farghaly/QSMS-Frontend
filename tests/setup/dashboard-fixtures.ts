@@ -1,3 +1,6 @@
+import type { AuditRecord } from '@/features/activity-log';
+
+import { readableAudit } from './audit-fixtures';
 import type { FakeRequest, FakeResponse } from './fake-api';
 import { ok } from './fake-api';
 
@@ -9,13 +12,7 @@ import { ok } from './fake-api';
 export interface DashboardFixture {
   counts: { total: number; active: number; pending: number; inactive: number; rejected: number };
   statistics: { schoolsCount: number; groupsCount: number; studentsCount: number };
-  requests: {
-    id: string;
-    name: string;
-    code: string;
-    place?: string;
-    applicantName?: string | null;
-  }[];
+  requests: { id: string; name: string; code: string; place?: string; applicantName?: string | null }[];
   /** Total PENDING schools behind the page (meta.total). */
   requestsTotal?: number;
   activity: {
@@ -77,22 +74,29 @@ export function requestsAnswer(organizationId: string, fixture: DashboardFixture
 
 export function activityAnswer(organizationId: string, fixture: DashboardFixture): FakeResponse {
   return page(
-    fixture.activity.map((record, index) => ({
-      id: record.id,
-      actorUserId: record.actorUserId === undefined ? 'user-1' : record.actorUserId,
-      actorName: record.actorName,
-      action: record.action,
-      module: 'schools',
-      entityType: record.entityType,
-      entityId: `entity-${index}`,
-      before: null,
-      after: null,
-      ipAddress: null,
-      userAgent: null,
-      organizationId,
-      schoolId: null,
-      timestamp: new Date(Date.now() - (index + 1) * 60_000 * 20).toISOString(),
-    })),
+    fixture.activity.map((record, index) =>
+      // With the readable fields the API writes for an English request (0.84.0).
+      readableAudit({
+        id: record.id,
+        actorUserId: record.actorUserId === undefined ? 'user-1' : record.actorUserId,
+        actorName: record.actorName,
+        action: record.action as AuditRecord['action'],
+        module: 'schools',
+        entityType: record.entityType,
+        entityTypeName: null,
+        entityId: `entity-${index}`,
+        entityName: null,
+        before: null,
+        after: null,
+        ipAddress: null,
+        userAgent: null,
+        organizationId,
+        organizationName: null,
+        schoolId: null,
+        schoolName: null,
+        timestamp: new Date(Date.now() - (index + 1) * 60_000 * 20).toISOString(),
+      }),
+    ),
   );
 }
 
@@ -115,6 +119,5 @@ export function byActiveOrganization(
   answers: Record<string, FakeResponse>,
   activeOrganization: () => string,
 ): (request: FakeRequest) => FakeResponse {
-  return () =>
-    answers[activeOrganization()] ?? ok([], { page: 1, pageSize: 5, total: 0, totalPages: 0 });
+  return () => answers[activeOrganization()] ?? ok([], { page: 1, pageSize: 5, total: 0, totalPages: 0 });
 }

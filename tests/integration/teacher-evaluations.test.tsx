@@ -18,9 +18,10 @@ import {
   attendanceRecord,
   evaluationOf,
   mySession,
+  RECITATION,
   SESSION_FAJR_NOW,
   sessionAttendance,
-  sessionMemorization,
+  sessionRecitation,
   teacherEvaluationsApi,
   TEACHER_NOW,
   teacherTokens,
@@ -225,7 +226,7 @@ describe('who can be evaluated', () => {
   });
 
   it('with no memorization or revision scheduled, nobody has anything to evaluate', async () => {
-    renderPage({ 'GET /memorization/sessions/session-fajr': ok(sessionMemorization()) });
+    renderPage({ [RECITATION]: ok(sessionRecitation()) });
     const region = await evaluationsRegion();
     expect(
       within(region).getAllByText(

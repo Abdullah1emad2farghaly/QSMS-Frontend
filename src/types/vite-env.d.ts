@@ -13,6 +13,8 @@ interface ImportMetaEnv {
   readonly VITE_ENABLE_QUERY_DEVTOOLS?: string;
   readonly VITE_REALTIME_ENABLED?: string;
   readonly VITE_SOCKET_IO_PATH?: string;
+  readonly VITE_RECITATION_URL?: string;
+  readonly VITE_MUSHAF_PAGES_URL?: string;
 }
 
 interface ImportMeta {

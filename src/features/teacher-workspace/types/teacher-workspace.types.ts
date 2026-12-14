@@ -14,6 +14,7 @@ import type {
   RangeDirection,
   RangeUnit,
   RevisionRange,
+  StudyAssignment,
   StudyRecord,
 } from '@/features/academics';
 import type { ClassSessionStatus, DayOfWeek, SessionSort } from '@/features/groups';
@@ -122,16 +123,16 @@ export interface RangeRequest {
   direction: RangeDirection;
 }
 
-/** Body of `POST /memorization/sessions/{id}/assignments`: `studentId` only for an INDIVIDUAL group. */
+/** One memorization assignment for the next session: `studentId` only for an INDIVIDUAL group. */
 export interface DefineAssignmentRequest {
   studentId?: string;
   range: RangeRequest;
 }
 
-/** Body of `POST /memorization/sessions/{id}/records`: ONE GPS reading and 1–200 records, atomic. */
-export interface RecordMemorizationRequest {
-  gps: Gps;
-  records: { studentId: string; range: RangeRequest }[];
+/** One student's memorization record. */
+export interface MemorizationRecordWrite {
+  studentId: string;
+  range: RangeRequest;
 }
 
 /** Body of `PUT /memorization/records/{id}`: ONE GPS reading, the corrected range, an optional reason. */
@@ -174,16 +175,16 @@ export type RevisionRangeRequest =
     }
   | { fromSurah: number; toSurah: number };
 
-/** Body of `POST /revision/sessions/{id}/assignments`: `studentId` only for an INDIVIDUAL group. */
+/** One revision assignment for the next session: `studentId` only for an INDIVIDUAL group. */
 export interface DefineRevisionAssignmentRequest {
   studentId?: string;
   range: RevisionRangeRequest;
 }
 
-/** Body of `POST /revision/sessions/{id}/records`: ONE GPS reading and 1–200 records, atomic. */
-export interface RecordRevisionRequest {
-  gps: Gps;
-  records: { studentId: string; range: RevisionRangeRequest }[];
+/** One student's revision record. */
+export interface RevisionRecordWrite {
+  studentId: string;
+  range: RevisionRangeRequest;
 }
 
 /** Body of `PUT /revision/records/{id}`: ONE GPS reading, the corrected range, an optional reason. */
@@ -201,6 +202,57 @@ export interface RevisionCorrectionResult {
 
 /** The API's limit of revision records per request. */
 export const MAX_REVISION_RECORDS = 200;
+
+// ---------------------------------------------------------------- session recitation
+
+/**
+ * Body of `POST /recitation/sessions/{id}/records`: ONE GPS reading for the
+ * whole request, and memorization and/or revision records (at least one part;
+ * an absent or empty part sends nothing). Each part keeps its own module's
+ * rules and limit; the whole request is saved or nothing is.
+ */
+export interface RecordRecitationRequest {
+  gps: Gps;
+  memorization?: MemorizationRecordWrite[];
+  revision?: RevisionRecordWrite[];
+}
+
+/** One record created by a batch (`MemorizationBatchResult` / `RevisionBatchResult` results). */
+export interface RecordedStudy<R extends QuranRange> {
+  studentId: string;
+  outcome: 'RECORDED';
+  record: StudyRecord<R>;
+}
+
+/** One part of `RecitationBatchResult`: the records created, in the order sent. */
+export interface StudyBatchResult<R extends QuranRange> {
+  sessionId: string;
+  results: RecordedStudy<R>[];
+}
+
+/** `RecitationBatchResult`: each part's results, or null for a part not sent. */
+export interface RecitationBatchResult {
+  sessionId: string;
+  memorization: StudyBatchResult<QuranRange> | null;
+  revision: StudyBatchResult<RevisionRange> | null;
+}
+
+/**
+ * Body of `POST /recitation/sessions/{id}/assignments` (while the session is
+ * IN_PROGRESS): any number of memorization and revision assignments for the
+ * next session, at least one in total; all saved or none.
+ */
+export interface DefineRecitationAssignmentsRequest {
+  memorization?: DefineAssignmentRequest[];
+  revision?: DefineRevisionAssignmentRequest[];
+}
+
+/** `RecitationAssignments`: the new assignments, in the order sent. */
+export interface RecitationAssignments {
+  sessionId: string;
+  memorization: StudyAssignment[];
+  revision: StudyAssignment<RevisionRange>[];
+}
 
 /** One score of an evaluation write: 0 to 10 (the API rounds to two decimals). */
 export interface EvaluationScoreWrite {

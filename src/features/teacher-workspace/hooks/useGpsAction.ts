@@ -3,8 +3,7 @@ import { useCallback, useRef } from 'react';
 import { useGeolocation, type GeolocationError, type Gps } from '@/features/public-creation';
 
 export type GpsProblem =
-  | { kind: 'device'; error: GeolocationError }
-  | { kind: 'accuracy'; meters: number };
+  { kind: 'device'; error: GeolocationError } | { kind: 'accuracy'; meters: number };
 
 /** A running acquisition: the best accuracy so far (null before the first reading), and a way to stop. */
 export interface GpsAcquisition {

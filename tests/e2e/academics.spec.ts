@@ -270,11 +270,17 @@ async function signInAsSchoolManager(page: Page) {
           students: [...marks.values()].filter((record) => record.subjectType === 'STUDENT'),
         },
       },
-      [`GET /memorization/sessions/${OPEN_SESSION.id}`]: {
-        data: { sessionId: OPEN_SESSION.id, scheduled: [], defined: [], records: [STUDY_RECORD] },
-      },
-      [`GET /revision/sessions/${OPEN_SESSION.id}`]: {
-        data: { sessionId: OPEN_SESSION.id, scheduled: [], defined: [], records: [] },
+      [`GET /recitation/sessions/${OPEN_SESSION.id}`]: {
+        data: {
+          sessionId: OPEN_SESSION.id,
+          memorization: {
+            sessionId: OPEN_SESSION.id,
+            scheduled: [],
+            defined: [],
+            records: [STUDY_RECORD],
+          },
+          revision: { sessionId: OPEN_SESSION.id, scheduled: [], defined: [], records: [] },
+        },
       },
       [`GET /evaluations/sessions/${OPEN_SESSION.id}`]: {
         data: { sessionId: OPEN_SESSION.id, evaluations: [EVALUATION] },

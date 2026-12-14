@@ -10,7 +10,7 @@ import type {
   SessionAttendance,
   SessionSubstituteChange,
   SessionEvaluations,
-  SessionStudy,
+  SessionRecitation,
   StudyKind,
   StudyRecord,
 } from '../types/academics.types';
@@ -80,9 +80,13 @@ export const attendanceApi = {
  * Teacher's (`*.assignment.manage`, `*.record.*` are TEACHER only).
  */
 export const studyApi = {
-  /** `GET /memorization/sessions/{id}` · `GET /revision/sessions/{id}` */
-  session: (kind: StudyKind, sessionId: string) =>
-    api.get<SessionStudy>(`/${kind}/sessions/${id(sessionId)}`),
+  /**
+   * `GET /recitation/sessions/{id}` (`memorization.session.read` +
+   * `revision.session.read`): the session's memorization and revision in one
+   * answer. It replaced `GET /memorization|revision/sessions/{id}`.
+   */
+  session: (sessionId: string) =>
+    api.get<SessionRecitation>(`/recitation/sessions/${id(sessionId)}`),
 
   /** `GET /memorization/students/{id}/records` · `GET /revision/students/{id}/records` */
   student: (kind: StudyKind, studentId: string, params: HistoryParams) =>

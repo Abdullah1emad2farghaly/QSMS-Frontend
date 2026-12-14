@@ -28,7 +28,12 @@ function SidebarNav({ sections, collapsed, onNavigate }: SidebarNavProps) {
     <nav aria-label={t('nav.primary')} className="flex-1 overflow-y-auto px-3 py-4">
       {sections.map((section) => (
         <div key={section.id} className="mb-6 last:mb-0">
-          <p className={cn('mb-2 px-3 text-xs font-medium text-muted-foreground', collapsed && 'sr-only')}>
+          <p
+            className={cn(
+              'mb-2 px-3 text-xs font-medium text-muted-foreground',
+              collapsed && 'sr-only',
+            )}
+          >
             {t(section.labelKey)}
           </p>
           <ul className="space-y-1">
@@ -51,7 +56,9 @@ function SidebarNav({ sections, collapsed, onNavigate }: SidebarNavProps) {
                     }
                   >
                     <item.icon aria-hidden className="size-[1.125rem] shrink-0" />
-                    <span className={cn('truncate', collapsed && 'sr-only')}>{t(item.labelKey)}</span>
+                    <span className={cn('truncate', collapsed && 'sr-only')}>
+                      {t(item.labelKey)}
+                    </span>
                   </NavLink>
                 </Tooltip>
               </li>
@@ -102,12 +109,13 @@ export function AppShell() {
             collapsed ? 'w-[4.5rem]' : 'w-64',
           )}
         >
-          <div className={cn('flex h-16 items-center border-b border-border', collapsed ? 'justify-center' : 'px-5')}>
-            {collapsed ? (
-              <BrandMark className="[&>span]:sr-only" />
-            ) : (
-              <BrandMark />
+          <div
+            className={cn(
+              'flex h-16 items-center border-b border-border',
+              collapsed ? 'justify-center' : 'px-5',
             )}
+          >
+            {collapsed ? <BrandMark className="[&>span]:sr-only" /> : <BrandMark />}
           </div>
           <SidebarNav sections={sections} collapsed={collapsed} />
           <div className="border-t border-border p-3">
@@ -137,7 +145,11 @@ export function AppShell() {
           <div className="flex h-16 items-center border-b border-border px-5">
             <BrandMark />
           </div>
-          <SidebarNav sections={sections} collapsed={false} onNavigate={() => setDrawerOpen(false)} />
+          <SidebarNav
+            sections={sections}
+            collapsed={false}
+            onNavigate={() => setDrawerOpen(false)}
+          />
           <div className="border-t border-border p-4">
             <PreferenceControls />
           </div>

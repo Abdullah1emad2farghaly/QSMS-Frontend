@@ -3,7 +3,9 @@ import { Link } from 'react-router';
 
 import { cn } from '@/lib/utils/cn';
 
-/** Logo glyph (an eight-point star) + product name. Links home. */
+import { QsmsMark } from './QsmsLogo';
+
+/** The QSMS mark (halqa, nuqta and qalam: see BRAND.md) + product name. Links home. */
 export function BrandMark({
   className,
   inverted = false,
@@ -21,23 +23,7 @@ export function BrandMark({
         className,
       )}
     >
-      <svg viewBox="0 0 32 32" aria-hidden className="size-8 shrink-0">
-        <rect
-          width="32"
-          height="32"
-          rx="9"
-          className={inverted ? 'fill-brand-foreground' : 'fill-primary'}
-        />
-        <g
-          fill="none"
-          strokeWidth="1.75"
-          strokeLinejoin="round"
-          className={inverted ? 'stroke-brand' : 'stroke-primary-foreground'}
-        >
-          <rect x="10" y="10" width="12" height="12" />
-          <rect x="10" y="10" width="12" height="12" transform="rotate(45 16 16)" />
-        </g>
-      </svg>
+      <QsmsMark className={cn('size-8', inverted ? 'text-brand-foreground' : 'text-foreground')} />
       <span
         className={cn(
           'text-lg font-semibold tracking-tight',

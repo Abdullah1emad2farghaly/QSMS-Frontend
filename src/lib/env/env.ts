@@ -1,5 +1,16 @@
 import { z } from 'zod';
 
+/** Installed by `npm run assets:landing` (see scripts/fetch-landing-assets.mjs). */
+const DEFAULT_RECITATION_URL = '/audio/al-baqarah-121-abdul-basit-murattal.mp3';
+const DEFAULT_MUSHAF_PAGES_URL = '/mushaf/pages/{page}.webp';
+
+const assetUrl = z
+  .string()
+  .trim()
+  .refine((value) => value === '' || value.startsWith('/') || /^https:\/\//.test(value), {
+    message: 'must be empty, a path on this site, or an https URL',
+  });
+
 const booleanString = z.enum(['true', 'false']).transform((value) => value === 'true');
 
 /**
@@ -16,6 +27,20 @@ export const envSchema = z.object({
   VITE_REALTIME_ENABLED: booleanString.default(true),
   /** The Socket.IO path on the API's origin (the server's `SOCKET_IO_PATH`). */
   VITE_SOCKET_IO_PATH: z.string().startsWith('/').default('/socket.io'),
+  /**
+   * The landing page's recitation of Al-Baqarah 2:121 by Sheikh Abdul Basit Abdus Samad (the
+   * ayah's own file, not a cut from a surah). Self-hosted by default; empty turns it off.
+   */
+  VITE_RECITATION_URL: assetUrl.default(DEFAULT_RECITATION_URL),
+  /**
+   * Madinah Mushaf page images (KFGQPC, Hafs, 1441 AH) for the landing page's Mushaf;
+   * `{page}` becomes the three-digit page number (019). Empty: the Mushaf stays closed.
+   */
+  VITE_MUSHAF_PAGES_URL: assetUrl
+    .refine((value) => value === '' || value.includes('{page}'), {
+      message: 'must contain {page}',
+    })
+    .default(DEFAULT_MUSHAF_PAGES_URL),
 });
 
 export type ParsedEnv = z.infer<typeof envSchema>;

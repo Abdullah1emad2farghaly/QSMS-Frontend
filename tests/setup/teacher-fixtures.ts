@@ -5,6 +5,7 @@ import type {
   QuranRange,
   RevisionRange,
   SessionAttendance,
+  SessionRecitation,
   SessionStudy,
   StudyAssignment,
   StudyRecord,
@@ -21,6 +22,8 @@ import type {
 import type { Teacher } from '@/features/teachers';
 import type {
   OwnScheduleItem,
+  RecitationAssignments,
+  RecitationBatchResult,
   StudentTeacherView,
 } from '@/features/teacher-workspace/types/teacher-workspace.types';
 
@@ -441,12 +444,63 @@ export function sessionMemorization(overrides: Partial<SessionStudy> = {}): Sess
 /** Al Fajr's session with its memorization: the shared assignment 78:1–5 was scheduled for it. */
 export const SHARED_SCHEDULED = studyAssignment({ id: 'scheduled-shared' });
 
+/** The session's recitation endpoints (`/recitation/sessions/{id}`), memorization and revision together. */
+export const RECITATION = 'GET /recitation/sessions/session-fajr';
+export const RECITATION_RECORDS = 'POST /recitation/sessions/session-fajr/records';
+export const RECITATION_ASSIGNMENTS = 'POST /recitation/sessions/session-fajr/assignments';
+
+/**
+ * `SessionRecitation`: the session's memorization and revision in one answer
+ * (each empty unless given).
+ */
+export function sessionRecitation(
+  parts: { memorization?: SessionStudy; revision?: SessionStudy<RevisionRange> } = {},
+): SessionRecitation {
+  return {
+    sessionId: 'session-fajr',
+    memorization: parts.memorization ?? sessionMemorization(),
+    revision: parts.revision ?? sessionRevision(),
+  };
+}
+
+/** `RecitationBatchResult` of a request that sent only one part (the other is null). */
+export function recitationBatch(
+  kind: 'memorization' | 'revision',
+  records: StudyRecord<QuranRange>[],
+): RecitationBatchResult {
+  const part = {
+    sessionId: 'session-fajr',
+    results: records.map((record) => ({
+      studentId: record.studentId,
+      outcome: 'RECORDED' as const,
+      record,
+    })),
+  };
+  return {
+    sessionId: 'session-fajr',
+    memorization: kind === 'memorization' ? part : null,
+    revision: kind === 'revision' ? (part as RecitationBatchResult['revision']) : null,
+  };
+}
+
+/** `RecitationAssignments` of a request that sent only one part. */
+export function recitationAssignments(
+  kind: 'memorization' | 'revision',
+  assignments: StudyAssignment<QuranRange>[],
+): RecitationAssignments {
+  return {
+    sessionId: 'session-fajr',
+    memorization: kind === 'memorization' ? assignments : [],
+    revision: kind === 'revision' ? (assignments as StudyAssignment<RevisionRange>[]) : [],
+  };
+}
+
 export function teacherMemorizationApi(
   overrides: Parameters<typeof mockApi>[0] = {},
 ): Parameters<typeof mockApi>[0] {
   return teacherAttendanceApi({
-    'GET /memorization/sessions/session-fajr': ok(
-      sessionMemorization({ scheduled: [SHARED_SCHEDULED] }),
+    [RECITATION]: ok(
+      sessionRecitation({ memorization: sessionMemorization({ scheduled: [SHARED_SCHEDULED] }) }),
     ),
     ...overrides,
   });
@@ -525,7 +579,9 @@ export function teacherRevisionApi(
   overrides: Parameters<typeof mockApi>[0] = {},
 ): Parameters<typeof mockApi>[0] {
   return teacherAttendanceApi({
-    'GET /revision/sessions/session-fajr': ok(sessionRevision({ scheduled: [SHARED_REVISION] })),
+    [RECITATION]: ok(
+      sessionRecitation({ revision: sessionRevision({ scheduled: [SHARED_REVISION] }) }),
+    ),
     ...overrides,
   });
 }
@@ -567,7 +623,6 @@ export function teacherEvaluationsApi(
   overrides: Parameters<typeof mockApi>[0] = {},
 ): Parameters<typeof mockApi>[0] {
   return teacherMemorizationApi({
-    'GET /revision/sessions/session-fajr': ok(sessionRevision()),
     'GET /evaluations/sessions/session-fajr': ok({ sessionId: 'session-fajr', evaluations: [] }),
     ...overrides,
   });

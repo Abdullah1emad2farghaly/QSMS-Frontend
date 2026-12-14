@@ -9,6 +9,7 @@ import { changeLanguage } from '@/lib/i18n';
 
 import { entity, storeSession, tokens, USER } from '../setup/auth-fixtures';
 import { apiError, mockApi, ok, type FakeRequest } from '../setup/fake-api';
+import { auditIn, requestLanguage } from '../setup/audit-fixtures';
 import { auditRecord } from '../setup/import-fixtures';
 import {
   page,
@@ -43,7 +44,12 @@ const RECORDS = [
 const BASE = {
   ...PEOPLE_BASE,
   'POST /auth/refresh': ok(schoolManagerTokens()),
-  'GET /audit-logs': page(RECORDS, 41),
+  // The API writes the readable fields in the request's language (0.84.0).
+  'GET /audit-logs': (request: FakeRequest) =>
+    page(
+      RECORDS.map((record) => auditIn(record, requestLanguage(request))),
+      41,
+    ),
   'GET /teachers/schools/school-1': page([teacher()]),
   'GET /subscriptions/schools/school-1/collectors': page([], 0, 1, 100),
 };
@@ -72,11 +78,12 @@ describe('school activity log', () => {
     const timeline = await screen.findByRole('list', { name: 'Activity of your school' });
     const entries = within(timeline).getAllByRole('link');
     expect(entries).toHaveLength(2);
+    // The API's own sentence, then its action and record type.
     expect(entries[0]).toHaveTextContent(
-      /Created[\s\S]*Student[\s\S]*Omar Ahmed Mohamed[\s\S]*Ahmed Ali Hassan/,
+      /Ahmed Ali Hassan created the Student Omar Ahmed Mohamed\.[\s\S]*Created[\s\S]*Student/,
     );
-    // A missing name is said plainly, never replaced by an id.
-    expect(entries[1]).toHaveTextContent('Unknown user');
+    // A name the API can no longer read stays as the API words it, never an id.
+    expect(entries[1]).toHaveTextContent('(unknown) recorded the Payment.');
     expect(entries[1]).not.toHaveTextContent('collector-user');
     expect(screen.getByText('41 entries')).toBeInTheDocument();
     expect(paramsOf(api.calls)[0]).toEqual({
@@ -175,6 +182,20 @@ describe('school activity log', () => {
     await user.click(within(timeline).getAllByRole('link')[0] as HTMLElement);
     const dialog = await screen.findByRole('dialog', { name: 'Activity details' });
     expect(router.state.location.search).toBe('?record=audit-1');
+    expect(
+      within(dialog).getByText('Ahmed Ali Hassan created the Student Omar Ahmed Mohamed.'),
+    ).toBeInTheDocument();
+    // A creation: only the recorded values, by their labels; nothing to compare.
+    const recorded = within(dialog).getByRole('table', { name: 'Recorded values' });
+    expect(within(recorded).getByRole('rowheader', { name: 'Full name' })).toBeInTheDocument();
+    expect(within(recorded).getByText('Omar Ahmed Mohamed')).toBeInTheDocument();
+    expect(within(recorded).queryByText('Before')).not.toBeInTheDocument();
+    // What the system stored stays available, closed by default, as technical details.
+    const technical = within(dialog).getByRole('button', { name: 'Technical details' });
+    expect(technical).toHaveAttribute('aria-expanded', 'false');
+    expect(within(dialog).queryByText('10.0.0.7')).not.toBeInTheDocument();
+    await user.click(technical);
+    expect(technical).toHaveAttribute('aria-expanded', 'true');
     expect(within(dialog).getByText('10.0.0.7')).toBeInTheDocument();
     expect(within(dialog).getByText(/"fullName": "Omar Ahmed Mohamed"/)).toBeInTheDocument();
     expect(api.callsTo('GET /audit-logs/audit-1')).toHaveLength(1);
@@ -247,7 +268,7 @@ describe('school activity log', () => {
       }),
     });
     const router = renderApp('/school/activity');
-    expect(await screen.findByText('Omar Ahmed Mohamed')).toBeInTheDocument();
+    expect(await screen.findByText(/Omar Ahmed Mohamed/)).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: /Change role or workspace/ }));
     const switcher = await screen.findByRole('dialog', { name: 'Role and workspace' });
@@ -255,8 +276,8 @@ describe('school activity log', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe('/school'));
 
     await router.navigate('/school/activity');
-    expect(await screen.findByText('Karim Adel Fathy')).toBeInTheDocument();
-    expect(screen.queryByText('Omar Ahmed Mohamed')).toBeNull();
+    expect(await screen.findByText(/Karim Adel Fathy/)).toBeInTheDocument();
+    expect(screen.queryByText(/Omar Ahmed Mohamed/)).toBeNull();
     expect(paramsOf(api.calls).at(-1)).toMatchObject({ 'filter[schoolId]': 'school-2' });
   });
 
@@ -289,6 +310,10 @@ describe('school activity log', () => {
       await screen.findByRole('heading', { level: 1, name: 'سجل النشاط' }),
     ).toBeInTheDocument();
     expect(document.documentElement).toHaveAttribute('dir', 'rtl');
-    expect(await screen.findByText('طالب')).toBeInTheDocument();
+    // Asked in Arabic, the API writes the sentence and the labels in Arabic.
+    const sentence = await screen.findByText('Ahmed Ali Hassan أنشأ طالب Omar Ahmed Mohamed.');
+    expect(sentence).toHaveAttribute('lang', 'ar');
+    expect(screen.getByText('طالب')).toBeInTheDocument();
+    expect(screen.getAllByText('إنشاء').length).toBeGreaterThan(0);
   });
 });

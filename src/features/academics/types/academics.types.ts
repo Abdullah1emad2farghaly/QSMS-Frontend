@@ -175,6 +175,17 @@ export interface SessionStudy<R extends QuranRange = QuranRange> {
   records: StudyRecord<R>[];
 }
 
+/**
+ * `SessionRecitation` (`GET /recitation/sessions/{id}`): a session's
+ * memorization and revision in one answer, each exactly as its own module
+ * gives it.
+ */
+export interface SessionRecitation {
+  sessionId: string;
+  memorization: SessionStudy;
+  revision: SessionStudy<RevisionRange>;
+}
+
 // ---------------------------------------------------------------- evaluations
 
 export type EvaluationCategory = 'MEMORIZATION' | 'REVISION' | 'PERFORMANCE' | 'TAJWEED';

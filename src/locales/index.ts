@@ -5,6 +5,7 @@ import arExams from './ar/exams.json';
 import arExcelImport from './ar/excelImport.json';
 import arCommon from './ar/common.json';
 import arGroups from './ar/groups.json';
+import arLanding from './ar/landing.json';
 import arActivity from './ar/activity.json';
 import arManagers from './ar/managers.json';
 import arNotifications from './ar/notifications.json';
@@ -28,6 +29,7 @@ import enExams from './en/exams.json';
 import enExcelImport from './en/excelImport.json';
 import enCommon from './en/common.json';
 import enGroups from './en/groups.json';
+import enLanding from './en/landing.json';
 import enActivity from './en/activity.json';
 import enManagers from './en/managers.json';
 import enNotifications from './en/notifications.json';
@@ -78,6 +80,7 @@ export const resources = {
     teacherWorkspace: enTeacherWorkspace,
     parentPortal: enParentPortal,
     notifications: enNotifications,
+    landing: enLanding,
   },
   ar: {
     common: arCommon satisfies typeof enCommon,
@@ -103,6 +106,7 @@ export const resources = {
     teacherWorkspace: arTeacherWorkspace satisfies typeof enTeacherWorkspace,
     parentPortal: arParentPortal satisfies typeof enParentPortal,
     notifications: arNotifications satisfies typeof enNotifications,
+    landing: arLanding satisfies typeof enLanding,
   },
 } as const;
 

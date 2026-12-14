@@ -191,6 +191,21 @@ async function signInAsSchoolManager(page: Page) {
       schoolId: SCHOOL.id,
       schoolName: SCHOOL.name,
       timestamp: new Date(Date.parse('2026-12-02T09:00:00.000Z') - minutes * 60_000).toISOString(),
+      // 0.84.0: readable fields, in the request's language.
+      eventType: action === 'CREATE' ? 'StudentCreated' : 'StudentStatusChanged',
+      language: 'en',
+      actionLabel: action === 'CREATE' ? 'Created' : 'Status changed',
+      moduleLabel: 'Students',
+      entityTypeLabel: 'Student',
+      description:
+        action === 'CREATE'
+          ? `Ahmed Ali Hassan created the student ${name}.`
+          : `Ahmed Ali Hassan changed the status of the student ${name}.`,
+      beforeDetails: null,
+      afterDetails: [
+        { field: 'fullName', label: 'Full name', value: name, displayValue: name },
+        { field: 'status', label: 'Status', value: 'ACTIVE', displayValue: 'Active' },
+      ],
     });
     const records = [
       record(
@@ -339,6 +354,9 @@ test('the activity log opens an entry', async ({ page }) => {
 
   await page.getByRole('link', { name: /Omar Abdelrahman Mohamed Abdelaziz/ }).click();
   const details = page.getByRole('dialog', { name: 'Activity details' });
+  await expect(details.getByRole('table', { name: 'Recorded values' })).toContainText('Active');
+  await expectNoHorizontalOverflow(page);
+  await details.getByRole('button', { name: 'Technical details' }).click();
   await expect(details).toContainText('10.0.0.7');
   await expectNoHorizontalOverflow(page);
 });

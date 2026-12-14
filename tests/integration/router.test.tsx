@@ -13,9 +13,15 @@ function renderAt(path: string, routes: RouteObject[] = routeConfig) {
 }
 
 describe('router', () => {
-  it('sends a signed-out visitor from the home route to sign in', async () => {
+  it('shows a signed-out visitor the landing page at the home route', async () => {
     renderAt('/');
-    expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', {
+        level: 1,
+        name: 'From the organization to the ayah, everything in its place.',
+      }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Sign in' })).not.toBeInTheDocument();
   });
 
   it('keeps the requested page when a protected route needs sign-in', async () => {

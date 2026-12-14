@@ -106,12 +106,7 @@ export type StudentTransition = 'deactivate' | 'reactivate' | 'archive';
 
 /** Sorts of `GET /students/schools/{schoolId}`. */
 export type StudentSort =
-  | '-createdAt'
-  | 'createdAt'
-  | 'fullName'
-  | '-fullName'
-  | 'joinDate'
-  | '-joinDate';
+  '-createdAt' | 'createdAt' | 'fullName' | '-fullName' | 'joinDate' | '-joinDate';
 export const STUDENT_SORTS: readonly StudentSort[] = [
   '-createdAt',
   'createdAt',

@@ -15,8 +15,7 @@ import { formatTimeInZone } from '@/lib/utils/format-date';
 
 import { useGroupRoster, useSessionAttendance } from '../hooks/useSessionAttendance';
 import { useClock, useSessionEvaluations } from '../hooks/useSessionEvaluations';
-import { useSessionMemorization } from '../hooks/useSessionMemorization';
-import { useSessionRevision } from '../hooks/useSessionRevision';
+import { useSessionRecitation } from '../hooks/useSessionRecitation';
 import {
   EVALUATION_GRACE_MS,
   evaluationPhase,
@@ -89,7 +88,7 @@ interface EvaluationData {
  * The evaluations of a session for the Teacher assigned to it
  * (`GET /evaluations/sessions/{id}`). Who can be evaluated in which categories
  * comes from what the API says about the session: the assignments scheduled
- * for it (`GET /memorization|revision/sessions/{id}`) and who was marked absent
+ * for it (`GET /recitation/sessions/{id}`) and who was marked absent
  * (`GET /attendance/sessions/{id}`). Another Teacher's session shows nothing of
  * it, and nothing is read.
  */
@@ -115,19 +114,18 @@ export function SessionEvaluationsSection({
   const evaluations = useSessionEvaluations(session.groupId, session.id, options);
   const roster = useGroupRoster(session.groupId, { enabled: own });
   const attendance = useSessionAttendance(session.groupId, session.id, options);
-  const memorization = useSessionMemorization(session.groupId, session.id, options);
-  const revision = useSessionRevision(session.groupId, session.id, options);
-  const queries = [evaluations, roster, attendance, memorization, revision];
+  const recitation = useSessionRecitation(session.groupId, session.id, options);
+  const queries = [evaluations, roster, attendance, recitation];
 
   const sheet: SectionQuery<EvaluationData> = {
     data:
-      evaluations.data && roster.data && attendance.data && memorization.data && revision.data
+      evaluations.data && roster.data && attendance.data && recitation.data
         ? {
             evaluations: evaluations.data.evaluations,
             roster: roster.data,
             attendance: attendance.data,
-            memorization: memorization.data,
-            revision: revision.data,
+            memorization: recitation.data.memorization,
+            revision: recitation.data.revision,
           }
         : undefined,
     error: queries.find((query) => query.isError)?.error ?? null,

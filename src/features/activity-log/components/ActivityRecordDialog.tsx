@@ -1,16 +1,18 @@
 import type { UseQueryResult } from '@tanstack/react-query';
-import { RotateCw } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { ChevronDown, RotateCw } from 'lucide-react';
+import { useId, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Alert, Button, Dialog, Skeleton } from '@/components/ui';
 import { getErrorMessage } from '@/lib/api';
 import { hasErrorCode } from '@/lib/axios';
+import { cn } from '@/lib/utils/cn';
 import { formatDateTime } from '@/lib/utils/format-date';
 
 import { useActivityRecord } from '../hooks/useActivity';
 import type { AuditRecord } from '../types/activity.types';
-import { ActionBadge, ActorName, EntityTypeLabel } from './ActivityLabels';
+import { ActionBadge, ActivitySentence, ActorName, EntityTypeLabel } from './ActivityLabels';
+import { AuditChanges } from './AuditChanges';
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -40,11 +42,12 @@ function Named({ value }: { value: string | null }) {
   );
 }
 
+/** A stored state exactly as recorded (JSON), for the technical details. */
 function Snapshot({ title, value }: { title: string; value: Record<string, unknown> | null }) {
   const { t } = useTranslation('activity');
   return (
     <div className="min-w-0 space-y-2">
-      <h3 className="text-sm font-medium">{title}</h3>
+      <h4 className="text-xs font-medium text-muted-foreground">{title}</h4>
       {value === null ? (
         <p className="text-sm text-muted-foreground">{t('details.noSnapshot')}</p>
       ) : (
@@ -59,18 +62,85 @@ function Snapshot({ title, value }: { title: string; value: Record<string, unkno
   );
 }
 
+/** What the system stored, unchanged: keys, ids, network data and the raw states. Closed by default. */
+function TechnicalDetails({ record }: { record: AuditRecord }) {
+  const { t } = useTranslation('activity');
+  const [open, setOpen] = useState(false);
+  const panelId = useId();
+  return (
+    <div className="rounded-xl border border-border">
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={panelId}
+        onClick={() => setOpen((value) => !value)}
+        className="flex w-full items-center gap-2 rounded-xl px-4 py-3 text-start text-sm font-medium hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+      >
+        <ChevronDown
+          aria-hidden
+          className={cn(
+            'size-4 text-muted-foreground transition-transform motion-reduce:transition-none',
+            open && 'rotate-180',
+          )}
+        />
+        {t('details.technical')}
+      </button>
+      {open ? (
+        <div id={panelId} className="space-y-4 border-t border-border px-4 pt-2 pb-4">
+          <dl className="divide-y divide-border">
+            {record.eventType ? (
+              <Field label={t('details.eventType')}>
+                <Raw value={record.eventType} />
+              </Field>
+            ) : null}
+            <Field label={t('details.entityKey')}>
+              <Raw value={record.entityType} />
+            </Field>
+            <Field label={t('details.entityId')}>
+              <Raw value={record.entityId} />
+            </Field>
+            <Field label={t('details.moduleKey')}>
+              <Raw value={record.module} />
+            </Field>
+            {record.ipAddress ? (
+              <Field label={t('details.ipAddress')}>
+                <Raw value={record.ipAddress} />
+              </Field>
+            ) : null}
+            {record.userAgent ? (
+              <Field label={t('details.userAgent')}>
+                <Raw value={record.userAgent} />
+              </Field>
+            ) : null}
+          </dl>
+          <div className="grid gap-4 md:grid-cols-2">
+            <Snapshot title={t('details.rawBefore')} value={record.before} />
+            <Snapshot title={t('details.rawAfter')} value={record.after} />
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
 function RecordBody({ record }: { record: AuditRecord }) {
   const { t, i18n } = useTranslation('activity');
   const language = i18n.resolvedLanguage ?? i18n.language;
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
+      <p className="text-base leading-relaxed font-medium">
+        <ActivitySentence record={record} />
+      </p>
       <dl className="divide-y divide-border">
         <Field label={t('columns.when')}>{formatDateTime(record.timestamp, language)}</Field>
         <Field label={t('columns.actor')}>
           <ActorName record={record} />
         </Field>
         <Field label={t('columns.action')}>
-          <ActionBadge action={record.action} />
+          <ActionBadge record={record} />
+        </Field>
+        <Field label={t('details.module')}>
+          <span lang={record.language}>{record.moduleLabel}</span>
         </Field>
         <Field label={t('details.entityType')}>
           <EntityTypeLabel record={record} />
@@ -84,30 +154,9 @@ function RecordBody({ record }: { record: AuditRecord }) {
         <Field label={t('details.school')}>
           <Named value={record.schoolName} />
         </Field>
-        <Field label={t('details.entityKey')}>
-          <Raw value={record.entityType} />
-        </Field>
-        <Field label={t('details.entityId')}>
-          <Raw value={record.entityId} />
-        </Field>
-        <Field label={t('details.module')}>
-          <Raw value={record.module} />
-        </Field>
-        {record.ipAddress ? (
-          <Field label={t('details.ipAddress')}>
-            <Raw value={record.ipAddress} />
-          </Field>
-        ) : null}
-        {record.userAgent ? (
-          <Field label={t('details.userAgent')}>
-            <Raw value={record.userAgent} />
-          </Field>
-        ) : null}
       </dl>
-      <div className="grid gap-4 md:grid-cols-2">
-        <Snapshot title={t('details.before')} value={record.before} />
-        <Snapshot title={t('details.after')} value={record.after} />
-      </div>
+      <AuditChanges record={record} />
+      <TechnicalDetails record={record} />
     </div>
   );
 }

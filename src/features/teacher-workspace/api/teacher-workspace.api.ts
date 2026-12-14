@@ -1,12 +1,10 @@
 import type {
   AttendanceBatchResult,
-  QuranRange,
   RevisionRange,
   SessionAttendance,
   SessionEvaluations,
-  SessionStudy,
+  SessionRecitation,
   StudyAssignment,
-  StudyRecord,
 } from '@/features/academics';
 import type {
   ClassSession,
@@ -23,15 +21,15 @@ import type {
   CheckInRequest,
   CorrectMemorizationRequest,
   CorrectRevisionRequest,
-  DefineAssignmentRequest,
-  DefineRevisionAssignmentRequest,
+  DefineRecitationAssignmentsRequest,
   EvaluationBatchResult,
   ExamResultReceipt,
   MemorizationCorrectionResult,
   RangeRequest,
+  RecitationAssignments,
+  RecitationBatchResult,
   RecordEvaluationsRequest,
-  RecordMemorizationRequest,
-  RecordRevisionRequest,
+  RecordRecitationRequest,
   RevisionCorrectionResult,
   RevisionRangeRequest,
   GroupSessionParams,
@@ -189,20 +187,36 @@ export const teacherWorkspaceApi = {
     ),
 
   /**
-   * `GET /memorization/sessions/{id}` (`memorization.session.read`): what was
+   * `GET /recitation/sessions/{id}` (`memorization.session.read` +
+   * `revision.session.read`): for memorization and for revision, what was
    * scheduled for the session, what its Teacher set during it for the next
-   * one, and its records. Only the Teacher assigned to the session.
+   * one, and its records. Only the Teacher assigned to the session. It
+   * replaced `GET /memorization|revision/sessions/{id}`.
    */
-  memorization: (sessionId: string) =>
-    api.get<SessionStudy>(`/memorization/sessions/${segment(sessionId)}`),
+  recitation: (sessionId: string) =>
+    api.get<SessionRecitation>(`/recitation/sessions/${segment(sessionId)}`),
 
   /**
-   * `POST /memorization/sessions/{id}/assignments` (`memorization.assignment.manage`):
-   * the NEXT session's assignment, defined while this one is IN_PROGRESS. No GPS.
+   * `POST /recitation/sessions/{id}/records` (`memorization.record.record` +
+   * `revision.record.record`, Smart Guard): memorization and/or revision
+   * records with ONE GPS reading. Each part keeps its module's rules (1–200
+   * records); a refusal of either part rejects the whole request.
    */
-  defineMemorizationAssignment: (sessionId: string, body: DefineAssignmentRequest) =>
-    api.post<StudyAssignment, DefineAssignmentRequest>(
-      `/memorization/sessions/${segment(sessionId)}/assignments`,
+  recordRecitation: (sessionId: string, body: RecordRecitationRequest) =>
+    api.post<RecitationBatchResult, RecordRecitationRequest>(
+      `/recitation/sessions/${segment(sessionId)}/records`,
+      body,
+    ),
+
+  /**
+   * `POST /recitation/sessions/{id}/assignments` (`memorization.assignment.manage`
+   * + `revision.assignment.manage`): the NEXT session's memorization and/or
+   * revision assignments, defined while this one is IN_PROGRESS. No GPS. All
+   * saved or none.
+   */
+  defineRecitationAssignments: (sessionId: string, body: DefineRecitationAssignmentsRequest) =>
+    api.post<RecitationAssignments, DefineRecitationAssignmentsRequest>(
+      `/recitation/sessions/${segment(sessionId)}/assignments`,
       body,
     ),
 
@@ -218,41 +232,12 @@ export const teacherWorkspaceApi = {
     api.post<StudyAssignment>(`/memorization/assignments/${segment(assignmentId)}/cancel`),
 
   /**
-   * `POST /memorization/sessions/{id}/records` (`memorization.record.record`,
-   * Smart Guard): 1–200 records with ONE GPS reading, all accepted or all refused.
-   * The answer lists the records created (`MemorizationBatchResult.results`).
-   */
-  recordMemorization: (sessionId: string, body: RecordMemorizationRequest) =>
-    api.post<{ sessionId: string; results: StudyRecord<QuranRange>[] }, RecordMemorizationRequest>(
-      `/memorization/sessions/${segment(sessionId)}/records`,
-      body,
-    ),
-
-  /**
    * `PUT /memorization/records/{id}` (`memorization.record.correct`, Smart Guard):
    * a new range for a record, only during the session it was created in.
    */
   correctMemorization: (recordId: string, body: CorrectMemorizationRequest) =>
     api.put<MemorizationCorrectionResult, CorrectMemorizationRequest>(
       `/memorization/records/${segment(recordId)}`,
-      body,
-    ),
-
-  /**
-   * `GET /revision/sessions/{id}` (`revision.session.read`): what was scheduled
-   * for the session, what its Teacher set during it for the next one, and its
-   * records. Only the Teacher assigned to the session.
-   */
-  revision: (sessionId: string) =>
-    api.get<SessionStudy<RevisionRange>>(`/revision/sessions/${segment(sessionId)}`),
-
-  /**
-   * `POST /revision/sessions/{id}/assignments` (`revision.assignment.manage`):
-   * the NEXT session's assignment, defined while this one is IN_PROGRESS. No GPS.
-   */
-  defineRevisionAssignment: (sessionId: string, body: DefineRevisionAssignmentRequest) =>
-    api.post<StudyAssignment<RevisionRange>, DefineRevisionAssignmentRequest>(
-      `/revision/sessions/${segment(sessionId)}/assignments`,
       body,
     ),
 
@@ -268,19 +253,6 @@ export const teacherWorkspaceApi = {
     api.post<StudyAssignment<RevisionRange>>(
       `/revision/assignments/${segment(assignmentId)}/cancel`,
     ),
-
-  /**
-   * `POST /revision/sessions/{id}/records` (Smart Guard): 1–200 records with
-   * ONE GPS reading, all accepted or all refused (`RevisionBatchResult`).
-   */
-  recordRevision: (sessionId: string, body: RecordRevisionRequest) =>
-    api.post<
-      {
-        sessionId: string;
-        results: { studentId: string; outcome: 'RECORDED'; record: StudyRecord<RevisionRange> }[];
-      },
-      RecordRevisionRequest
-    >(`/revision/sessions/${segment(sessionId)}/records`, body),
 
   /**
    * `PUT /revision/records/{id}` (Smart Guard): a new range for a record, only

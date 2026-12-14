@@ -61,6 +61,20 @@
   --paper-foreground: #1c1a14;
   --ornament: #b5852a;
   --ayah-highlight: rgb(181 133 42 / 0.18);
+
+  /*
+   * Brand surfaces (BRAND.md). Physical materials of the Mushaf and the brand's
+   * deep scenes: identical in both themes, like the auth shell's brand panel.
+   */
+  --binding: #0a3b33;
+  --binding-deep: #072823;
+  --binding-foreground: #f6f0e1;
+  --gilt: #d4ab58;
+  --gilt-deep: #b5852a;
+  --vellum: #f6f0e1;
+  --vellum-shade: #e6dbc1;
+  --vellum-ink: #1c1a14;
+  --lapis: #2d4f7f;
 }
 
 /* Arabic script first when the document language is Arabic. */
@@ -117,6 +131,15 @@
   --color-paper-foreground: var(--paper-foreground);
   --color-ornament: var(--ornament);
   --color-ayah-highlight: var(--ayah-highlight);
+  --color-binding: var(--binding);
+  --color-binding-deep: var(--binding-deep);
+  --color-binding-foreground: var(--binding-foreground);
+  --color-gilt: var(--gilt);
+  --color-gilt-deep: var(--gilt-deep);
+  --color-vellum: var(--vellum);
+  --color-vellum-shade: var(--vellum-shade);
+  --color-vellum-ink: var(--vellum-ink);
+  --color-lapis: var(--lapis);
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -212,6 +235,38 @@
     from {
       opacity: 0;
       transform: translateY(6px);
+    }
+  }
+}
+
+/*
+ * The landing page's Mushaf (features/landing, MushafBook). Its turns are driven
+ * frame by frame from script (transforms only); CSS only brings the book in and
+ * lets the light behind it breathe. Both are dropped under prefers-reduced-motion.
+ */
+@theme {
+  --animate-mushaf-rise: mushaf-rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-mushaf-glow: mushaf-glow 7s ease-in-out infinite alternate;
+
+  /* Opacity on the 2D wrapper only: on the 3D stage it would flatten the book's depth. */
+  @keyframes mushaf-rise {
+    from {
+      opacity: 0;
+      transform: translateY(28px);
+    }
+  }
+  @keyframes mushaf-glow {
+    from {
+      opacity: 0.55;
+    }
+    to {
+      opacity: 0.95;
+    }
+  }
+  /* Scroll-driven (animation-timeline), only where supported: the lattice drifts slower than the page. */
+  @keyframes lattice-drift {
+    to {
+      transform: translateY(18%);
     }
   }
 }

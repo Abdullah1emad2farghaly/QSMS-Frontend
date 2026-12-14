@@ -25,6 +25,7 @@ export type {
   RevisionRange,
   SessionAttendance,
   SessionEvaluations,
+  SessionRecitation,
   SessionStudy,
   StudyAssignment,
   StudyRecord,

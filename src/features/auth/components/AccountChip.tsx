@@ -48,7 +48,9 @@ export function AccountChip() {
       </DropdownMenuTrigger>
       <DropdownMenuContent>
         <DropdownMenuLabel className="pb-2.5">
-          {fullName ? <span className="block text-sm font-medium text-foreground">{fullName}</span> : null}
+          {fullName ? (
+            <span className="block text-sm font-medium text-foreground">{fullName}</span>
+          ) : null}
           <bdi dir="ltr" className="block">
             {phone}
           </bdi>

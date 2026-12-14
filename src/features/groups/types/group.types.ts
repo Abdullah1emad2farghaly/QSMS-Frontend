@@ -140,13 +140,7 @@ export interface GroupAssignment {
 
 /** Weekdays in the API's week order (Saturday first). */
 export type DayOfWeek =
-  | 'SATURDAY'
-  | 'SUNDAY'
-  | 'MONDAY'
-  | 'TUESDAY'
-  | 'WEDNESDAY'
-  | 'THURSDAY'
-  | 'FRIDAY';
+  'SATURDAY' | 'SUNDAY' | 'MONDAY' | 'TUESDAY' | 'WEDNESDAY' | 'THURSDAY' | 'FRIDAY';
 export const DAYS_OF_WEEK: readonly DayOfWeek[] = [
   'SATURDAY',
   'SUNDAY',

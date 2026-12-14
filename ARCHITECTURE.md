@@ -540,7 +540,7 @@ ACTIVE organization only, from four endpoints:
 | Key figures: students, groups  | `GET /organizations/{id}/statistics`                                     | `studentsCount`, `groupsCount` (ACTIVE in ACTIVE schools)                                            |
 | Schools by status              | `GET /organizations/{id}/dashboard`                                      | `schools.active/pending/inactive/rejected` (share = count / `total`)                                 |
 | School requests                | `GET /schools?filter[status]=PENDING&sort=-createdAt&pageSize=5`         | `name`, `code`, `administrativeUnit.name`, `villageName`, `applicantName`, `createdAt`, `meta.total` |
-| Recent activity                | `GET /audit-logs?filter[organizationId]={id}&sort=-timestamp&pageSize=6` | `actorName` (`actorUserId` null → "System"), `action`, `entityType`, `timestamp`                     |
+| Recent activity                | `GET /audit-logs?filter[organizationId]={id}&sort=-timestamp&pageSize=6` | `description` (the API's sentence, 0.84.0; §54), `action` (icon), `timestamp`                        |
 
 **Scoping.** The id comes from `useActiveOrganizationId()` (confirmed session, never the URL).
 The two organization endpoints answer 403 for any other id; `/schools` and `/audit-logs` are
@@ -905,7 +905,7 @@ group's Sessions tab, a record from the student's page.
 
 | Page                                          | Endpoints (SCHOOL_MANAGER per `x-authorization`)                                                                                                                                                                                                                                                                       |
 | --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/school/groups/:groupId/sessions/:sessionId` | `GET /sessions/{id}`, `GET /groups/{id}`, `GET /groups/{id}/students` (every page), `GET /attendance/sessions/{id}`, `PUT /attendance/sessions/{id}/teacher`, `PUT /attendance/sessions/{id}/students/{studentId}`, `GET /memorization/sessions/{id}`, `GET /revision/sessions/{id}`, `GET /evaluations/sessions/{id}` |
+| `/school/groups/:groupId/sessions/:sessionId` | `GET /sessions/{id}`, `GET /groups/{id}`, `GET /groups/{id}/students` (every page), `GET /attendance/sessions/{id}`, `PUT /attendance/sessions/{id}/teacher`, `PUT /attendance/sessions/{id}/students/{studentId}`, `GET /recitation/sessions/{id}` (memorization and revision, §54), `GET /evaluations/sessions/{id}` |
 | `/school/students/:studentId/record`          | `GET /students/{id}`, `GET /attendance/students/{id}`, `GET /memorization/students/{id}/records`, `GET /revision/students/{id}/records`, `GET /evaluations/students/{id}` (`sort=scheduledStart`, paged)                                                                                                               |
 
 **Attendance.** The roster is the group's current students plus anyone with a record here who has
@@ -1246,10 +1246,10 @@ read only when it is opened. `academics` now also exports `RangeView`, `MatchBad
 
 | Action                         | Endpoint                                                          | Permission (TEACHER)                        | When                     |
 | ------------------------------ | ----------------------------------------------------------------- | ------------------------------------------- | ------------------------ |
-| Read                           | `GET /memorization/sessions/{id}`                                 | `memorization.session.read`                 | the assigned Teacher     |
-| Record (batch, 1–200, atomic)  | `POST /memorization/sessions/{id}/records` `{ gps, records }`     | `memorization.record.record` + Smart Guard  | OPEN or IN_PROGRESS      |
+| Read                           | `GET /recitation/sessions/{id}` (its `memorization`; §54)         | `memorization.session.read`                 | the assigned Teacher     |
+| Record (batch, 1–200, atomic)  | `POST /recitation/sessions/{id}/records` `{ gps, memorization }`  | `memorization.record.record` + Smart Guard  | OPEN or IN_PROGRESS      |
 | Correct a record               | `PUT /memorization/records/{id}` `{ gps, range, reason? }`        | `memorization.record.correct` + Smart Guard | same session, OPEN/IN_PROGRESS |
-| Next session's assignment      | `POST /memorization/sessions/{id}/assignments` `{ studentId?, range }` | `memorization.assignment.manage` (no GPS) | IN_PROGRESS only         |
+| Next session's assignment      | `POST /recitation/sessions/{id}/assignments` `{ memorization: [{ studentId?, range }] }` | `memorization.assignment.manage` (no GPS) | IN_PROGRESS only         |
 | Change / cancel it             | `PUT /memorization/assignments/{id}` · `POST …/{id}/cancel`       | `memorization.assignment.manage` (no GPS)   | IN_PROGRESS only         |
 
 All APPROVED. Surah names and ayah counts: `GET /quran/surahs` (`quran.structure.read`).
@@ -1293,10 +1293,10 @@ Swagger 0.77.2, Module 28 (Revision) with ranges from Module 22. The session pag
 
 | Action                           | Endpoint                                                                      | Permission (TEACHER)                    | When                           |
 | -------------------------------- | ----------------------------------------------------------------------------- | --------------------------------------- | ------------------------------ |
-| Read                             | `GET /revision/sessions/{id}`                                                 | `revision.session.read`                 | the assigned Teacher           |
-| Record (batch, 1 to 200, atomic) | `POST /revision/sessions/{id}/records` `{ gps, records }`                     | `revision.record.record` + Smart Guard  | OPEN or IN_PROGRESS            |
+| Read                             | `GET /recitation/sessions/{id}` (its `revision`; §54)                         | `revision.session.read`                 | the assigned Teacher           |
+| Record (batch, 1 to 200, atomic) | `POST /recitation/sessions/{id}/records` `{ gps, revision }`                  | `revision.record.record` + Smart Guard  | OPEN or IN_PROGRESS            |
 | Correct a record                 | `PUT /revision/records/{id}` `{ gps, range, reason? }`                        | `revision.record.correct` + Smart Guard | same session, OPEN/IN_PROGRESS |
-| Next session's assignment        | `POST /revision/sessions/{id}/assignments` `{ studentId?, range }`            | `revision.assignment.manage` (no GPS)   | IN_PROGRESS only               |
+| Next session's assignment        | `POST /recitation/sessions/{id}/assignments` `{ revision: [{ studentId?, range }] }` | `revision.assignment.manage` (no GPS)   | IN_PROGRESS only               |
 | Change / cancel it               | `PUT /revision/assignments/{id}` and `POST /revision/assignments/{id}/cancel` | `revision.assignment.manage` (no GPS)   | IN_PROGRESS only               |
 
 All APPROVED; every write is TEACHER only, and the application further requires the Teacher assigned to
@@ -1347,8 +1347,8 @@ create, modify or correct evaluations).
 
 **Who is evaluated in what.** The tab also reads what the Teacher may already read for the session: the
 roster, the attendance (`GET /attendance/sessions/{id}`) and the scheduled assignments
-(`GET /memorization/sessions/{id}`, `GET /revision/sessions/{id}`, through the same query keys as their
-tabs). A student with the scheduled memorization only gets MEMORIZATION, PERFORMANCE, TAJWEED; revision
+(`GET /recitation/sessions/{id}`, through the same query key as their tabs: one request for all three;
+§54). A student with the scheduled memorization only gets MEMORIZATION, PERFORMANCE, TAJWEED; revision
 only REVISION, PERFORMANCE, TAJWEED; both all four; neither nothing ("nothing to evaluate"). The assignment
 that applies follows the learning mode (shared or the student's own, ACTIVE). A student marked ABSENT
 cannot be evaluated; an unmarked one can. An existing evaluation keeps its own categories. Former members
@@ -1858,3 +1858,140 @@ While acquiring, `GpsAcquisitionStatus` shows the progress: waiting for the firs
 accuracy so far against the 20 m needed (with a bar), and "Stop". `GpsProblemAlert` shows it for the
 Teacher's actions (`acquisition` from `useGpsAction`) and the reason afterwards. Tests fake the device with
 `tests/setup/fake-geolocation.ts` (`installGeolocation`, `answerEveryWatch`); the API contract is unchanged.
+
+## 53. Brand identity and the landing page (public, `/`)
+
+**Brand.** The identity is documented in [BRAND.md](./BRAND.md): the mark (a halqa, a nuqta and a qalam
+stroke that make a Q), the wordmark, colours, type and usage. Its geometry is defined once in
+`components/shared/brand-geometry.ts`; `QsmsMark` and `QsmsWordmark` (`components/shared/QsmsLogo.tsx`)
+draw it, and the SVG files in `public/brand/` plus `public/favicon.svg` and `public/apple-touch-icon.png`
+are generated from the same values. `BrandMark` (auth shell, app shell) now shows the new mark; its API is
+unchanged. Brand tokens are added to `styles/theme.css` (`--binding`, `--binding-deep`,
+`--binding-foreground`, `--gilt`, `--gilt-deep`, `--vellum`, `--vellum-shade`, `--vellum-ink`, `--lapis`):
+constant materials, the same in both themes.
+
+**Routing.** `features/landing` registers one index route. In `route-config.ts`, `/` is a pathless layout
+route (`HomeRedirect`) whose child is that index: a signed-out visitor sees the landing page; a signed-in
+user is still sent on to their auth step or role home, exactly as before. The page is a lazy chunk; no API
+is called. The landing page sets `document.title` while it is shown.
+
+**The hero: the Madinah Mushaf.** `MushafHero` holds the promise, the way to join (WhatsApp, a call)
+and the Mushaf (`MushafBook`). The pages are the **real printed pages** of the Madinah Mushaf (King Fahd
+Glorious Quran Printing Complex, Hafs, 1441 AH), page images shown untouched (laid on vellum with
+`multiply` and a paper grain; nothing is drawn over the text). Al-Baqarah 2:121 is on page 19
+(2:120–126), so the book opens on the spread 19 | 20 (the odd page on the right, read first). Only pages
+15–24 (`PAGE_WINDOW`) are ever requested: the opening needs 16–20, then the spreads either side of the
+current one are preloaded (`useMushafPages`, decoded before use, one request per page per load). URL:
+`VITE_MUSHAF_PAGES_URL` (`{page}` → `019`), default `/mushaf/pages/{page}.webp`, installed by
+`npm run assets:landing` (`scripts/fetch-landing-assets.mjs`; see `public/mushaf/README.md`).
+
+**The book.** CSS 3D, laid out physically (`dir="ltr"`: a Mushaf is bound on the right). Static pages
+show what lies under the leaves; a leaf is mounted only while it turns. A paper leaf is a chain of 12
+strips hinged one inside the next (`MushafLeaf`, `utils/page-curl`): the free edge leads while the page
+lifts and trails as it falls, each strip shades with its tilt, and the page beneath takes a cast
+shadow. The cover is a rigid board. Frames are written straight to the DOM by `utils/animate`
+(`requestAnimationFrame`, transforms and opacity only); React renders once per turn. Sequence: the book
+rises closed (`mushaf-rise`), glides from closed-centred to spine-centred while the cover turns, two
+leaves riffle (16|17, 18|19) and it lies open on page 19 — then `onOpened` starts the recitation.
+Interaction: next/previous page (buttons, a drag on the page, within 15–24), replay the opening; on
+phones (< 640 px) the frame is one page wide and the camera moves in on the right page after opening
+("show both pages" toggles). Reduced motion: the book is shown open at once and turns are instant. If
+the opening spread cannot be loaded (not installed, 404, 8 s timeout) the Mushaf stays closed, the ayah
+stays beneath it, and a development warning names the install command. Leaves stay a hair above the
+pages (`translateZ` ≤ 2 px): more would show under the perspective. Opacity is animated on 2D wrappers
+only, never on the `preserve-3d` stage. The ayah is also given as Arabic text under the book (with
+the recitation's glow); it is a caption, not a page.
+
+**The recitation.** Sheikh Abdul Basit Abdus Samad, murattal: the ayah's own file
+(EveryAyah `Abdul_Basit_Murattal_192kbps/002121.mp3`, `-- --mujawwad` for his mujawwad), so there is no
+cut and no timestamp. `VITE_RECITATION_URL`, default `/audio/al-baqarah-121-abdul-basit-murattal.mp3`
+(self-hosted; installed by the same script). `useRecitation` creates ONE `Audio`, downloads nothing
+before the first attempt, and `autoplay()` is tried once per page load, when the book reaches page 19
+(never on re-render, re-mount or a return to the page). A refusal (`NotAllowedError`) shows "Listen to
+the ayah"; then pause/resume, mute (`aria-pressed`), replay; a missing file shows "The recitation isn't
+available right now." **Licensing:** the KFGQPC grant covers the pages; EveryAyah publishes no licence
+for the recording, so its use must be confirmed before a commercial launch (BRAND.md → Quran assets).
+
+**Joining: contact, not self-registration.** Organizations are created by the QSMS team. The landing
+page has no link to `/register/organization`: the hero, the header ("Contact"), the closing section
+(`ContactSection`, `#contact`) and the footer offer WhatsApp (`https://wa.me/201030150397` with a
+prefilled message in the interface language) and a call (`tel:+201030150397`, shown `01030150397`,
+left to right). The sign-in page's "Register an organization" link now reads "New organization? Contact
+us" and opens `/#contact`. Unchanged: the `/register/organization` route and page, the
+`public-creation` feature, and the signed-in account page's link: whether the route should also be
+closed to the public is a product decision still open. Submitting a school to an existing organization stays public.
+
+**The story.** Why QSMS exists; "Circles within circles" (the halqa rings, from the organization to the
+ayah; sticky diagram on large screens with the level in the middle of the viewport lit by
+`useActiveSection`, a small diagram per level below `lg`); "One session, start to finish" (an ordered
+list: check-in, attendance, memorization, revision and evaluation, next assignment); "Numbers as they were
+recorded" (principles and access); Arabic and English (with the real `PreferenceControls`); the closing
+call. Every capability named is one this document describes (§17–§52); there are no statistics,
+testimonials or customer names.
+
+**Copy.** Namespace `landing` (`locales/{en,ar}/landing.json`), Arabic written as primary copy.
+
+**Tests.** `src/features/landing/utils/page-curl.test.ts` (the leaf's shape); `tests/integration/landing.test.tsx`
+(the page at `/` with contact and no self-registration, the book open on page 19 and the ayah text, next
+and previous within the window, the closed book when pages are missing, blocked autoplay → listen →
+mute/pause/replay, one autoplay attempt per page load, unavailable audio, Arabic, the sign-in page's
+contact link, a signed-in user sent on; images and reduced motion are simulated);
+`tests/integration/router.test.tsx`; `tests/e2e/landing.spec.ts` (the opening and a turn on the three
+projects with stand-in page images, contact links, unavailable audio, RTL, reduced motion);
+`tests/e2e/auth.spec.ts` reaches sign-in from the landing page.
+
+## 54. API 0.84–0.85: one recitation endpoint per session, and a readable audit log
+
+**Memorization and revision of a session (0.85.0).** `GET /memorization/sessions/{id}`,
+`GET /revision/sessions/{id}` and their `POST …/records` and `POST …/assignments` no longer exist. A
+session's recitation is now one resource:
+
+| Action                    | Endpoint                                                                        | Notes                                                                                     |
+| ------------------------- | ------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Read                      | `GET /recitation/sessions/{id}` → `{ sessionId, memorization, revision }`       | each part is exactly the former `SessionMemorization` / `SessionRevision`                 |
+| Record                    | `POST /recitation/sessions/{id}/records` `{ gps, memorization?, revision? }`    | ONE GPS reading; at least one part; each part keeps its module's rules (1–200); all or nothing |
+| Next session's assignment | `POST /recitation/sessions/{id}/assignments` `{ memorization?: [], revision?: [] }` | each item is the former body `{ studentId?, range }`; at least one in total; all or nothing |
+
+Unchanged, per item: `PUT /memorization|revision/records/{id}` (correct),
+`PUT /memorization|revision/assignments/{id}` and `POST …/{id}/cancel`, `GET /memorization|revision/ayahs`
+and the students' histories. The types in `academics` did not change (`SessionStudy`, `StudyAssignment`,
+`StudyRecord`); `SessionRecitation` is added.
+
+- **One read, one cache entry.** `teacherWorkspaceKeys.recitation(school, group, session)` replaces the
+  separate `memorization` / `revision` keys. `hooks/useSessionRecitation.ts` owns the query, the
+  refresh after a write and the refusal policy (the codes of both modules: the session, the study or the
+  roster is read again). The memorization, revision and evaluations sections of a session page share
+  that one request (before: up to four), and so always show the same moment; `useSessionMemorization` /
+  `useSessionRevision` keep their names and select their part (`select`), so `StudyKit` and every
+  component are unchanged. The School Manager's read-only tabs do the same
+  (`academicKeys.sessionRecitation`, `useSessionStudy(kind, …)` selects).
+- **Writes.** Each kit still writes its own part: recording sends `{ gps, memorization }` or
+  `{ gps, revision }`, defining sends a one-item list; the answer's part is returned (`RecitationBatchResult`
+  part, the new assignment). Every write, and every refusal that means the data moved, reads the shared
+  recitation again. `RECITATION_NOTHING_TO_SAVE` has a message (the forms never send an empty request).
+
+**Readable audit records (0.84.0).** `AuditRecord` gains `eventType`, `language`, `actionLabel`,
+`moduleLabel`, `entityTypeLabel`, `description` (one sentence: who did what to whom, with names) and
+`beforeDetails` / `afterDetails` (each key with its label and `displayValue`: a current name for an id, a
+label for a fixed value). They are written in the request's `Accept-Language`; the stable values
+(`action`, `module`, `entityType`, `before`, `after`) are unchanged.
+
+- **Language.** Every audit query key carries the interface language, and the request sends that same
+  language explicitly (`Accept-Language`), so a page read in one language is never shown in the other; a
+  language switch reads the page again (the previous page is kept as a placeholder only within the same
+  scope and language). Text written by the API carries `lang={record.language}`.
+- **Organization log, school timeline, dashboard.** Each entry leads with the API's `description`.
+  `ActionBadge` shows `actionLabel` (tone from `action`); `EntityTypeLabel` prefers `entityTypeLabel`,
+  then the 0.74.0 `{ ar, en }` name, then the stored type. The dashboard's own action and record-type
+  translations are removed.
+- **Details.** The dialog opens on the sentence, then when, by whom, the action, the area (`moduleLabel`),
+  the record and its organization and school. **Changes** (`AuditChanges`, `utils/audit-changes.ts`)
+  pairs `beforeDetails` and `afterDetails` field by field (the new state's order, then fields only the old
+  state had) and says which changed (values compared as JSON, not by reference); a creation shows its
+  recorded values only, an event with neither says so. On narrow screens each field stacks its before
+  and after. **Technical details** (closed by default, a disclosure button) keep what the system stored:
+  event, stored type, record id, stored area, IP address, device and the raw `before` / `after`.
+- **Tests.** `tests/setup/audit-fixtures.ts` writes the readable fields the way the server does, in the
+  request's language (`FakeRequest.language` now records `Accept-Language`). Integration tests cover the
+  sentence, the field-by-field changes, the technical details, Arabic, and reading again after a
+  language switch; `utils/audit-changes.test.ts` covers the pairing.

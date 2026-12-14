@@ -15,12 +15,7 @@ import { businessTimeOf } from './business-clock';
  * listed ("noSession"). Nothing is inferred about attendance or completion.
  */
 export type TodayEntryPhase =
-  | 'live'
-  | 'scheduled'
-  | 'completed'
-  | 'cancelled'
-  | 'later'
-  | 'noSession';
+  'live' | 'scheduled' | 'completed' | 'cancelled' | 'later' | 'noSession';
 
 export interface TodayEntry {
   /** Stable React key: the session id, or the slot id when no session exists yet. */

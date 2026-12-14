@@ -35,7 +35,7 @@ export function ProfileHeader({ name, role, badges, facts, actions }: ProfileHea
       <div className="relative h-20 overflow-hidden bg-primary-soft sm:h-24">
         <GeometricPattern className="absolute inset-0 size-full text-primary/15" />
       </div>
-      <div className="flex flex-col gap-5 px-5 pb-6 lg:flex-row lg:items-end lg:justify-between sm:px-6">
+      <div className="flex flex-col gap-5 px-5 pb-6 sm:px-6 lg:flex-row lg:items-end lg:justify-between">
         <div className="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-end">
           <span
             aria-hidden

@@ -54,7 +54,7 @@ export function NotificationBell() {
         {count > 0 ? (
           <span
             aria-hidden
-            className="absolute -top-0.5 -end-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-destructive px-1 text-[0.6875rem] leading-none font-semibold text-destructive-foreground tabular-nums ring-2 ring-background"
+            className="absolute -end-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-destructive px-1 text-[0.6875rem] leading-none font-semibold text-destructive-foreground tabular-nums ring-2 ring-background"
           >
             {badgeCount(count, (value) => formatNumber(value, language))}
           </span>

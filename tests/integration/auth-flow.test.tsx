@@ -24,7 +24,12 @@ async function signIn(user: ReturnType<typeof userEvent.setup>, password = 'secr
   await user.click(screen.getByRole('button', { name: 'Sign in' }));
 }
 
-const lookup = ok([{ id: 'org-1', name: 'Al Huda Foundation' }], { page: 1, pageSize: 100, total: 1, totalPages: 1 });
+const lookup = ok([{ id: 'org-1', name: 'Al Huda Foundation' }], {
+  page: 1,
+  pageSize: 100,
+  total: 1,
+  totalPages: 1,
+});
 
 const devices = ok({
   maxActiveSessions: 3,
@@ -70,21 +75,30 @@ describe('sign in', () => {
 
     await signIn(user);
 
-    expect(await screen.findByText('The phone number or password is incorrect.')).toBeInTheDocument();
+    expect(
+      await screen.findByText('The phone number or password is incorrect.'),
+    ).toBeInTheDocument();
     expect(screen.getByLabelText('Password')).toHaveValue('');
   });
 
   it('explains the 3-device limit with a way out', async () => {
     const user = userEvent.setup();
     mockApi({
-      'POST /auth/login': apiError(422, 'SESSION_LIMIT_REACHED', { details: { maxActiveSessions: 3 } }),
+      'POST /auth/login': apiError(422, 'SESSION_LIMIT_REACHED', {
+        details: { maxActiveSessions: 3 },
+      }),
     });
     renderApp('/login');
 
     await signIn(user);
 
-    expect(await screen.findByText('This account is signed in on too many devices')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Reset password' })).toHaveAttribute('href', '/forgot-password');
+    expect(
+      await screen.findByText('This account is signed in on too many devices'),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Reset password' })).toHaveAttribute(
+      'href',
+      '/forgot-password',
+    );
   });
 
   it('validates the form before calling the API', async () => {
@@ -112,7 +126,12 @@ describe('role and entity selection', () => {
       ...teacherDashboardApi(),
       'POST /auth/login': ok(login),
       'POST /auth/switch-role': ok(
-        roleResult({ activeRole: 'TEACHER', entityKind: 'SCHOOL', availableEntities: schools, selectionRequired: true }),
+        roleResult({
+          activeRole: 'TEACHER',
+          entityKind: 'SCHOOL',
+          availableEntities: schools,
+          selectionRequired: true,
+        }),
       ),
       'POST /auth/switch-entity': ok(
         roleResult({
@@ -132,7 +151,9 @@ describe('role and entity selection', () => {
     expect(await screen.findByRole('heading', { name: 'Choose a school' })).toBeInTheDocument();
 
     // Entity names come from the API (`AvailableEntity.name`); the organization names the subtitle.
-    const choice = await screen.findByRole('button', { name: /Al Huda School.*In Al Huda Foundation/ });
+    const choice = await screen.findByRole('button', {
+      name: /Al Huda School.*In Al Huda Foundation/,
+    });
     await user.click(choice);
 
     expect(
@@ -149,7 +170,12 @@ describe('role and entity selection', () => {
     const user = userEvent.setup();
     mockApi({
       'POST /auth/login': ok(
-        tokens({ roles: ['SCHOOL_MANAGER'], activeRole: 'SCHOOL_MANAGER', entityKind: 'SCHOOL', availableEntities: [] }),
+        tokens({
+          roles: ['SCHOOL_MANAGER'],
+          activeRole: 'SCHOOL_MANAGER',
+          entityKind: 'SCHOOL',
+          availableEntities: [],
+        }),
       ),
     });
     renderApp('/login');
@@ -167,7 +193,9 @@ describe('session lifecycle', () => {
     renderApp('/');
 
     expect(await screen.findByRole('heading', { name: 'Your account' })).toBeInTheDocument();
-    expect(api.callsTo('POST /auth/refresh')[0]?.body).toEqual({ refreshToken: stored.refreshToken });
+    expect(api.callsTo('POST /auth/refresh')[0]?.body).toEqual({
+      refreshToken: stored.refreshToken,
+    });
   });
 
   it('returns to sign-in with an explanation when the refresh token is rejected', async () => {
@@ -175,7 +203,9 @@ describe('session lifecycle', () => {
     mockApi({ 'POST /auth/refresh': apiError(401, 'REFRESH_TOKEN_EXPIRED') });
     renderApp('/account');
 
-    expect(await screen.findByText('Your session ended. Sign in again to continue.')).toBeInTheDocument();
+    expect(
+      await screen.findByText('Your session ended. Sign in again to continue.'),
+    ).toBeInTheDocument();
   });
 
   it('refreshes an expired access token once and retries the request', async () => {
@@ -208,8 +238,14 @@ describe('session lifecycle', () => {
     renderApp('/account/sessions');
 
     const android = (await screen.findByText('Chrome on Android')).closest('li');
-    await user.click(within(android as HTMLElement).getByRole('button', { name: 'Sign out device' }));
-    await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Sign out device' }));
+    await user.click(
+      within(android as HTMLElement).getByRole('button', { name: 'Sign out device' }),
+    );
+    await user.click(
+      within(await screen.findByRole('alertdialog')).getByRole('button', {
+        name: 'Sign out device',
+      }),
+    );
 
     await waitFor(() => expect(api.callsTo('DELETE /auth/sessions/sess-2')).toHaveLength(1));
   });
@@ -236,7 +272,9 @@ describe('session lifecycle', () => {
     renderApp('/login');
     await signIn(user, '4567');
 
-    expect(await screen.findByRole('heading', { name: 'Set your own password' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: 'Set your own password' }),
+    ).toBeInTheDocument();
     await user.type(screen.getByLabelText('Current password'), '4567');
     await user.type(screen.getByLabelText('New password'), 'newpass1');
     await user.type(screen.getByLabelText('Confirm new password'), 'newpass1');

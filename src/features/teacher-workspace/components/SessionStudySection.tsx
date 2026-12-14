@@ -72,7 +72,7 @@ function WindowNotes({
 
 /**
  * The memorization or revision of a session for the Teacher assigned to it
- * (`GET /memorization/sessions/{id}`, `GET /revision/sessions/{id}`): what was
+ * (its part of `GET /recitation/sessions/{id}`, shared by the page): what was
  * scheduled for it, what was recorded (and, while the session is OPEN or
  * IN_PROGRESS, recording and correcting through Smart Guard), and the next
  * session's assignment (set while IN_PROGRESS). Another Teacher's session

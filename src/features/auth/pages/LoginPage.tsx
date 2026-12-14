@@ -37,11 +37,12 @@ export default function LoginPage() {
       <div className="mt-10 border-t border-border pt-6">
         <p className="text-sm text-muted-foreground">{t('login.registerPrompt')}</p>
         <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2">
+          {/* Organizations are created by the QSMS team: visitors are sent to its contact details. */}
           <Link
-            to={SHARED_ROUTES.REGISTER_ORGANIZATION}
+            to={`${SHARED_ROUTES.HOME}#contact`}
             className="text-sm font-medium text-primary underline-offset-4 hover:underline"
           >
-            {t('login.registerOrganization')}
+            {t('login.contactForOrganization')}
           </Link>
           <Link
             to={SHARED_ROUTES.SUBMIT_SCHOOL}

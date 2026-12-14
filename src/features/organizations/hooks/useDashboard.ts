@@ -1,6 +1,7 @@
 import { useIsFetching, useQuery, useQueryClient, type QueryKey } from '@tanstack/react-query';
 import { useCallback } from 'react';
 
+import { useLanguage } from '@/hooks/useLanguage';
 import { STALE_TIME } from '@/lib/query';
 
 import { dashboardApi } from '../api/dashboard.api';
@@ -32,12 +33,15 @@ export const useOrganizationStatistics = () =>
   useActiveOrganizationQuery(organizationKeys.statistics, dashboardApi.statistics);
 
 export const usePendingSchoolRequests = () =>
-  useActiveOrganizationQuery(organizationKeys.pendingRequests, () =>
-    dashboardApi.pendingRequests(),
-  );
+  useActiveOrganizationQuery(organizationKeys.pendingRequests, () => dashboardApi.pendingRequests());
 
-export const useRecentActivity = () =>
-  useActiveOrganizationQuery(organizationKeys.recentActivity, dashboardApi.recentActivity);
+export function useRecentActivity() {
+  const { language } = useLanguage();
+  return useActiveOrganizationQuery(
+    (organizationId) => organizationKeys.recentActivity(organizationId, language),
+    (organizationId) => dashboardApi.recentActivity(organizationId, language),
+  );
+}
 
 /** Refetches every dashboard section of the active organization at once. */
 export function useRefreshDashboard() {

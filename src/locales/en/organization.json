@@ -70,35 +70,6 @@
     "activity": {
       "title": "Recent activity",
       "description": "The latest changes recorded in this organization.",
-      "system": "System",
-      "unknownActor": "Unknown user",
-      "summary": "{{entity}}: {{action}}",
-      "actions": {
-        "CREATE": "created",
-        "UPDATE": "updated",
-        "DELETE": "deleted",
-        "ACTIVATE": "activated",
-        "DEACTIVATE": "deactivated",
-        "ROLE_CHANGE": "role changed",
-        "APPROVE": "approved",
-        "REJECT": "rejected",
-        "PAYMENT": "payment recorded",
-        "WAIVER": "waived",
-        "RELATIONSHIP_CHANGE": "link changed",
-        "STATUS_CHANGE": "status changed",
-        "CORRECTION": "corrected"
-      },
-      "entityTypes": {
-        "School": "School",
-        "Organization": "Organization",
-        "Student": "Student",
-        "Teacher": "Teacher",
-        "Parent": "Parent",
-        "Group": "Group",
-        "Subscription": "Subscription",
-        "Payment": "Payment",
-        "Exam": "Exam"
-      },
       "emptyTitle": "No activity yet",
       "emptyDescription": "Changes made in this organization will appear here.",
       "viewAll": "View the activity log"

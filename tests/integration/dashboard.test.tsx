@@ -157,13 +157,14 @@ describe('organization dashboard', () => {
       '/org/school-requests',
     );
 
-    // Recent activity: actor, action and record kind; no invented names.
+    // Recent activity: each entry as the API words it (0.84.0), with names; none invented.
     const activity = screen.getByRole('region', { name: 'Recent activity' });
-    expect(await within(activity).findByText('Mona Adel')).toBeInTheDocument();
-    expect(within(activity).getByText('School: approved')).toBeInTheDocument();
-    expect(within(activity).getByText('System')).toBeInTheDocument();
-    expect(within(activity).getByText('Unknown user')).toBeInTheDocument();
-    expect(within(activity).getByText('Timetable: updated')).toBeInTheDocument();
+    expect(await within(activity).findByText('Mona Adel approved the School.')).toHaveAttribute(
+      'lang',
+      'en',
+    );
+    expect(within(activity).getByText('The system created the Subscription.')).toBeInTheDocument();
+    expect(within(activity).getByText('(unknown) updated the Timetable.')).toBeInTheDocument();
 
     // Every call is for org-1, and list requests are narrowed as documented.
     expect(api.callsTo('GET /organizations/org-1/dashboard')).toHaveLength(1);
@@ -264,7 +265,7 @@ describe('organization dashboard', () => {
     });
     renderApp();
     await screen.findByText('Dar Al Arqam School');
-    await screen.findByText('Mona Adel');
+    await screen.findByText('Mona Adel approved the School.');
     const refresh = screen.getByRole('button', { name: 'Refresh' });
     await waitFor(() => expect(refresh).toBeEnabled());
 
@@ -313,7 +314,7 @@ describe('organization dashboard', () => {
     const visited: string[] = [];
     router.subscribe((state) => visited.push(state.location.pathname));
     await screen.findByText('Dar Al Arqam School');
-    await screen.findByText('Mona Adel');
+    await screen.findByText('Mona Adel approved the School.');
 
     await user.click(screen.getByRole('button', { name: /Change role or workspace/ }));
     const switcher = await screen.findByRole('dialog', { name: 'Role and workspace' });
@@ -328,7 +329,7 @@ describe('organization dashboard', () => {
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Al Noor Foundation' }),
     ).toBeInTheDocument();
-    expect(await screen.findByText('Khaled Nour')).toBeInTheDocument();
+    expect(await screen.findByText('Khaled Nour created the Group.')).toBeInTheDocument();
     await waitFor(() => expect(within(figure('Students')).getByText('87')).toBeInTheDocument());
     expect(within(figure('Schools')).getByText('4')).toBeInTheDocument();
     expect(await screen.findByText('No requests waiting')).toBeInTheDocument();
@@ -336,7 +337,7 @@ describe('organization dashboard', () => {
     for (const previous of [
       'Al Huda Foundation',
       'Dar Al Arqam School',
-      'Mona Adel',
+      'Mona Adel approved the School.',
       '1,250',
       '18',
     ]) {

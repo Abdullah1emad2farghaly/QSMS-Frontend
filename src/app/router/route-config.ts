@@ -12,6 +12,7 @@ import { routes as authRoutes } from '@/features/auth/routes';
 import { routes as billingRoutes } from '@/features/billing/routes';
 import { routes as examRoutes } from '@/features/exams/routes';
 import { routes as importRoutes } from '@/features/excel-import/routes';
+import { routes as landingRoutes } from '@/features/landing/routes';
 import { routes as notificationRoutes } from '@/features/notifications/routes';
 import { ORGANIZATION_ROUTES } from '@/features/organizations';
 import { groupSessionRoutes, studentRecordRoutes } from '@/features/academics/routes';
@@ -143,7 +144,8 @@ export const routeConfig: RouteObject[] = [
       {
         Component: AuthBootstrap,
         children: [
-          { index: true, Component: HomeRedirect },
+          // `/`: the landing page for signed-out visitors, otherwise on to the user's home.
+          { Component: HomeRedirect, children: landingRoutes },
           ...featureRoutes,
           // Eager: it is also rendered by RouteErrorBoundary for 404 responses.
           { path: ROUTES.NOT_FOUND, Component: NotFoundPage },

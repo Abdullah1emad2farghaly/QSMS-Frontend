@@ -2,7 +2,12 @@ import { ChevronRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 
-import { ActionBadge, ActorName, EntityTypeLabel, type AuditRecord } from '@/features/activity-log';
+import {
+  ActionBadge,
+  ActivitySentence,
+  EntityTypeLabel,
+  type AuditRecord,
+} from '@/features/activity-log';
 import { formatDateTime } from '@/lib/utils/format-date';
 
 const CAIRO = 'Africa/Cairo';
@@ -22,8 +27,9 @@ function byDay(records: readonly AuditRecord[]) {
 }
 
 /**
- * One page of the audit trail as a timeline: each entry says who did what to
- * which record and when, with the API's own names; it opens its details.
+ * One page of the audit trail as a timeline: each entry is the API's own
+ * sentence (who did what to which record, with names, in the response
+ * language), its action, record type and time; it opens its details.
  */
 export function ActivityTimeline({
   records,
@@ -58,28 +64,22 @@ export function ActivityTimeline({
                   to={hrefOf(record)}
                   className="group flex items-start gap-3 rounded-xl border border-border bg-surface px-4 py-3 shadow-card transition-colors hover:border-primary/40 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-reduce:transition-none"
                 >
-                  <div className="min-w-0 flex-1 space-y-1.5">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <ActionBadge action={record.action} />
-                      <span className="font-medium">
+                  <div className="min-w-0 flex-1 space-y-2">
+                    <p className="font-medium">
+                      <ActivitySentence record={record} />
+                    </p>
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm text-muted-foreground">
+                      <ActionBadge record={record} />
+                      <span>
                         <EntityTypeLabel record={record} />
                       </span>
-                      {record.entityName ? (
-                        <span className="break-words text-muted-foreground">
-                          {record.entityName}
-                        </span>
-                      ) : null}
-                    </div>
-                    <p className="text-sm text-muted-foreground">
                       <time
                         dateTime={record.timestamp}
                         title={formatDateTime(record.timestamp, language)}
                       >
                         {timeLabel.format(new Date(record.timestamp))}
                       </time>
-                      {' · '}
-                      <ActorName record={record} />
-                    </p>
+                    </div>
                   </div>
                   <ChevronRight
                     aria-hidden

@@ -1,13 +1,15 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { describe, expect, it } from 'vitest';
 
 import { routeConfig } from '@/app/router/route-config';
 import { initAuth } from '@/features/auth';
+import type { AuditRecord } from '@/features/activity-log';
 import type { AuthTokens } from '@/features/auth/types/auth.types';
 import { changeLanguage } from '@/lib/i18n';
 
+import { auditIn, readableAudit, requestLanguage } from '../setup/audit-fixtures';
 import { entity, storeSession, tokens } from '../setup/auth-fixtures';
 import { dashboardRoutes, NO_DASHBOARD_DATA } from '../setup/dashboard-fixtures';
 import { apiError, mockApi, ok, type FakeRequest, type FakeResponse } from '../setup/fake-api';
@@ -27,8 +29,9 @@ function managerTokens(): AuthTokens {
   });
 }
 
-function record(overrides: Record<string, unknown> = {}) {
-  return {
+/** An entry as the API answers an English request (readable fields of 0.84.0 included). */
+function record(overrides: Partial<AuditRecord> = {}): AuditRecord {
+  return readableAudit({
     id: 'log-1',
     actorUserId: 'user-2',
     actorName: 'Mariam Adel Hassan',
@@ -48,11 +51,17 @@ function record(overrides: Record<string, unknown> = {}) {
     schoolName: 'Dar Al Arqam School',
     timestamp: '2026-11-29T09:30:00.000Z',
     ...overrides,
-  };
+  });
 }
 
 const page = (items: unknown[], total = items.length, current = 1) =>
   ok(items, { page: current, pageSize: 20, total, totalPages: Math.max(1, Math.ceil(total / 20)) });
+
+/** Answers in the language the request asked for, as the API does (`Accept-Language`). */
+const inRequestLanguage =
+  (items: AuditRecord[]) =>
+  (request: FakeRequest): FakeResponse =>
+    page(items.map((item) => auditIn(item, requestLanguage(request))));
 
 const BASE: Record<string, FakeResponse | ((request: FakeRequest) => FakeResponse)> = {
   'GET /organizations/org-1': ok({
@@ -198,21 +207,40 @@ describe('activity log', () => {
     await user.click(await within(table).findByText('Mariam Adel Hassan'));
     const dialog = await screen.findByRole('dialog', { name: 'Activity details' });
     expect(router.state.location.search).toBe('?record=log-1');
-    expect(await within(dialog).findByText('10.0.0.8')).toBeInTheDocument();
-    expect(within(dialog).getByText(/"APPROVED"/)).toBeInTheDocument();
-    // The API's names (0.74.0), and the stored type kept as a technical detail.
+    // The API's sentence leads (0.84.0).
+    expect(
+      await within(dialog).findByText(
+        'Mariam Adel Hassan approved the School Dar Al Arqam School.',
+      ),
+    ).toBeInTheDocument();
+    // Before and after, field by field, in the API's words; what changed is said.
+    const changes = within(dialog).getByRole('table', { name: 'Changes' });
+    const status = within(changes).getByRole('row', { name: /Status/ });
+    expect(within(status).getByText('Changed')).toBeInTheDocument();
+    expect(within(status).getByText('Pending')).toBeInTheDocument();
+    expect(within(status).getByText('Approved')).toBeInTheDocument();
+    expect(within(dialog).getByText('Changed: 1 of 1')).toBeInTheDocument();
+    // The API's names (0.74.0) and labels (0.84.0).
+    expect(field(dialog, 'Area')).toHaveTextContent('Schools');
     expect(field(dialog, 'Record type')).toHaveTextContent('School');
     expect(field(dialog, 'Record name')).toHaveTextContent('Dar Al Arqam School');
     expect(field(dialog, 'Organization')).toHaveTextContent('Al Huda Foundation');
     expect(field(dialog, 'School')).toHaveTextContent('Dar Al Arqam School');
     expect(field(dialog, 'By')).toHaveTextContent('Mariam Adel Hassan');
+    // What the system stored, unchanged, only on request.
+    expect(within(dialog).queryByText('10.0.0.8')).not.toBeInTheDocument();
+    await user.click(within(dialog).getByRole('button', { name: 'Technical details' }));
+    expect(field(dialog, 'Stored type')).toHaveTextContent('School');
+    expect(field(dialog, 'Stored area')).toHaveTextContent('schools');
+    expect(within(dialog).getByText('10.0.0.8')).toBeInTheDocument();
+    expect(within(dialog).getByText(/"APPROVED"/)).toBeInTheDocument();
     expect(api.callsTo('GET /audit-logs/log-1')).toHaveLength(1);
 
     await user.keyboard('{Escape}');
     await waitFor(() => expect(router.state.location.search).toBe(''));
   });
 
-  it('shows the record type in the interface language and the names the API returns', async () => {
+  it('shows each entry as the API words it, with its record type and school', async () => {
     storeSession();
     mockApi({
       ...BASE,
@@ -236,9 +264,14 @@ describe('activity log', () => {
       HTMLElement,
       HTMLElement,
     ];
+    expect(
+      within(first).getByText('Mariam Adel Hassan approved the School Dar Al Arqam School.'),
+    ).toBeInTheDocument();
     expect(within(first).getByText('School')).toBeInTheDocument();
-    expect(within(first).getByText('Dar Al Arqam School')).toBeInTheDocument();
     expect(within(first).getByText('At Dar Al Arqam School')).toBeInTheDocument();
+    expect(
+      within(second).getByText('Mariam Adel Hassan approved the Subscription.'),
+    ).toBeInTheDocument();
     expect(within(second).getByText('Subscription')).toBeInTheDocument();
     expect(within(second).getByText('At Al Noor School')).toBeInTheDocument();
     // No name for this record: nothing in its place, never its id.
@@ -254,13 +287,18 @@ describe('activity log', () => {
       organizationName: null,
       schoolId: null,
       schoolName: null,
+      before: null,
+      after: null,
     });
     mockApi({ ...BASE, 'GET /audit-logs': page([bare]), 'GET /audit-logs/log-1': ok(bare) });
     renderApp('/org/activity-log?record=log-1');
 
     const dialog = await screen.findByRole('dialog', { name: 'Activity details' });
-    expect(await within(dialog).findByText('10.0.0.8')).toBeInTheDocument();
+    expect(
+      await within(dialog).findByText('Mariam Adel Hassan approved the RegionAssignment.'),
+    ).toBeInTheDocument();
     expect(field(dialog, 'Record type')).toHaveTextContent('RegionAssignment');
+    expect(within(dialog).getByText('No values were recorded for this entry.')).toBeInTheDocument();
     expect(field(dialog, 'Record name')).toHaveTextContent('Not available');
     expect(field(dialog, 'Organization')).toHaveTextContent('Not available');
     expect(field(dialog, 'School')).toHaveTextContent('Not available');
@@ -296,10 +334,10 @@ describe('activity log', () => {
     expect(await screen.findByText('No activity yet')).toBeInTheDocument();
   });
 
-  it('reads in Arabic', async () => {
+  it('reads in Arabic, with the labels the API writes in Arabic', async () => {
     await changeLanguage('ar');
     storeSession();
-    mockApi({ ...BASE, 'GET /audit-logs': page([record()]) });
+    mockApi({ ...BASE, 'GET /audit-logs': inRequestLanguage([record()]) });
     renderApp('/org/activity-log');
 
     expect(
@@ -307,9 +345,36 @@ describe('activity log', () => {
     ).toBeInTheDocument();
     expect(await screen.findByText('موافقة')).toBeInTheDocument();
     expect(screen.getByText('إدخال واحد')).toBeInTheDocument();
-    // The Arabic label the API returns, chosen by the interface language.
+    // The Arabic sentence and labels the API returns for an Arabic request.
     const table = screen.getByRole('table', { name: 'نشاط المؤسسة' });
     expect(within(table).getByText('مدرسة')).toBeInTheDocument();
+    expect(
+      within(table).getByText('Mariam Adel Hassan وافق على مدرسة Dar Al Arqam School.'),
+    ).toHaveAttribute('lang', 'ar');
     expect(within(table).queryByText('School')).not.toBeInTheDocument();
+  });
+
+  it('asks in the interface language and reads again when the language changes', async () => {
+    storeSession();
+    const api = mockApi({ ...BASE, 'GET /audit-logs': inRequestLanguage([record()]) });
+    renderApp('/org/activity-log');
+
+    const table = await screen.findByRole('table', { name: 'Activity of the organization' });
+    expect(
+      await within(table).findByText('Mariam Adel Hassan approved the School Dar Al Arqam School.'),
+    ).toHaveAttribute('lang', 'en');
+    const audits = () => api.calls.filter((call) => call.path === '/audit-logs');
+    expect(audits().at(-1)?.language).toBe('en');
+
+    await act(() => changeLanguage('ar'));
+
+    // Never the English page under the Arabic interface: the Arabic answer replaces it.
+    expect(
+      await screen.findByText('Mariam Adel Hassan وافق على مدرسة Dar Al Arqam School.'),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText('Mariam Adel Hassan approved the School Dar Al Arqam School.'),
+    ).not.toBeInTheDocument();
+    expect(audits().at(-1)?.language).toBe('ar');
   });
 });

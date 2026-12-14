@@ -37,15 +37,18 @@ test('a Teacher records who revised the assignment, resent as it was entered', a
 
   const save = page.waitForRequest(
     (request) =>
-      request.method() === 'POST' && request.url().endsWith('/revision/sessions/session-1/records'),
+      request.method() === 'POST' &&
+      request.url().endsWith('/recitation/sessions/session-1/records'),
   );
   await revision.getByRole('button', { name: 'Save records' }).click();
   const body = (await save).postDataJSON() as {
     gps: { accuracyMeters: number };
-    records: { studentId: string; range: unknown }[];
+    revision: { studentId: string; range: unknown }[];
+    memorization?: unknown;
   };
   expect(body.gps.accuracyMeters).toBeLessThanOrEqual(20);
-  expect(body.records).toEqual([
+  expect(body.memorization).toBeUndefined();
+  expect(body.revision).toEqual([
     { studentId: 'student-omar', range: { fromSurah: 78, toSurah: 78 } },
   ]);
 });

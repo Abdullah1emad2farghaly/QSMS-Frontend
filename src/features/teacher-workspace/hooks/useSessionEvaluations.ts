@@ -91,8 +91,7 @@ export function useRecordEvaluations(groupId: string, sessionId: string) {
         invalidate(teacherWorkspaceKeys.attendance(schoolId, groupId, sessionId));
       }
       if (hasErrorCode(error, ...ASSIGNMENTS_CHANGED)) {
-        invalidate(teacherWorkspaceKeys.memorization(schoolId, groupId, sessionId));
-        invalidate(teacherWorkspaceKeys.revision(schoolId, groupId, sessionId));
+        invalidate(teacherWorkspaceKeys.recitation(schoolId, groupId, sessionId));
       }
       if (hasErrorCode(error, ...SESSION_CHANGED)) {
         invalidate(teacherWorkspaceKeys.session(schoolId, groupId, sessionId));

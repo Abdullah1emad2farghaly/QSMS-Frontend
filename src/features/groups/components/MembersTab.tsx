@@ -47,9 +47,7 @@ const isStudentStatus = (value: string): value is StudentStatus =>
   (STUDENT_STATUSES as readonly string[]).includes(value);
 
 type MemberDialog =
-  | { kind: 'move' | 'remove' | 'periods'; member: GroupMember }
-  | { kind: 'add' }
-  | null;
+  { kind: 'move' | 'remove' | 'periods'; member: GroupMember } | { kind: 'add' } | null;
 
 /**
  * The students in the group now (`GET /groups/{id}/students`), and what the

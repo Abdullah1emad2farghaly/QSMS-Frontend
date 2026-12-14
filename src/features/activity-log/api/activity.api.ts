@@ -31,9 +31,19 @@ export function toActivityQuery(
  * Organization Manager, the session's active organization).
  */
 export const activityApi = {
-  /** `GET /audit-logs` */
-  list: (query: Record<string, string>) =>
-    api.getPage<AuditRecord>('/audit-logs', { params: query }),
+  /**
+   * `GET /audit-logs`. The readable fields (0.84.0) are written in the
+   * request's `Accept-Language`: it is sent explicitly, the same language the
+   * answer is cached under.
+   */
+  list: (query: Record<string, string>, language: string) =>
+    api.getPage<AuditRecord>('/audit-logs', {
+      params: query,
+      headers: { 'Accept-Language': language },
+    }),
   /** `GET /audit-logs/{id}`: one record; outside the scope it is the same 404 as unknown. */
-  get: (id: string) => api.get<AuditRecord>(`/audit-logs/${encodeURIComponent(id)}`),
+  get: (id: string, language: string) =>
+    api.get<AuditRecord>(`/audit-logs/${encodeURIComponent(id)}`, {
+      headers: { 'Accept-Language': language },
+    }),
 };

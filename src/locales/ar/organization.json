@@ -78,35 +78,6 @@
     "activity": {
       "title": "آخر النشاط",
       "description": "أحدث التغييرات المسجّلة في هذه المؤسسة.",
-      "system": "النظام",
-      "unknownActor": "مستخدم غير معروف",
-      "summary": "{{entity}}: {{action}}",
-      "actions": {
-        "CREATE": "إنشاء",
-        "UPDATE": "تعديل",
-        "DELETE": "حذف",
-        "ACTIVATE": "تفعيل",
-        "DEACTIVATE": "إيقاف",
-        "ROLE_CHANGE": "تغيير دور",
-        "APPROVE": "موافقة",
-        "REJECT": "رفض",
-        "PAYMENT": "تسجيل دفعة",
-        "WAIVER": "إعفاء",
-        "RELATIONSHIP_CHANGE": "تغيير ارتباط",
-        "STATUS_CHANGE": "تغيير حالة",
-        "CORRECTION": "تصحيح"
-      },
-      "entityTypes": {
-        "School": "مدرسة",
-        "Organization": "مؤسسة",
-        "Student": "طالب",
-        "Teacher": "معلّم",
-        "Parent": "ولي أمر",
-        "Group": "مجموعة",
-        "Subscription": "اشتراك",
-        "Payment": "دفعة",
-        "Exam": "اختبار"
-      },
       "emptyTitle": "لا يوجد نشاط بعد",
       "emptyDescription": "ستظهر هنا التغييرات التي تتم في هذه المؤسسة.",
       "viewAll": "عرض سجل النشاط"

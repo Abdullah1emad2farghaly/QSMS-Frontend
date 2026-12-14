@@ -20,10 +20,12 @@ import {
 // file runs, so a module mock would come too late. The spy replaces the call
 // on the shared `authApi` object, which the session manager reads at call time.
 let refresh: MockInstance<typeof authApi.refresh>;
-const unauthorized = (code: string) => new HttpError({ message: code, kind: 'http', status: 401, code });
-const stored = () => JSON.parse(window.localStorage.getItem(STORAGE_KEYS.AUTH_SESSION) ?? 'null') as {
-  refreshToken: string;
-} | null;
+const unauthorized = (code: string) =>
+  new HttpError({ message: code, kind: 'http', status: 401, code });
+const stored = () =>
+  JSON.parse(window.localStorage.getItem(STORAGE_KEYS.AUTH_SESSION) ?? 'null') as {
+    refreshToken: string;
+  } | null;
 
 beforeEach(() => {
   refresh = vi.spyOn(authApi, 'refresh');
@@ -105,7 +107,12 @@ describe('refreshSession', () => {
     useAuthStore.setState({ status: 'authenticated', session: storeSession() });
     refresh
       .mockRejectedValueOnce(
-        new HttpError({ message: 'conflict', kind: 'http', status: 409, code: 'SESSION_CONCURRENT_MODIFICATION' }),
+        new HttpError({
+          message: 'conflict',
+          kind: 'http',
+          status: 409,
+          code: 'SESSION_CONCURRENT_MODIFICATION',
+        }),
       )
       .mockResolvedValueOnce(tokens());
 
@@ -122,7 +129,9 @@ describe('auth bridge (HTTP client integration)', () => {
     const bridge = getAuthBridge();
     expect(await bridge?.getAccessToken()).toBe(fresh.accessToken);
 
-    const expiring = storeSession({ accessTokenExpiresAt: new Date(Date.now() + 5_000).toISOString() });
+    const expiring = storeSession({
+      accessTokenExpiresAt: new Date(Date.now() + 5_000).toISOString(),
+    });
     useAuthStore.setState({ session: expiring });
     const next = tokens();
     refresh.mockResolvedValue(next);
@@ -142,7 +151,10 @@ describe('auth bridge (HTTP client integration)', () => {
     initAuth();
     useAuthStore.setState({ status: 'authenticated', session: storeSession() });
     getAuthBridge()?.handleAuthFailure(unauthorized('SESSION_REVOKED'));
-    expect(useAuthStore.getState()).toMatchObject({ status: 'unauthenticated', signOutReason: 'session-expired' });
+    expect(useAuthStore.getState()).toMatchObject({
+      status: 'unauthenticated',
+      signOutReason: 'session-expired',
+    });
   });
 });
 

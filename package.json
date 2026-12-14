@@ -21,6 +21,7 @@
     "test:e2e": "playwright test",
     "test:e2e:install": "playwright install --with-deps chromium",
     "feature:create": "node scripts/create-feature.mjs",
+    "assets:landing": "node scripts/fetch-landing-assets.mjs",
     "validate": "npm run typecheck && npm run lint && npm run format:check && npm run test && npm run build"
   },
   "dependencies": {

@@ -50,37 +50,13 @@ const UNKNOWN_ACTION_STYLE: ActionStyle = { icon: History, tone: 'bg-muted text-
 
 const isKnownAction = (value: string): value is AuditAction => Object.hasOwn(ACTION_STYLE, value);
 
-/** Record kinds with a translated name; any other `entityType` is shown as the API sends it. */
-const KNOWN_ENTITY_TYPES = [
-  'School',
-  'Organization',
-  'Student',
-  'Teacher',
-  'Parent',
-  'Group',
-  'Subscription',
-  'Payment',
-  'Exam',
-] as const;
-type KnownEntityType = (typeof KNOWN_ENTITY_TYPES)[number];
-
-const isKnownEntityType = (value: string): value is KnownEntityType =>
-  (KNOWN_ENTITY_TYPES as readonly string[]).includes(value);
-
+/**
+ * One entry: an icon for its action, the API's own sentence (who did what to
+ * which record, with names, in the response language; 0.84.0) and when.
+ */
 function ActivityRow({ record, language }: { record: AuditRecord; language: string }) {
-  const { t } = useTranslation('organization');
-  // An action added to the API after this build is shown as sent, with a neutral icon.
-  const known = isKnownAction(record.action);
-  const style = known ? ACTION_STYLE[record.action] : UNKNOWN_ACTION_STYLE;
-  const actor =
-    record.actorName ??
-    (record.actorUserId === null
-      ? t('dashboard.activity.system')
-      : t('dashboard.activity.unknownActor'));
-  const action = known ? t(`dashboard.activity.actions.${record.action}`) : record.action;
-  const entity = isKnownEntityType(record.entityType)
-    ? t(`dashboard.activity.entityTypes.${record.entityType}`)
-    : record.entityType;
+  // An action added to the API after this build gets a neutral icon.
+  const style = isKnownAction(record.action) ? ACTION_STYLE[record.action] : UNKNOWN_ACTION_STYLE;
 
   return (
     <li className="flex items-start gap-3 py-3 first:pt-0 last:pb-0">
@@ -90,14 +66,9 @@ function ActivityRow({ record, language }: { record: AuditRecord; language: stri
       >
         <style.icon className="size-4" />
       </span>
-      <div className="min-w-0 flex-1">
-        <p className="text-sm">
-          <span className="font-medium">{actor}</span>
-        </p>
-        <p className="mt-0.5 text-xs text-muted-foreground">
-          {t('dashboard.activity.summary', { action, entity })}
-        </p>
-      </div>
+      <p lang={record.language} className="min-w-0 flex-1 text-sm text-pretty break-words">
+        {record.description}
+      </p>
       <time
         dateTime={record.timestamp}
         title={formatDateTime(record.timestamp, language)}

@@ -90,9 +90,7 @@ describe('blocks of ayahs', () => {
 
 describe('the basmala', () => {
   it('is Al-Fatiha’s first ayah without its number, and is not a line in surahs 1 and 9', () => {
-    expect(basmalaFrom('بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ ١')).toBe(
-      'بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ',
-    );
+    expect(basmalaFrom('بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ ١')).toBe('بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ');
     expect(basmalaFrom('بسم الله ۝١ ')).toBe('بسم الله');
     expect(hasBasmalaLine(1)).toBe(false);
     expect(hasBasmalaLine(9)).toBe(false);

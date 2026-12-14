@@ -6,6 +6,8 @@ import type {
   ImportSummary,
 } from '@/features/excel-import/types/excel-import.types';
 
+import { readableAudit } from './audit-fixtures';
+
 /* Excel-import previews and audit records shaped like the Swagger 0.77.2 schemas. Test data only. */
 
 export function importRow(overrides: Partial<ImportRow> = {}): ImportRow {
@@ -180,8 +182,9 @@ export function confirmedPreview(): ImportPreview {
   });
 }
 
+/** An audit record with its readable fields (0.84.0) in English, as for an `en` request. */
 export function auditRecord(overrides: Partial<AuditRecord> = {}): AuditRecord {
-  return {
+  return readableAudit({
     id: 'audit-1',
     actorUserId: 'manager-user',
     actorName: 'Ahmed Ali Hassan',
@@ -201,5 +204,5 @@ export function auditRecord(overrides: Partial<AuditRecord> = {}): AuditRecord {
     schoolName: 'Al Noor School',
     timestamp: '2026-12-02T08:30:00.000Z',
     ...overrides,
-  };
+  });
 }

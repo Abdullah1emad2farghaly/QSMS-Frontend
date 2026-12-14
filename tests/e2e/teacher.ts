@@ -240,76 +240,75 @@ export async function signInAsTeacher(page: Page) {
       'POST /attendance/sessions/session-1/teacher/check-in': {
         data: { sessionId: 'session-1', results: [] },
       },
-      'GET /memorization/sessions/session-1': {
+      // One answer for the session's memorization and revision (`/recitation/sessions/{id}`).
+      'GET /recitation/sessions/session-1': {
         data: {
           sessionId: 'session-1',
-          scheduled: [
-            {
-              id: 'scheduled-shared',
-              schoolId: SCHOOL.id,
-              groupId: 'group-fajr',
-              studentId: null,
-              definedInSessionId: 'session-before',
-              definedByUserId: session.user.id,
-              range: {
-                request: {
-                  start: { surah: 78, ayah: 1 },
-                  unit: 'AYAHS',
-                  amount: 5,
-                  direction: 'FORWARD',
+          memorization: {
+            sessionId: 'session-1',
+            scheduled: [
+              {
+                id: 'scheduled-shared',
+                schoolId: SCHOOL.id,
+                groupId: 'group-fajr',
+                studentId: null,
+                definedInSessionId: 'session-before',
+                definedByUserId: session.user.id,
+                range: {
+                  request: {
+                    start: { surah: 78, ayah: 1 },
+                    unit: 'AYAHS',
+                    amount: 5,
+                    direction: 'FORWARD',
+                  },
+                  first: { surah: 78, ayah: 1 },
+                  last: { surah: 78, ayah: 5 },
+                  segments: [{ surah: 78, firstAyah: 1, lastAyah: 5 }],
+                  ayahCount: 5,
                 },
-                first: { surah: 78, ayah: 1 },
-                last: { surah: 78, ayah: 5 },
-                segments: [{ surah: 78, firstAyah: 1, lastAyah: 5 }],
-                ayahCount: 5,
+                status: 'ACTIVE',
+                createdAt: '2026-11-28T14:20:00.000Z',
+                updatedAt: '2026-11-28T14:20:00.000Z',
               },
-              status: 'ACTIVE',
-              createdAt: '2026-11-28T14:20:00.000Z',
-              updatedAt: '2026-11-28T14:20:00.000Z',
-            },
-          ],
-          defined: [],
-          records: [],
+            ],
+            defined: [],
+            records: [],
+          },
+          revision: {
+            sessionId: 'session-1',
+            scheduled: [
+              {
+                id: 'revision-shared',
+                schoolId: SCHOOL.id,
+                groupId: 'group-fajr',
+                studentId: null,
+                definedInSessionId: 'session-before',
+                definedByUserId: session.user.id,
+                range: {
+                  input: { form: 'FROM_SURAH_TO_SURAH', fromSurah: 78, toSurah: 78 },
+                  request: {
+                    start: { surah: 78, ayah: null },
+                    unit: 'SURAHS',
+                    amount: 1,
+                    direction: 'FORWARD',
+                  },
+                  first: { surah: 78, ayah: 1 },
+                  last: { surah: 78, ayah: 40 },
+                  segments: [{ surah: 78, firstAyah: 1, lastAyah: 40 }],
+                  ayahCount: 40,
+                },
+                status: 'ACTIVE',
+                createdAt: '2026-11-28T14:20:00.000Z',
+                updatedAt: '2026-11-28T14:20:00.000Z',
+              },
+            ],
+            defined: [],
+            records: [],
+          },
         },
       },
-      'POST /memorization/sessions/session-1/records': {
-        data: { sessionId: 'session-1', results: [] },
-      },
-      'GET /revision/sessions/session-1': {
-        data: {
-          sessionId: 'session-1',
-          scheduled: [
-            {
-              id: 'revision-shared',
-              schoolId: SCHOOL.id,
-              groupId: 'group-fajr',
-              studentId: null,
-              definedInSessionId: 'session-before',
-              definedByUserId: session.user.id,
-              range: {
-                input: { form: 'FROM_SURAH_TO_SURAH', fromSurah: 78, toSurah: 78 },
-                request: {
-                  start: { surah: 78, ayah: null },
-                  unit: 'SURAHS',
-                  amount: 1,
-                  direction: 'FORWARD',
-                },
-                first: { surah: 78, ayah: 1 },
-                last: { surah: 78, ayah: 40 },
-                segments: [{ surah: 78, firstAyah: 1, lastAyah: 40 }],
-                ayahCount: 40,
-              },
-              status: 'ACTIVE',
-              createdAt: '2026-11-28T14:20:00.000Z',
-              updatedAt: '2026-11-28T14:20:00.000Z',
-            },
-          ],
-          defined: [],
-          records: [],
-        },
-      },
-      'POST /revision/sessions/session-1/records': {
-        data: { sessionId: 'session-1', results: [] },
+      'POST /recitation/sessions/session-1/records': {
+        data: { sessionId: 'session-1', memorization: null, revision: null },
       },
       'GET /evaluations/sessions/session-1': {
         data: { sessionId: 'session-1', evaluations: [] },

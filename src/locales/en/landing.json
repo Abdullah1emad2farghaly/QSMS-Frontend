@@ -1,0 +1,155 @@
+{
+  "meta": {
+    "title": "QSMS — Quran Schools Management System",
+    "skip": "Skip to content"
+  },
+  "nav": {
+    "label": "Landing page",
+    "system": "The system",
+    "session": "A session",
+    "principles": "Principles",
+    "signIn": "Sign in",
+    "home": "QSMS home",
+    "contact": "Contact"
+  },
+  "hero": {
+    "title": "From the organization to the ayah, everything in its place.",
+    "lede": "QSMS is one system for Quran schools. It brings together an organization and its schools, teachers and their halaqat, students and their parents, and keeps attendance, memorization, revision, evaluations and exams exactly as they were recorded.",
+    "signIn": "Sign in",
+    "submitSchool": "Submit a school to your organization",
+    "joinTitle": "Would you like your organization to join QSMS?",
+    "joinBody": "Organizations are set up by our team. Message us on WhatsApp or call, and we will take you through it.",
+    "moreWays": "All the ways to reach us"
+  },
+  "mushaf": {
+    "cover": "القرآن الكريم",
+    "reference": "Al-Baqarah 2:121, page 19",
+    "reciter": "Recited by Sheikh Abdul Basit Abdus Samad",
+    "spread": "The Madinah Mushaf, open at pages {{right}} and {{left}}",
+    "closed": "The Madinah Mushaf, closed",
+    "pages": "Pages {{right}}–{{left}}",
+    "next": "Next page",
+    "previous": "Previous page",
+    "replay": "Open the Mushaf again",
+    "showSpread": "Show both pages",
+    "showPage": "Show one page"
+  },
+  "recitation": {
+    "controls": "Recitation",
+    "listen": "Listen to the ayah",
+    "pause": "Pause the recitation",
+    "resume": "Resume the recitation",
+    "replay": "Recite again",
+    "mute": "Mute",
+    "unmute": "Unmute",
+    "loading": "Loading the recitation…",
+    "playing": "Reciting",
+    "unavailable": "The recitation isn't available right now."
+  },
+  "why": {
+    "title": "A halqa lives on follow-up.",
+    "body": "Every day in a Quran school, halaqat meet, students recite what they memorized, surahs are revised and parents ask how their children are doing. When that follow-up is split between notebooks, messages and memory, some of it is lost. QSMS keeps it in one record, and gives every role the part that is theirs."
+  },
+  "system": {
+    "title": "Circles within circles, one system.",
+    "intro": "As a halqa gathers around the Mushaf, each level of QSMS holds the one inside it. Every role works in its own circle and sees only what belongs to it.",
+    "diagram": "Concentric circles: organization, school, halqa and student, around the ayah",
+    "levels": {
+      "organization": {
+        "name": "The organization",
+        "body": "The organization manager approves school requests or rejects them with a written reason, appoints school and region managers, reads the attendance, memorization, revision, evaluation and payment reports of every school or of one area, and follows the activity log."
+      },
+      "school": {
+        "name": "The school",
+        "body": "The school manager registers students, parents and teachers, or imports them from an Excel file after reviewing every row before anything is saved. Monthly subscriptions, cash payments and their collectors are managed here, and reports download as CSV or Excel files."
+      },
+      "halqa": {
+        "name": "The halqa",
+        "body": "Each halqa has its teacher, its weekly schedule and its students. Sessions are created from the schedule by the system, the teacher checks in from the school with a location accurate to 20 meters, and the school manager can assign a substitute teacher to a single session."
+      },
+      "student": {
+        "name": "The student and the family",
+        "body": "Each student is registered under a parent. The parent sees every child: their halqa and schedule, attendance, memorization, revision, evaluations, exams and reports, with notifications that arrive as they happen, in the app and in the browser."
+      },
+      "ayah": {
+        "name": "The ayah",
+        "body": "Memorization and revision are recorded as ranges of ayat shown in the Mushaf, evaluations are scored from 0 to 10, and exams count the clear errors, hidden errors and prompts of every question. Parents see exam results once the school manager approves them."
+      }
+    }
+  },
+  "session": {
+    "title": "One session, start to finish.",
+    "intro": "What a teacher records in a session, in the order it happens.",
+    "steps": {
+      "checkIn": {
+        "title": "The teacher checks in",
+        "body": "From the school, by location. A reading is accepted only once it is accurate to 20 meters."
+      },
+      "attendance": {
+        "title": "Attendance is taken",
+        "body": "Present or absent for each student. A later change asks for a reason, which is kept."
+      },
+      "memorization": {
+        "title": "Memorization is heard",
+        "body": "The teacher marks the ayat the student recited; the range is shown in the Mushaf and compared with what was set."
+      },
+      "revision": {
+        "title": "Revision and evaluation",
+        "body": "Revision is recorded by its range, and the student is evaluated from 0 to 10 with a note."
+      },
+      "next": {
+        "title": "The next assignment is set",
+        "body": "What to memorize and what to revise for the next session."
+      }
+    }
+  },
+  "principles": {
+    "title": "Numbers as they were recorded.",
+    "intro": "A school is judged by its records. QSMS shows them plainly.",
+    "items": {
+      "noGuessing": {
+        "title": "No estimates",
+        "body": "Counts and percentages are the ones the system calculates from the records. A value that is missing is shown as missing, never as zero."
+      },
+      "scope": {
+        "title": "Each school in its own scope",
+        "body": "Everyone works in the role and the school or organization they chose. Data from another school or organization never appears on their screen."
+      },
+      "trace": {
+        "title": "Every change leaves a trace",
+        "body": "Actions are kept in an activity log you can read by date, by person and by action, and sensitive corrections ask for a written reason."
+      }
+    },
+    "access": {
+      "title": "Access",
+      "firstSignIn": "New accounts change their password at first sign-in.",
+      "recovery": "A forgotten password is reset with a code sent to the phone.",
+      "devices": "Signed-in devices are listed, and each one, or all of them, can be signed out.",
+      "roles": "One account can hold several roles; you choose the role and the school you work in."
+    }
+  },
+  "languages": {
+    "title": "Arabic first, and English too.",
+    "body": "Right to left and left to right, light and dark, on a phone as on a desk."
+  },
+  "cta": {
+    "submitSchool": "Submit a school",
+    "signIn": "Sign in"
+  },
+  "footer": {
+    "name": "Quran Schools Management System",
+    "credit": "Recitation: Sheikh Abdul Basit Abdus Samad (murattal), the ayah from the EveryAyah recordings.",
+    "links": "QSMS links",
+    "mushafCredit": "Mushaf pages: the Madinah Mushaf (Hafs, 1441 AH) of the King Fahd Glorious Quran Printing Complex, from its free digital copy."
+  },
+  "contact": {
+    "title": "Would you like to join QSMS?",
+    "body": "To set up a new organization, or to ask about the system, talk to our team. We will help you through every step.",
+    "whatsapp": "Message us on WhatsApp",
+    "call": "Call us",
+    "opensInNewTab": "(opens WhatsApp in a new tab)",
+    "whatsappMessage": "Hello, I would like to ask about setting up a new organization on QSMS.",
+    "numberLabel": "Our number",
+    "numberHint": "WhatsApp or a phone call, whichever suits you."
+  }
+}

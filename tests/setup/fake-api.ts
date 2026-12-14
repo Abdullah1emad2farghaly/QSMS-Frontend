@@ -19,6 +19,8 @@ export interface FakeRequest {
   params: unknown;
   body: unknown;
   authorization: string | null;
+  /** The request's `Accept-Language` (the interface language), or null. */
+  language: string | null;
 }
 
 export interface FakeResponse {
@@ -56,12 +58,14 @@ export function mockApi(routes: Record<string, RouteValue>) {
     const method = (config.method ?? 'get').toUpperCase();
     const path = (config.url ?? '').split('?')[0] ?? '';
     const authorization = config.headers.get('Authorization');
+    const language = config.headers.get('Accept-Language');
     const request: FakeRequest = {
       method,
       path,
       params: config.params,
       body: typeof config.data === 'string' ? (JSON.parse(config.data) as unknown) : config.data,
       authorization: typeof authorization === 'string' ? authorization : null,
+      language: typeof language === 'string' ? language : null,
     };
     calls.push(request);
 

@@ -22,11 +22,7 @@ const session = {
   accessTokenExpiresAt: new Date(Date.now() + HOUR).toISOString(),
   refreshToken: 'e2e-refresh',
   refreshTokenExpiresAt: new Date(Date.now() + 720 * HOUR).toISOString(),
-  user: {
-    id: '3f6b1d52-8a4e-4c1b-9d77-2b6f0c9a1e10',
-    phone: '+201001234567',
-    fullName: 'Ahmed Ali Hassan',
-  },
+  user: { id: '3f6b1d52-8a4e-4c1b-9d77-2b6f0c9a1e10', phone: '+201001234567', fullName: 'Ahmed Ali Hassan' },
   mustChangePassword: false,
   roles: ['ORGANIZATION_MANAGER'],
   activeRole: 'ORGANIZATION_MANAGER',
@@ -105,6 +101,10 @@ const dashboard: Record<string, { data: unknown; meta?: unknown }> = {
         organizationId: ORG.id,
         schoolId: null,
         timestamp: new Date(Date.now() - HOUR).toISOString(),
+        // 0.84.0: readable fields, in the request's language.
+        language: 'en',
+        actionLabel: 'Approved',
+        description: 'Mona Adel approved the school Al Noor School.',
       },
     ],
     meta: PAGE_META,
@@ -144,6 +144,7 @@ async function signInAsManager(page: Page) {
   await expect(page.getByRole('heading', { level: 1, name: ORG.name })).toBeVisible();
 }
 
+
 test('lands in the shell with the active organization in both directions', async ({ page }) => {
   await signInAsManager(page);
   await expect(page).toHaveURL(/\/org$/);
@@ -154,10 +155,7 @@ test('lands in the shell with the active organization in both directions', async
   if (await menuButton.isVisible()) {
     // Phones and tablets keep language and theme in the drawer.
     await menuButton.click();
-    await page
-      .getByRole('dialog', { name: 'Navigation menu' })
-      .getByRole('button', { name: 'Switch to العربية' })
-      .click();
+    await page.getByRole('dialog', { name: 'Navigation menu' }).getByRole('button', { name: 'Switch to العربية' }).click();
     await page.keyboard.press('Escape');
   } else {
     await page.getByRole('banner').getByRole('button', { name: 'Switch to العربية' }).click();
@@ -191,21 +189,18 @@ test('the context switcher shows the active role and organization', async ({ pag
   await page.getByRole('button', { name: /Change role or workspace/ }).click();
   const switcher = page.getByRole('dialog', { name: 'Role and workspace' });
   await expect(switcher.getByText('Your roles')).toBeVisible();
-  await expect(switcher.getByRole('button', { name: ORG.name })).toHaveAttribute(
-    'aria-current',
-    'true',
-  );
+  await expect(switcher.getByRole('button', { name: ORG.name })).toHaveAttribute('aria-current', 'true');
   await page.keyboard.press('Escape');
   await expect(switcher).toBeHidden();
 });
 
 test('the dashboard shows the organization at a glance on every screen size', async ({ page }) => {
   await signInAsManager(page);
+  await expect(page.getByRole('region', { name: 'School requests' }).getByText('Dar Al Arqam School')).toBeVisible();
   await expect(
-    page.getByRole('region', { name: 'School requests' }).getByText('Dar Al Arqam School'),
-  ).toBeVisible();
-  await expect(
-    page.getByRole('region', { name: 'Recent activity' }).getByText('Mona Adel'),
+    page
+      .getByRole('region', { name: 'Recent activity' })
+      .getByText('Mona Adel approved the school Al Noor School.'),
   ).toBeVisible();
   await expect(page.getByText('1,250')).toBeVisible();
   await expectNoHorizontalOverflow(page);

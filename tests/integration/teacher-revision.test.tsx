@@ -17,11 +17,17 @@ import {
 import {
   GROUP_FAJR,
   mySession,
+  RECITATION,
+  RECITATION_ASSIGNMENTS,
+  RECITATION_RECORDS,
+  recitationAssignments,
+  recitationBatch,
   revisionAssignment,
   revisionRange,
   revisionRecord,
   SESSION_FAJR_NOW,
   SHARED_REVISION,
+  sessionRecitation,
   sessionRevision,
   surahsRevisionRange,
   teacherRevisionApi,
@@ -43,8 +49,9 @@ import { renderWithProviders } from '../setup/test-utils';
 const PAGE = '/teacher/groups/group-fajr/sessions/session-fajr?tab=revision';
 const READING = { latitude: 30.0444, longitude: 31.2357, accuracyMeters: 8 };
 const IN_PROGRESS = ok(mySession({ ...SESSION_FAJR_NOW, status: 'IN_PROGRESS' }));
-const RECORDS = 'POST /revision/sessions/session-fajr/records';
-const ASSIGNMENTS = 'POST /revision/sessions/session-fajr/assignments';
+/** Revision is written through the session's recitation (its revision part only). */
+const RECORDS = RECITATION_RECORDS;
+const ASSIGNMENTS = RECITATION_ASSIGNMENTS;
 const AS_SCHEDULED = { unit: 'AYAHS', surah: 67, start: 1, amount: 10, direction: 'FORWARD' };
 
 beforeEach(() => {
@@ -92,14 +99,15 @@ describe('revision records', () => {
       matchesAssignment: true,
     });
     const { api } = renderPage({
-      'GET /revision/sessions/session-fajr': [
-        ok(sessionRevision({ scheduled: [SHARED_REVISION] })),
-        ok(sessionRevision({ scheduled: [SHARED_REVISION], records: [omarRecord] })),
+      [RECITATION]: [
+        ok(sessionRecitation({ revision: sessionRevision({ scheduled: [SHARED_REVISION] }) })),
+        ok(
+          sessionRecitation({
+            revision: sessionRevision({ scheduled: [SHARED_REVISION], records: [omarRecord] }),
+          }),
+        ),
       ],
-      [RECORDS]: ok({
-        sessionId: 'session-fajr',
-        results: [{ studentId: 'student-omar', outcome: 'RECORDED', record: omarRecord }],
-      }),
+      [RECORDS]: ok(recitationBatch('revision', [omarRecord])),
     });
     const region = await revisionRegion();
 
@@ -119,7 +127,7 @@ describe('revision records', () => {
     expect(await screen.findByText('Revision saved: 1 record.')).toBeInTheDocument();
     expect(api.callsTo(RECORDS)[0]?.body).toEqual({
       gps: READING,
-      records: [{ studentId: 'student-omar', range: AS_SCHEDULED }],
+      revision: [{ studentId: 'student-omar', range: AS_SCHEDULED }],
     });
     expect(await within(region).findByText('Matches the assignment')).toBeInTheDocument();
     expect(
@@ -132,20 +140,15 @@ describe('revision records', () => {
   it('records another range from surah to surah, the form starting from the assignment', async () => {
     const user = userEvent.setup();
     const { api } = renderPage({
-      [RECORDS]: ok({
-        sessionId: 'session-fajr',
-        results: [
-          {
+      [RECORDS]: ok(
+        recitationBatch('revision', [
+          revisionRecord({
+            id: 'r',
             studentId: 'student-yusuf',
-            outcome: 'RECORDED',
-            record: revisionRecord({
-              id: 'r',
-              studentId: 'student-yusuf',
-              range: surahsRevisionRange(78, 78),
-            }),
-          },
-        ],
-      }),
+            range: surahsRevisionRange(78, 78),
+          }),
+        ]),
+      ),
     });
     const region = await revisionRegion();
 
@@ -174,7 +177,7 @@ describe('revision records', () => {
     );
     expect(api.callsTo(RECORDS)[0]?.body).toEqual({
       gps: READING,
-      records: [{ studentId: 'student-yusuf', range: { fromSurah: 78, toSurah: 78 } }],
+      revision: [{ studentId: 'student-yusuf', range: { fromSurah: 78, toSurah: 78 } }],
     });
     expect(await screen.findByText('Revision saved: 1 record.')).toBeInTheDocument();
   });
@@ -189,8 +192,10 @@ describe('revision records', () => {
       matchesAssignment: false,
     });
     const { api } = renderPage({
-      'GET /revision/sessions/session-fajr': ok(
-        sessionRevision({ scheduled: [SHARED_REVISION], records: [record] }),
+      [RECITATION]: ok(
+        sessionRecitation({
+          revision: sessionRevision({ scheduled: [SHARED_REVISION], records: [record] }),
+        }),
       ),
       'PUT /revision/records/record-omar': ok({ outcome: 'CORRECTED', record }),
     });
@@ -255,7 +260,9 @@ describe('the next session’s revision', () => {
         status: 201,
         body: {
           success: true,
-          data: revisionAssignment({ id: 'next', definedInSessionId: 'session-fajr' }),
+          data: recitationAssignments('revision', [
+            revisionAssignment({ id: 'next', definedInSessionId: 'session-fajr' }),
+          ]),
         },
       },
     });
@@ -274,7 +281,9 @@ describe('the next session’s revision', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Set the revision' }));
 
     expect(await screen.findByText('The revision is saved.')).toBeInTheDocument();
-    expect(api.callsTo(ASSIGNMENTS)[0]?.body).toEqual({ range: { fromSurah: 67, toSurah: 78 } });
+    expect(api.callsTo(ASSIGNMENTS)[0]?.body).toEqual({
+      revision: [{ range: { fromSurah: 67, toSurah: 78 } }],
+    });
   });
 
   it('is changed or cancelled while the session is in progress', async () => {
@@ -286,8 +295,10 @@ describe('the next session’s revision', () => {
     });
     const { api } = renderPage({
       'GET /sessions/session-fajr': IN_PROGRESS,
-      'GET /revision/sessions/session-fajr': ok(
-        sessionRevision({ scheduled: [SHARED_REVISION], defined: [active] }),
+      [RECITATION]: ok(
+        sessionRecitation({
+          revision: sessionRevision({ scheduled: [SHARED_REVISION], defined: [active] }),
+        }),
       ),
       'PUT /revision/assignments/next': ok(active),
       'POST /revision/assignments/next/cancel': ok({ ...active, status: 'CANCELLED' }),
@@ -322,7 +333,7 @@ describe('the next session’s revision', () => {
     const { api } = renderPage({
       'GET /groups/group-fajr': ok({ ...GROUP_FAJR, learningMode: 'INDIVIDUAL' }),
       'GET /sessions/session-fajr': IN_PROGRESS,
-      'GET /revision/sessions/session-fajr': ok(sessionRevision({ scheduled: [own] })),
+      [RECITATION]: ok(sessionRecitation({ revision: sessionRevision({ scheduled: [own] }) })),
       [ASSIGNMENTS]: apiError(422, 'REVISION_REPEAT_REQUIRED'),
     });
     const next = within(await revisionRegion()).getByRole('region', {
@@ -352,8 +363,12 @@ describe('the next session’s revision', () => {
       ),
     ).toBeInTheDocument();
     expect(api.callsTo(ASSIGNMENTS)[0]?.body).toEqual({
-      studentId: 'student-omar',
-      range: { unit: 'AYAHS', surah: 67, start: 1, amount: 4, direction: 'FORWARD' },
+      revision: [
+        {
+          studentId: 'student-omar',
+          range: { unit: 'AYAHS', surah: 67, start: 1, amount: 4, direction: 'FORWARD' },
+        },
+      ],
     });
   });
 });
@@ -362,12 +377,14 @@ describe('revision outside the window', () => {
   it('a completed session shows its revision read only', async () => {
     renderPage({
       'GET /sessions/session-fajr': ok(mySession({ ...SESSION_FAJR_NOW, status: 'COMPLETED' })),
-      'GET /revision/sessions/session-fajr': ok(
-        sessionRevision({
-          scheduled: [SHARED_REVISION],
-          records: [
-            revisionRecord({ id: 'r', studentId: 'student-omar', matchesAssignment: true }),
-          ],
+      [RECITATION]: ok(
+        sessionRecitation({
+          revision: sessionRevision({
+            scheduled: [SHARED_REVISION],
+            records: [
+              revisionRecord({ id: 'r', studentId: 'student-omar', matchesAssignment: true }),
+            ],
+          }),
         }),
       ),
     });
@@ -393,19 +410,28 @@ describe('revision outside the window', () => {
         'Only the teacher assigned to this session records its revision.',
       ),
     ).toBeInTheDocument();
-    expect(api.callsTo('GET /revision/sessions/session-fajr')).toHaveLength(0);
+    expect(api.callsTo(RECITATION)).toHaveLength(0);
   });
 
-  it('is not read until its tab is chosen', async () => {
+  it('is not read until its tab is chosen, and one read serves memorization too', async () => {
     const user = userEvent.setup();
     const { api, router } = renderPage({}, '/teacher/groups/group-fajr/sessions/session-fajr');
 
     expect(await screen.findByRole('region', { name: 'Attendance' })).toBeInTheDocument();
-    expect(api.callsTo('GET /revision/sessions/session-fajr')).toHaveLength(0);
+    expect(api.callsTo(RECITATION)).toHaveLength(0);
     await user.click(screen.getByRole('tab', { name: 'Revision' }));
-    expect(await screen.findByRole('region', { name: 'Revision' })).toBeInTheDocument();
+    await within(await screen.findByRole('region', { name: 'Revision' })).findByRole('region', {
+      name: 'Recorded in this session',
+    });
     expect(router.state.location.search).toBe('?tab=revision');
-    expect(api.callsTo('GET /memorization/sessions/session-fajr')).toHaveLength(0);
+    expect(api.callsTo(RECITATION)).toHaveLength(1);
+
+    // Memorization comes from the same answer: switching tabs asks for nothing more.
+    await user.click(screen.getByRole('tab', { name: 'Memorization' }));
+    await within(await screen.findByRole('region', { name: 'Memorization' })).findByRole('region', {
+      name: 'Recorded in this session',
+    });
+    expect(api.callsTo(RECITATION)).toHaveLength(1);
   });
 });
 

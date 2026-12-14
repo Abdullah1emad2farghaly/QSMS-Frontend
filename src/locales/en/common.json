@@ -204,6 +204,7 @@
       "QURAN_RANGE_AMOUNT_INVALID": "Enter a whole amount of 1 or more.",
       "QURAN_RANGE_START_INVALID": "This starting point does not exist in the Mushaf.",
       "QURAN_RANGE_EXCEEDS_QURAN": "This range goes past the end of the Quran. Choose a smaller amount.",
+      "RECITATION_NOTHING_TO_SAVE": "Add at least one memorization or revision entry, then save.",
       "REVISION_READ_NOT_ALLOWED": "You cannot see the revision of this session.",
       "REVISION_NOT_SESSION_TEACHER": "Only the teacher assigned to this session can do this.",
       "REVISION_RANGE_REQUIRED": "Enter the range.",

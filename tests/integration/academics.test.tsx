@@ -508,35 +508,39 @@ describe('a session page', () => {
     storeSession();
     mockApi(
       sessionPage({
-        'GET /memorization/sessions/session-1': ok({
+        'GET /recitation/sessions/session-1': ok({
           sessionId: 'session-1',
-          scheduled: [assignment()],
-          defined: [
-            assignment({
-              id: 'asg-2',
-              definedInSessionId: 'session-1',
-              status: 'CANCELLED',
-              range: range({
-                first: { surah: 78, ayah: 17 },
-                last: { surah: 78, ayah: 30 },
-                segments: [{ surah: 78, firstAyah: 17, lastAyah: 30 }],
-                ayahCount: 14,
+          memorization: {
+            sessionId: 'session-1',
+            scheduled: [assignment()],
+            defined: [
+              assignment({
+                id: 'asg-2',
+                definedInSessionId: 'session-1',
+                status: 'CANCELLED',
+                range: range({
+                  first: { surah: 78, ayah: 17 },
+                  last: { surah: 78, ayah: 30 },
+                  segments: [{ surah: 78, firstAyah: 17, lastAyah: 30 }],
+                  ayahCount: 14,
+                }),
               }),
-            }),
-          ],
-          records: [
-            studyRecord(),
-            studyRecord({
-              id: 'mem-2',
-              studentId: 'student-2',
-              matchesAssignment: false,
-              range: range({
-                last: { surah: 78, ayah: 10 },
-                segments: [{ surah: 78, firstAyah: 1, lastAyah: 10 }],
-                ayahCount: 10,
+            ],
+            records: [
+              studyRecord(),
+              studyRecord({
+                id: 'mem-2',
+                studentId: 'student-2',
+                matchesAssignment: false,
+                range: range({
+                  last: { surah: 78, ayah: 10 },
+                  segments: [{ surah: 78, firstAyah: 1, lastAyah: 10 }],
+                  ayahCount: 10,
+                }),
               }),
-            }),
-          ],
+            ],
+          },
+          revision: { sessionId: 'session-1', scheduled: [], defined: [], records: [] },
         }),
       }),
     );

@@ -74,7 +74,9 @@ describe('organization manager shell', () => {
     const api = mockApi({ ...COMMON, 'POST /auth/refresh': ok(managerTokens([ORG_1])) });
     const router = renderApp('/');
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Al Huda Foundation' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Al Huda Foundation' }),
+    ).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/org');
     expect(screen.getByRole('navigation', { name: 'Main navigation' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Dashboard' })).toHaveAttribute('aria-current', 'page');
@@ -99,17 +101,25 @@ describe('organization manager shell', () => {
       ),
     });
     renderApp('/org/organization');
-    expect(await screen.findByRole('heading', { level: 1, name: 'Al Huda Foundation' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Al Huda Foundation' }),
+    ).toBeInTheDocument();
 
     const switcher = await openSwitcher(user);
     // Roles and organizations are two separate lists.
     expect(within(switcher).getByText('Your roles')).toBeInTheDocument();
-    expect(within(switcher).getByText('Organizations for Organization manager')).toBeInTheDocument();
+    expect(
+      within(switcher).getByText('Organizations for Organization manager'),
+    ).toBeInTheDocument();
     await user.click(within(switcher).getByRole('button', { name: 'Al Noor Foundation' }));
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Al Noor Foundation' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Al Noor Foundation' }),
+    ).toBeInTheDocument();
     expect(screen.queryByText('Al Huda Foundation')).not.toBeInTheDocument();
-    expect(await screen.findByText('You are now working in Al Noor Foundation.')).toBeInTheDocument();
+    expect(
+      await screen.findByText('You are now working in Al Noor Foundation.'),
+    ).toBeInTheDocument();
     expect(api.callsTo('POST /auth/switch-entity')[0]?.body).toEqual({ entityId: 'org-2' });
     expect(api.callsTo('GET /organizations/org-2')).toHaveLength(1);
   });
@@ -167,8 +177,12 @@ describe('organization manager shell', () => {
     const switcher = await openSwitcher(user);
     await user.click(within(switcher).getByRole('button', { name: 'Teacher' }));
 
-    expect(await within(switcher).findByText('This role is no longer assigned to your account.')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 1, name: 'Al Huda Foundation' })).toBeInTheDocument();
+    expect(
+      await within(switcher).findByText('This role is no longer assigned to your account.'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Al Huda Foundation' }),
+    ).toBeInTheDocument();
   });
 
   it('opens the navigation drawer and closes it after navigating', async () => {
@@ -181,7 +195,9 @@ describe('organization manager shell', () => {
     const drawer = await screen.findByRole('dialog', { name: 'Navigation menu' });
     await user.click(within(drawer).getByRole('link', { name: 'Organization profile' }));
 
-    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Navigation menu' })).not.toBeInTheDocument());
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog', { name: 'Navigation menu' })).not.toBeInTheDocument(),
+    );
     // The profile keeps its own page.
     expect(await screen.findByText('ORG-000001')).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/org/organization');
@@ -190,13 +206,21 @@ describe('organization manager shell', () => {
 
 describe('access control', () => {
   it('blocks another role from the organization area and offers the switch when the role is held', async () => {
-    storeSession({ roles: ['TEACHER', 'ORGANIZATION_MANAGER'], activeRole: 'TEACHER', entityKind: null });
+    storeSession({
+      roles: ['TEACHER', 'ORGANIZATION_MANAGER'],
+      activeRole: 'TEACHER',
+      entityKind: null,
+    });
     mockApi({
-      'POST /auth/refresh': ok(tokens({ roles: ['TEACHER', 'ORGANIZATION_MANAGER'], activeRole: 'TEACHER' })),
+      'POST /auth/refresh': ok(
+        tokens({ roles: ['TEACHER', 'ORGANIZATION_MANAGER'], activeRole: 'TEACHER' }),
+      ),
     });
     renderApp('/org/organization');
 
-    expect(await screen.findByRole('heading', { name: 'This area belongs to another role' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: 'This area belongs to another role' }),
+    ).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Switch to Organization manager' })).toHaveAttribute(
       'href',
       '/select-context?step=role&redirect=%2Forg%2Forganization',
@@ -220,7 +244,9 @@ describe('access control', () => {
     renderApp('/org/organization');
 
     expect(
-      await screen.findByRole('heading', { name: 'This organization is no longer available to you' }),
+      await screen.findByRole('heading', {
+        name: 'This organization is no longer available to you',
+      }),
     ).toBeInTheDocument();
   });
 });

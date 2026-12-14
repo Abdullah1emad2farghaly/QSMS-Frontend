@@ -145,7 +145,10 @@ function rotate(knownRefreshToken: string): Promise<AuthSession | null> {
         commit(session);
         return session;
       } catch (error) {
-        if (hasErrorCode(error, 'SESSION_CONCURRENT_MODIFICATION') && attempt < MAX_CONFLICT_RETRIES) {
+        if (
+          hasErrorCode(error, 'SESSION_CONCURRENT_MODIFICATION') &&
+          attempt < MAX_CONFLICT_RETRIES
+        ) {
           continue;
         }
         if (isTerminalRefreshError(error)) {

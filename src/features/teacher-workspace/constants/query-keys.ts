@@ -42,20 +42,12 @@ export const teacherWorkspaceKeys = {
   /** `GET /attendance/sessions/{id}`, kept under its session. */
   attendance: (schoolId: string, groupId: string, sessionId: string) =>
     ['teacher-workspace', schoolId, 'group', groupId, 'session', sessionId, 'attendance'] as const,
-  /** `GET /memorization/sessions/{id}`, kept under its session. */
-  memorization: (schoolId: string, groupId: string, sessionId: string) =>
-    [
-      'teacher-workspace',
-      schoolId,
-      'group',
-      groupId,
-      'session',
-      sessionId,
-      'memorization',
-    ] as const,
-  /** `GET /revision/sessions/{id}`, kept under its session. */
-  revision: (schoolId: string, groupId: string, sessionId: string) =>
-    ['teacher-workspace', schoolId, 'group', groupId, 'session', sessionId, 'revision'] as const,
+  /**
+   * `GET /recitation/sessions/{id}` (memorization and revision together),
+   * kept under its session: one key for both, so every section reads it once.
+   */
+  recitation: (schoolId: string, groupId: string, sessionId: string) =>
+    ['teacher-workspace', schoolId, 'group', groupId, 'session', sessionId, 'recitation'] as const,
   /** `GET /evaluations/sessions/{id}`, kept under its session. */
   evaluations: (schoolId: string, groupId: string, sessionId: string) =>
     ['teacher-workspace', schoolId, 'group', groupId, 'session', sessionId, 'evaluations'] as const,
