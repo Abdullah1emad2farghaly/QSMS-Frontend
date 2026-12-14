@@ -1,13 +1,14 @@
 /**
  * What the Teacher's session page needs from one kind of study (memorization
- * or revision) to show and write its records and next-session assignments.
- * The two share their shapes (`SessionStudy`); only the range a Teacher enters,
- * the endpoints and the wording differ. Each kind implements this once
- * (`components/study-kits.ts`) and the sheet and panel are written once.
+ * or revision). Both are read and written together (`/recitation/sessions/{id}`,
+ * `hooks/useSessionRecitation.ts`); a kit holds what differs: the range a
+ * Teacher enters and how it is shown before saving, and the per-item writes
+ * each module keeps (correct, change, cancel). Each kind implements this once
+ * (`components/study-kits.ts`).
  */
 import type { ComponentType } from 'react';
 
-import type { QuranRange, RangeDirection, SessionStudy } from '@/features/academics';
+import type { QuranRange, RangeDirection } from '@/features/academics';
 import type { Gps } from '@/features/public-creation';
 
 export type TeacherStudyKind = 'memorization' | 'revision';
@@ -19,15 +20,6 @@ export interface StudyAction<TVariables, TData = unknown> {
   isPending: boolean;
   isError: boolean;
   error: Error | null;
-}
-
-/** The part of a TanStack query the section uses. */
-export interface StudyQuery {
-  data: SessionStudy | undefined;
-  error: Error | null;
-  isError: boolean;
-  isFetching: boolean;
-  refetch: () => Promise<unknown>;
 }
 
 /** The form of one range inside the range dialog; it validates and hands over the request. */
@@ -43,22 +35,16 @@ export interface StudyRangeFormProps<TRange> {
   onSubmit: (range: TRange, reason: string | undefined) => void;
 }
 
+/** A staged range, before the API calculates it: what the Teacher entered, in words. */
+export interface StudyRangeSummaryProps<TRange> {
+  range: TRange;
+  language: string;
+}
+
 export interface StudyKit<TRange> {
   kind: TeacherStudyKind;
-  /** The API's limit of records per request. */
+  /** The API's limit of records per part of a request. */
   maxRecords: number;
-  useStudy: (
-    groupId: string,
-    sessionId: string,
-    options: { enabled: boolean; live: boolean },
-  ) => StudyQuery;
-  useRecord: (
-    groupId: string,
-    sessionId: string,
-  ) => StudyAction<
-    { gps: Gps; records: { studentId: string; range: TRange }[] },
-    { results: readonly unknown[] }
-  >;
   useCorrect: (
     groupId: string,
     sessionId: string,
@@ -66,10 +52,6 @@ export interface StudyKit<TRange> {
     { recordId: string; body: { gps: Gps; range: TRange; reason?: string } },
     { outcome: 'CORRECTED' | 'UNCHANGED' }
   >;
-  useDefine: (
-    groupId: string,
-    sessionId: string,
-  ) => StudyAction<{ studentId?: string; range: TRange }>;
   useChange: (
     groupId: string,
     sessionId: string,
@@ -78,4 +60,5 @@ export interface StudyKit<TRange> {
   /** The request an API range was entered as, to resend it "as assigned"; null if it cannot be. */
   requestOf: (range: QuranRange) => TRange | null;
   RangeForm: ComponentType<StudyRangeFormProps<TRange>>;
+  RangeSummary: ComponentType<StudyRangeSummaryProps<TRange>>;
 }

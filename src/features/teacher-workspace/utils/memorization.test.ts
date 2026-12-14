@@ -1,10 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
 import type { QuranRange, StudyAssignment, StudyRecord } from '@/features/academics';
-import type { GroupMember } from '@/features/groups';
 
 import { draftFromRange, emptyRangeDraft, requestOf, validateRange } from './memorization';
-import { assignmentFor, fulfilled, isCorrectedRecord, studyRows } from './study';
+import { assignmentFor, fulfilled, isCorrectedRecord } from './study';
 
 const RANGE: QuranRange = {
   request: { start: { surah: 78, ayah: 1 }, unit: 'AYAHS', amount: 5, direction: 'FORWARD' },
@@ -117,35 +116,7 @@ describe('assignmentFor', () => {
   });
 });
 
-describe('studyRows and records', () => {
-  const roster: GroupMember[] = [
-    {
-      studentId: 'omar',
-      fullName: 'Omar',
-      status: 'ACTIVE',
-      assignedAt: '2026-10-01T08:00:00.000Z',
-    },
-  ];
-
-  it('lists members with their records oldest first, then former students with records', () => {
-    const rows = studyRows(roster, {
-      sessionId: 'session-1',
-      scheduled: [],
-      defined: [],
-      records: [
-        record({ id: 'late', studentId: 'omar', recordedAt: '2026-12-02T16:40:00.000Z' }),
-        record({ id: 'early', studentId: 'omar', recordedAt: '2026-12-02T16:05:00.000Z' }),
-        record({ id: 'former', studentId: 'left' }),
-      ],
-    });
-    expect(
-      rows.map((row) => [row.studentId, row.name, row.member, row.records.map((r) => r.id)]),
-    ).toEqual([
-      ['omar', 'Omar', true, ['early', 'late']],
-      ['left', null, false, ['former']],
-    ]);
-  });
-
+describe('records', () => {
   it('takes fulfilment from the API’s matchesAssignment and spots corrected records', () => {
     expect(fulfilled([record({ id: 'a', studentId: 'omar', matchesAssignment: false })])).toBe(
       false,

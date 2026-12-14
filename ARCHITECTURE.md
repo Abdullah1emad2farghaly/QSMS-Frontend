@@ -1961,14 +1961,12 @@ and the students' histories. The types in `academics` did not change (`SessionSt
   separate `memorization` / `revision` keys. `hooks/useSessionRecitation.ts` owns the query, the
   refresh after a write and the refusal policy (the codes of both modules: the session, the study or the
   roster is read again). The memorization, revision and evaluations sections of a session page share
-  that one request (before: up to four), and so always show the same moment; `useSessionMemorization` /
-  `useSessionRevision` keep their names and select their part (`select`), so `StudyKit` and every
-  component are unchanged. The School Manager's read-only tabs do the same
+  that one request (before: up to four), and so always show the same moment. The School Manager's
+  read-only tabs do the same
   (`academicKeys.sessionRecitation`, `useSessionStudy(kind, …)` selects).
-- **Writes.** Each kit still writes its own part: recording sends `{ gps, memorization }` or
-  `{ gps, revision }`, defining sends a one-item list; the answer's part is returned (`RecitationBatchResult`
-  part, the new assignment). Every write, and every refusal that means the data moved, reads the shared
-  recitation again. `RECITATION_NOTHING_TO_SAVE` has a message (the forms never send an empty request).
+- **Writes.** See §55: the Teacher's memorization and revision are one tab, and both kinds are recorded
+  in one request and assigned in one request. `RECITATION_NOTHING_TO_SAVE` has a message (the tab never
+  sends an empty request).
 
 **Readable audit records (0.84.0).** `AuditRecord` gains `eventType`, `language`, `actionLabel`,
 `moduleLabel`, `entityTypeLabel`, `description` (one sentence: who did what to whom, with names) and
@@ -1995,3 +1993,52 @@ label for a fixed value). They are written in the request's `Accept-Language`; t
   request's language (`FakeRequest.language` now records `Accept-Language`). Integration tests cover the
   sentence, the field-by-field changes, the technical details, Arabic, and reading again after a
   language switch; `utils/audit-changes.test.ts` covers the pairing.
+
+## 55. The Teacher's memorization and revision: one tab, saved together (Swagger 0.85.0)
+
+The session page's `memorization` and `revision` tabs are replaced by one tab, `?tab=recitation`
+("Memorization and revision"); links to `?tab=memorization` or `?tab=revision` open it. It is read once
+(`GET /recitation/sessions/{id}`, §54) and shows (`SessionRecitationSection`):
+
+- **Scheduled for this session** (GROUP-mode groups): the shared memorization and revision side by side.
+- **Recorded in this session** (`RecitationSheet`): one row per student (members, then former members with
+  a record) with two lanes, memorization and revision. Each lane shows what was assigned, the records (with
+  the API's `matchesAssignment`), and what the Teacher **stages**: "As assigned" (the assignment resent as it
+  was entered) or another range from the dialog (shown in words, `RangeSummary`, removable). Everything
+  staged, of both kinds and every student, is saved by ONE button in ONE request
+  (`POST /recitation/sessions/{id}/records`) with ONE GPS reading; all or nothing, so a refusal keeps the
+  whole draft and shows the API's message. At most 200 records per kind.
+- **Set for the next session** (`NextRecitationPanel`): per target (the whole group, or each student of an
+  INDIVIDUAL group) a memorization lane and a revision lane. New assignments are staged and saved together
+  (`POST /recitation/sessions/{id}/assignments`, no GPS); a student who did not fulfil their assignment
+  starts from it in full. An existing assignment is changed or cancelled on its own
+  (`PUT /memorization|revision/assignments/{id}`, `POST …/cancel`).
+
+**When** (`utils/recitation.ts`, `recitationWindow`, by status and SCHEDULED end):
+
+| Write                         | Allowed                                                              |
+| ----------------------------- | -------------------------------------------------------------------- |
+| Record (staged, then saved)   | OPEN or IN_PROGRESS: from 15 minutes before the start to the end     |
+| Correct a record (at once)    | until 30 minutes after the scheduled end (`*_CORRECTION_WINDOW_CLOSED`) |
+| Next session's assignments    | IN_PROGRESS only                                                     |
+
+A cancelled session allows nothing. The notes above the sheet say until when each is possible; the
+recitation is refreshed every minute while records or corrections are possible.
+
+**Code.** `StudyKit` keeps what differs per kind: the range form, `requestOf`, `RangeSummary` and the
+per-item writes (correct, change, cancel); reading and the two combined writes are shared
+(`hooks/useSessionRecitation.ts`: `useSessionRecitation`, `useRecordRecitation`,
+`useDefineRecitationAssignments`). The draft is plain data (`RecitationDraft`, `withStaged`,
+`recordRequest`, `assignmentsRequest`), unit-tested in `utils/recitation.test.ts`. Removed:
+`SessionStudySection`, `StudyRecordsSheet`, `NextAssignmentPanel`, `studyRows`, and the per-kind read,
+record and define hooks.
+
+**Tests.** `tests/integration/teacher-recitation.test.tsx` replaces `teacher-memorization.test.tsx` and
+`teacher-revision.test.tsx` (both kinds saved in one request, staged ranges, refusals, corrections and
+their 30-minute window, the next session's assignments, the read-only states, the former tab links,
+Arabic); `tests/e2e/teacher-recitation.spec.ts` replaces `teacher-memorization.spec.ts` and
+`teacher-revision.spec.ts`.
+
+**Not changed here.** Evaluations keep their own window (15 minutes of grace after the end, missing
+evaluations only), although Swagger 0.85.0 describes recording and modifying scores until 30 minutes after
+the end; that is left for a decision.

@@ -11,13 +11,8 @@ import { storeSession } from '../setup/auth-fixtures';
 import { mockApi, ok } from '../setup/fake-api';
 import {
   quranStructureMocks,
-  RECITATION,
-  SHARED_REVISION,
-  sessionRecitation,
-  sessionRevision,
-  teacherMemorizationApi,
   teacherMushafApi,
-  teacherRevisionApi,
+  teacherRecitationApi,
   TEACHER_NOW,
   teacherTokens,
 } from '../setup/teacher-fixtures';
@@ -59,11 +54,15 @@ async function choose(combobox: HTMLElement, option: RegExp) {
 
 describe('a range in the Mushaf', () => {
   it('links a scheduled assignment to the Mushaf, opening in a new tab', async () => {
-    renderAt(`${SESSION}?tab=memorization`, teacherMemorizationApi());
+    renderAt(`${SESSION}?tab=recitation`, teacherRecitationApi());
     const scheduled = await screen.findByRole('region', { name: 'Scheduled for this session' });
-    const link = await within(scheduled).findByRole('link', { name: /Show in the Mushaf/ });
-    expect(link).toHaveAttribute('href', '/teacher/mushaf/surahs/78?from=1&until=78:5');
-    expect(link).toHaveAttribute('target', '_blank');
+    // Memorization first, then revision.
+    const [memorization, revision] = await within(scheduled).findAllByRole('link', {
+      name: /Show in the Mushaf/,
+    });
+    expect(memorization).toHaveAttribute('href', '/teacher/mushaf/surahs/78?from=1&until=78:5');
+    expect(memorization).toHaveAttribute('target', '_blank');
+    expect(revision).toHaveAttribute('href', '/teacher/mushaf/surahs/67?from=1&until=67:10');
   });
 
   it('highlights the range in the reader and starts there', async () => {
@@ -80,13 +79,15 @@ describe('a range in the Mushaf', () => {
 describe('choosing a start from the text', () => {
   it('fills the memorization form from a tapped ayah, read from /memorization/ayahs', async () => {
     const user = userEvent.setup();
-    const { api } = renderAt(`${SESSION}?tab=memorization`, {
-      ...teacherMemorizationApi(),
+    const { api } = renderAt(`${SESSION}?tab=recitation`, {
+      ...teacherRecitationApi(),
       ...quranStructureMocks(),
     });
-    const region = await screen.findByRole('region', { name: 'Memorization' });
+    const region = await screen.findByRole('region', { name: 'Memorization and revision' });
     await user.click(
-      await within(region).findByRole('button', { name: 'Another range: Yusuf Karim Saleh' }),
+      await within(region).findByRole('button', {
+        name: 'Another range (Memorization): Yusuf Karim Saleh',
+      }),
     );
     const dialog = await screen.findByRole('dialog', {
       name: 'Record memorization for Yusuf Karim Saleh',
@@ -112,13 +113,15 @@ describe('choosing a start from the text', () => {
 
   it('reads the revision picker from /revision/ayahs', async () => {
     const user = userEvent.setup();
-    const { api } = renderAt(`${SESSION}?tab=revision`, {
-      ...teacherRevisionApi(),
+    const { api } = renderAt(`${SESSION}?tab=recitation`, {
+      ...teacherRecitationApi(),
       ...quranStructureMocks(),
     });
-    const region = await screen.findByRole('region', { name: 'Revision' });
+    const region = await screen.findByRole('region', { name: 'Memorization and revision' });
     await user.click(
-      await within(region).findByRole('button', { name: 'Another range: Yusuf Karim Saleh' }),
+      await within(region).findByRole('button', {
+        name: 'Another range (Revision): Yusuf Karim Saleh',
+      }),
     );
     const dialog = await screen.findByRole('dialog', {
       name: 'Record revision for Yusuf Karim Saleh',
@@ -138,17 +141,12 @@ describe('choosing a start from the text', () => {
 describe('quarter and page pickers', () => {
   it('chooses a quarter from the list and previews the ayah it starts with', async () => {
     const user = userEvent.setup();
-    renderAt(`${SESSION}?tab=revision`, {
-      ...teacherRevisionApi({
-        [RECITATION]: ok(
-          sessionRecitation({ revision: sessionRevision({ scheduled: [SHARED_REVISION] }) }),
-        ),
-      }),
-      ...quranStructureMocks(),
-    });
-    const region = await screen.findByRole('region', { name: 'Revision' });
+    renderAt(`${SESSION}?tab=recitation`, { ...teacherRecitationApi(), ...quranStructureMocks() });
+    const region = await screen.findByRole('region', { name: 'Memorization and revision' });
     await user.click(
-      await within(region).findByRole('button', { name: 'Another range: Yusuf Karim Saleh' }),
+      await within(region).findByRole('button', {
+        name: 'Another range (Revision): Yusuf Karim Saleh',
+      }),
     );
     const dialog = await screen.findByRole('dialog', {
       name: 'Record revision for Yusuf Karim Saleh',
@@ -162,10 +160,12 @@ describe('quarter and page pickers', () => {
 
   it('previews where a page starts, and keeps the page within 604', async () => {
     const user = userEvent.setup();
-    renderAt(`${SESSION}?tab=revision`, { ...teacherRevisionApi(), ...quranStructureMocks() });
-    const region = await screen.findByRole('region', { name: 'Revision' });
+    renderAt(`${SESSION}?tab=recitation`, { ...teacherRecitationApi(), ...quranStructureMocks() });
+    const region = await screen.findByRole('region', { name: 'Memorization and revision' });
     await user.click(
-      await within(region).findByRole('button', { name: 'Another range: Yusuf Karim Saleh' }),
+      await within(region).findByRole('button', {
+        name: 'Another range (Revision): Yusuf Karim Saleh',
+      }),
     );
     const dialog = await screen.findByRole('dialog', {
       name: 'Record revision for Yusuf Karim Saleh',
@@ -177,7 +177,7 @@ describe('quarter and page pickers', () => {
 
     await user.clear(page);
     await user.type(page, '605');
-    await user.click(within(dialog).getByRole('button', { name: 'Save record' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Add' }));
     expect(await within(dialog).findByText('The Mushaf has 604 pages.')).toBeInTheDocument();
   });
 });

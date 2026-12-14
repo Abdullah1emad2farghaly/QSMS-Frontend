@@ -1,12 +1,14 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import type { SessionRecitation, SessionStudy } from '@/features/academics';
 import { hasErrorCode } from '@/lib/axios';
 import { STALE_TIME } from '@/lib/query';
 
 import { teacherWorkspaceApi } from '../api/teacher-workspace.api';
 import { LIVE_REFRESH_MS, teacherWorkspaceKeys } from '../constants/query-keys';
-import type { TeacherStudyKind } from '../types/study-kit.types';
+import type {
+  DefineRecitationAssignmentsRequest,
+  RecordRecitationRequest,
+} from '../types/teacher-workspace.types';
 import { useTeacherScope } from './useTeacherScope';
 
 /**
@@ -62,12 +64,15 @@ interface RecitationOptions {
   live: boolean;
 }
 
-/** `GET /recitation/sessions/{id}`, with an optional projection of the answer. */
-function useRecitationQuery<TData>(
+/**
+ * `GET /recitation/sessions/{id}`: the session's memorization and revision
+ * together. Only for the Teacher assigned to the session (`enabled`);
+ * refreshed every minute while it can still change (`live`).
+ */
+export function useSessionRecitation(
   groupId: string,
   sessionId: string,
   options: RecitationOptions,
-  select?: (recitation: SessionRecitation) => TData,
 ) {
   const { schoolId, enabled } = useTeacherScope();
   return useQuery({
@@ -76,35 +81,7 @@ function useRecitationQuery<TData>(
     enabled: enabled && groupId !== '' && sessionId !== '' && options.enabled,
     staleTime: STALE_TIME.short,
     refetchInterval: options.live ? LIVE_REFRESH_MS : false,
-    select,
   });
-}
-
-/** The whole recitation of a session: memorization and revision together. */
-export function useSessionRecitation(
-  groupId: string,
-  sessionId: string,
-  options: RecitationOptions,
-) {
-  return useRecitationQuery<SessionRecitation>(groupId, sessionId, options);
-}
-
-const pickMemorization = (recitation: SessionRecitation): SessionStudy => recitation.memorization;
-const pickRevision = (recitation: SessionRecitation): SessionStudy => recitation.revision;
-
-/** One kind of the session's study, read from the shared recitation (no request of its own). */
-export function useRecitationStudy(
-  kind: TeacherStudyKind,
-  groupId: string,
-  sessionId: string,
-  options: RecitationOptions,
-) {
-  return useRecitationQuery(
-    groupId,
-    sessionId,
-    options,
-    kind === 'memorization' ? pickMemorization : pickRevision,
-  );
 }
 
 /** After a write or a refusal: read again what the API says now. No optimistic update. */
@@ -141,4 +118,25 @@ export function useRecitationMutation<TVariables, TData>(
     onSuccess: () => refresh.recitation(),
     onError: (error) => refresh.afterRefusal(error),
   });
+}
+
+/**
+ * `POST /recitation/sessions/{id}/records`: the memorization and revision
+ * staged on the sheet, with ONE GPS reading; saved together or not at all.
+ */
+export function useRecordRecitation(groupId: string, sessionId: string) {
+  return useRecitationMutation(groupId, sessionId, (body: RecordRecitationRequest) =>
+    teacherWorkspaceApi.recordRecitation(sessionId, body),
+  );
+}
+
+/**
+ * `POST /recitation/sessions/{id}/assignments`: the next session's
+ * memorization and revision assignments staged during this one (no GPS);
+ * saved together or not at all.
+ */
+export function useDefineRecitationAssignments(groupId: string, sessionId: string) {
+  return useRecitationMutation(groupId, sessionId, (body: DefineRecitationAssignmentsRequest) =>
+    teacherWorkspaceApi.defineRecitationAssignments(sessionId, body),
+  );
 }

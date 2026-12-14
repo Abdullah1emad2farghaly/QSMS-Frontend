@@ -209,14 +209,6 @@
     }
   },
   "memorization": {
-    "window": {
-      "open": "Records can be made and corrected until {{time}}. Saving checks your location at the school.",
-      "assignNotYet": "The next session's assignment can be set once this session is in progress.",
-      "assignOpen": "Set the next session's assignment while this session is in progress. No location is needed for it.",
-      "ended": "The session has ended: its memorization is final.",
-      "cancelled": "This session was cancelled: memorization can no longer be recorded."
-    },
-    "notYours": "Only the teacher assigned to this session records its memorization.",
     "records": {
       "asAssigned": "As assigned",
       "asAssignedFor": "{{name}} recited the assignment as assigned",
@@ -225,20 +217,11 @@
       "correctedAt": "Corrected {{date}}",
       "assigned": "Assigned:"
     },
-    "save": {
-      "changes_one": "{{formatted}} record not saved",
-      "changes_other": "{{formatted}} records not saved",
-      "submit": "Save records",
-      "tooMany": "At most {{max}} records can be saved at once.",
-      "done_one": "Memorization saved: {{formatted}} record.",
-      "done_other": "Memorization saved: {{formatted}} records."
-    },
     "dialog": {
       "recordTitle": "Record memorization for {{name}}",
       "recordDescription": "What the student recited in this session. The system works out the ayahs and whether it matches the assignment.",
-      "recordSubmit": "Save record",
       "correctTitle": "Correct the record of {{name}}",
-      "correctDescription": "Corrections are possible only during this session. The original stays in the history.",
+      "correctDescription": "Corrections are possible until 30 minutes after the session ends. The original stays in the history.",
       "correctSubmit": "Save correction",
       "reason": "Reason",
       "corrected": "The record is corrected.",
@@ -283,14 +266,6 @@
     }
   },
   "revision": {
-    "window": {
-      "open": "Records can be made and corrected until {{time}}. Saving checks your location at the school.",
-      "assignNotYet": "The next session's revision can be set once this session is in progress.",
-      "assignOpen": "Set the next session's revision while this session is in progress. No location is needed for it.",
-      "ended": "The session has ended: its revision is final.",
-      "cancelled": "This session was cancelled: revision can no longer be recorded."
-    },
-    "notYours": "Only the teacher assigned to this session records its revision.",
     "records": {
       "asAssigned": "As assigned",
       "asAssignedFor": "{{name}} revised the assignment as assigned",
@@ -299,20 +274,11 @@
       "correctedAt": "Corrected {{date}}",
       "assigned": "Assigned:"
     },
-    "save": {
-      "changes_one": "{{formatted}} record not saved",
-      "changes_other": "{{formatted}} records not saved",
-      "submit": "Save records",
-      "tooMany": "At most {{max}} records can be saved at once.",
-      "done_one": "Revision saved: {{formatted}} record.",
-      "done_other": "Revision saved: {{formatted}} records."
-    },
     "dialog": {
       "recordTitle": "Record revision for {{name}}",
       "recordDescription": "What the student revised in this session. The system works out the ayahs and whether it matches the assignment.",
-      "recordSubmit": "Save record",
       "correctTitle": "Correct the revision of {{name}}",
-      "correctDescription": "Corrections are possible only during this session. The original stays in the history.",
+      "correctDescription": "Corrections are possible until 30 minutes after the session ends. The original stays in the history.",
       "correctSubmit": "Save correction",
       "reason": "Reason",
       "corrected": "The record is corrected.",
@@ -454,5 +420,50 @@
     "noCheckIn": "You don't check in: the school manager's assignment counts as your attendance.",
     "replacedTitle": "A substitute is covering this session",
     "replaced": "The school manager assigned another teacher to this session, so they record it. If you have arrived, ask the school manager to remove the substitute."
+  },
+  "recitation": {
+    "tab": "Memorization and revision",
+    "title": "Memorization and revision",
+    "error": "The memorization and revision could not be loaded.",
+    "notYours": "Only the teacher assigned to this session records its memorization and revision.",
+    "recordsDescription": "Each student's memorization and revision side by side. Tick what was recited as assigned or add another range, then save both together.",
+    "window": {
+      "open": "Records can be made until {{time}} and corrected until {{correctUntil}}. Saving checks your location at the school.",
+      "assignNotYet": "The next session's memorization and revision can be set once this session is in progress.",
+      "assignOpen": "Set the next session's memorization and revision while this session is in progress. No location is needed for them.",
+      "grace": "The session has ended. Its records can still be corrected until {{time}}.",
+      "ended": "The session has ended: its memorization and revision are final.",
+      "cancelled": "This session was cancelled: memorization and revision can no longer be recorded."
+    },
+    "staged": "Not saved yet",
+    "unstage": "Remove the unsaved {{kind}}: {{name}}",
+    "otherFor": "Another range ({{kind}}): {{name}}",
+    "correctFor": "Correct ({{kind}}): {{name}}",
+    "summary": {
+      "fromAyah": "{{surah}}, from ayah {{ayah}}: {{amount}}",
+      "fromSurah": "From {{surah}}: {{amount}}",
+      "fromPage": "From page {{page}}: {{amount}}",
+      "fromQuarter": "From quarter {{quarter}}: {{amount}}",
+      "surahToSurah": "From {{from}} to {{to}}, complete surahs"
+    },
+    "dialog": {
+      "add": "Add",
+      "stageNote": "It is saved with the other records, in one save."
+    },
+    "save": {
+      "changes_one": "{{formatted}} record not saved",
+      "changes_other": "{{formatted}} records not saved",
+      "split": "Memorization: {{memorization}}, revision: {{revision}}",
+      "submit": "Save memorization and revision",
+      "tooMany": "At most {{max}} memorization and {{max}} revision records can be saved at once.",
+      "done": "Saved: {{memorization}} memorization and {{revision}} revision records."
+    },
+    "next": {
+      "stageNote": "It is saved with the other assignments for the next session, in one save.",
+      "changes_one": "{{formatted}} assignment not saved",
+      "changes_other": "{{formatted}} assignments not saved",
+      "submit": "Save the next session's assignments",
+      "saved": "The next session's assignments are saved."
+    }
   }
 }

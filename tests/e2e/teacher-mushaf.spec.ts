@@ -66,16 +66,16 @@ test('the start of a memorization range is chosen from the text, and the range o
   page,
 }) => {
   await signInAsTeacher(page);
-  await page.goto('/teacher/groups/group-fajr/sessions/session-1?tab=memorization');
+  await page.goto('/teacher/groups/group-fajr/sessions/session-1?tab=recitation');
   const scheduled = page.getByRole('region', { name: 'Scheduled for this session' });
-  await expect(scheduled.getByRole('link', { name: /Show in the Mushaf/ })).toHaveAttribute(
+  await expect(scheduled.getByRole('link', { name: /Show in the Mushaf/ }).first()).toHaveAttribute(
     'href',
     '/teacher/mushaf/surahs/78?from=1&until=78:5',
   );
 
   await page
-    .getByRole('region', { name: 'Memorization' })
-    .getByRole('button', { name: 'Another range: Omar Ahmed Mohamed Abdel Rahman' })
+    .getByRole('region', { name: 'Memorization and revision' })
+    .getByRole('button', { name: 'Another range (Memorization): Omar Ahmed Mohamed Abdel Rahman' })
     .click();
   const dialog = page.getByRole('dialog', {
     name: 'Record memorization for Omar Ahmed Mohamed Abdel Rahman',

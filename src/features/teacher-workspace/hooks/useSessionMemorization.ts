@@ -1,48 +1,11 @@
-import type { QuranRange } from '@/features/academics';
-import type { Gps } from '@/features/public-creation';
-
+/**
+ * Per-item writes on a session's memorization (Swagger 0.85.0 keeps them per module):
+ * correct a record, change or cancel an assignment. Each reads the shared
+ * recitation again (`useRecitationMutation`).
+ */
 import { teacherWorkspaceApi } from '../api/teacher-workspace.api';
-import type {
-  CorrectMemorizationRequest,
-  DefineAssignmentRequest,
-  MemorizationRecordWrite,
-  RangeRequest,
-  StudyBatchResult,
-} from '../types/teacher-workspace.types';
-import { useRecitationMutation, useRecitationStudy } from './useSessionRecitation';
-
-/**
- * The session's memorization, from the shared `GET /recitation/sessions/{id}`:
- * only for the Teacher assigned to the session (`enabled` says so); refreshed
- * every minute while it can still change.
- */
-export function useSessionMemorization(
-  groupId: string,
-  sessionId: string,
-  options: { enabled: boolean; live: boolean },
-) {
-  return useRecitationStudy('memorization', groupId, sessionId, options);
-}
-
-/**
- * `POST /recitation/sessions/{id}/records` with the memorization part only:
- * one atomic batch with one GPS reading. The answer is that part's results.
- */
-export function useRecordMemorization(groupId: string, sessionId: string) {
-  return useRecitationMutation(
-    groupId,
-    sessionId,
-    async ({ gps, records }: { gps: Gps; records: MemorizationRecordWrite[] }) => {
-      const result = await teacherWorkspaceApi.recordRecitation(sessionId, {
-        gps,
-        memorization: records,
-      });
-      return (
-        result.memorization ?? ({ sessionId, results: [] } satisfies StudyBatchResult<QuranRange>)
-      );
-    },
-  );
-}
+import type { CorrectMemorizationRequest, RangeRequest } from '../types/teacher-workspace.types';
+import { useRecitationMutation } from './useSessionRecitation';
 
 /** `PUT /memorization/records/{id}`: a corrected range, with one GPS reading. */
 export function useCorrectMemorization(groupId: string, sessionId: string) {
@@ -52,16 +15,6 @@ export function useCorrectMemorization(groupId: string, sessionId: string) {
     ({ recordId, body }: { recordId: string; body: CorrectMemorizationRequest }) =>
       teacherWorkspaceApi.correctMemorization(recordId, body),
   );
-}
-
-/** `POST /recitation/sessions/{id}/assignments` with one memorization assignment for the next session. */
-export function useDefineAssignment(groupId: string, sessionId: string) {
-  return useRecitationMutation(groupId, sessionId, async (body: DefineAssignmentRequest) => {
-    const result = await teacherWorkspaceApi.defineRecitationAssignments(sessionId, {
-      memorization: [body],
-    });
-    return result.memorization;
-  });
 }
 
 /** `PUT /memorization/assignments/{id}`. */

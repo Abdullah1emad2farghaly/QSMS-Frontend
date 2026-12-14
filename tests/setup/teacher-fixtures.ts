@@ -575,12 +575,20 @@ export function sessionRevision(
 /** Al Fajr's session with its revision: the shared assignment 67:1–10 was scheduled for it. */
 export const SHARED_REVISION = revisionAssignment({ id: 'revision-shared' });
 
-export function teacherRevisionApi(
+/**
+ * Al Fajr's session with both kinds scheduled (Swagger 0.85.0: one
+ * `/recitation/sessions/{id}`): the shared memorization 78:1–5 and the shared
+ * revision 67:1–10.
+ */
+export function teacherRecitationApi(
   overrides: Parameters<typeof mockApi>[0] = {},
 ): Parameters<typeof mockApi>[0] {
   return teacherAttendanceApi({
     [RECITATION]: ok(
-      sessionRecitation({ revision: sessionRevision({ scheduled: [SHARED_REVISION] }) }),
+      sessionRecitation({
+        memorization: sessionMemorization({ scheduled: [SHARED_SCHEDULED] }),
+        revision: sessionRevision({ scheduled: [SHARED_REVISION] }),
+      }),
     ),
     ...overrides,
   });

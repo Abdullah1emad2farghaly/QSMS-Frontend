@@ -32,17 +32,23 @@ import { RecordLoadError } from '../components/RecordLoadError';
 import { SessionAttendanceSection } from '../components/SessionAttendanceSection';
 import { SessionCancellationNote } from '../components/SessionCancellationNote';
 import { SessionEvaluationsSection } from '../components/SessionEvaluationsSection';
-import { SessionStudySection } from '../components/SessionStudySection';
-import { MEMORIZATION_KIT, REVISION_KIT } from '../components/study-kits';
+import { SessionRecitationSection } from '../components/SessionRecitationSection';
 import { TEACHER_AREA_ROUTES } from '../constants/routes';
 import { useMyTeacherProfile } from '../hooks/useTeacherDashboard';
 import { useTeacherGroup, useTeacherSession } from '../hooks/useTeacherGroup';
 import { canCancelSession, isRecordUnavailable, sessionRoleOf } from '../utils/session-rules';
 
-const SESSION_TABS = ['attendance', 'memorization', 'revision', 'evaluations'] as const;
+const SESSION_TABS = ['attendance', 'recitation', 'evaluations'] as const;
 type SessionTab = (typeof SESSION_TABS)[number];
 const isSessionTab = (value: string | null): value is SessionTab =>
   SESSION_TABS.some((tab) => tab === value);
+/** Memorization and revision are one tab since Swagger 0.85.0; links to the former tabs open it. */
+const tabOf = (value: string | null): SessionTab =>
+  value === 'memorization' || value === 'revision'
+    ? 'recitation'
+    : isSessionTab(value)
+      ? value
+      : 'attendance';
 
 /** The session's records, one tab each (later Teacher phases add theirs), the tab kept in `?tab=`. */
 function SessionRecords({
@@ -59,7 +65,7 @@ function SessionRecords({
   const { t } = useTranslation('teacherWorkspace');
   const [searchParams, setSearchParams] = useSearchParams();
   const requested = searchParams.get('tab');
-  const tab: SessionTab = isSessionTab(requested) ? requested : 'attendance';
+  const tab = tabOf(requested);
   const select = (value: string) => {
     if (!isSessionTab(value)) return;
     setSearchParams(
@@ -79,12 +85,7 @@ function SessionRecords({
         <TabsTrigger value="attendance">
           {t('session.tabs.attendance', { ns: 'academics' })}
         </TabsTrigger>
-        <TabsTrigger value="memorization">
-          {t('session.tabs.memorization', { ns: 'academics' })}
-        </TabsTrigger>
-        <TabsTrigger value="revision">
-          {t('session.tabs.revision', { ns: 'academics' })}
-        </TabsTrigger>
+        <TabsTrigger value="recitation">{t('recitation.tab')}</TabsTrigger>
         <TabsTrigger value="evaluations">
           {t('session.tabs.evaluations', { ns: 'academics' })}
         </TabsTrigger>
@@ -92,18 +93,8 @@ function SessionRecords({
       <TabsContent value="attendance">
         <SessionAttendanceSection session={session} profile={profile} language={language} />
       </TabsContent>
-      <TabsContent value="memorization">
-        <SessionStudySection
-          kit={MEMORIZATION_KIT}
-          session={session}
-          group={group}
-          profile={profile}
-          language={language}
-        />
-      </TabsContent>
-      <TabsContent value="revision">
-        <SessionStudySection
-          kit={REVISION_KIT}
+      <TabsContent value="recitation">
+        <SessionRecitationSection
           session={session}
           group={group}
           profile={profile}
