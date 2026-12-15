@@ -1,5 +1,5 @@
-import { MapPin, UsersRound } from 'lucide-react';
-import { useId, useMemo, useState } from 'react';
+import { ChevronDown, CircleAlert, MapPin, PencilLine, UsersRound } from 'lucide-react';
+import { useId, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { EmptyState } from '@/components/feedback';
@@ -50,9 +50,12 @@ function RowStatus({ row, language }: { row: EvaluationRow; language: string }) 
 }
 
 /**
- * The students' evaluations for the session's Teacher. Each category gets its
- * own score from 0 to 10; a new evaluation needs every category available to
- * the student and may carry ONE note, saved once. Scores are typed as a draft
+ * The students' evaluations for the session's Teacher. The sheet lists the
+ * students, easy to read; a student's fields open when the Teacher taps them,
+ * one student at a time ("Next student" goes on), and what is typed is kept
+ * while they are closed. Each category gets its own score from 0 to 10; a new
+ * evaluation needs every category available to the student and may carry ONE
+ * note, saved once. Scores are typed as a draft
  * and saved together (`POST /evaluations/sessions/{id}/records`: one atomic
  * batch, ONE GPS reading, at most 200). While the session lasts, saved scores
  * can be changed (only the changed ones are sent); in the 15 minutes after its
@@ -85,6 +88,29 @@ export function EvaluationSheet({
   const tooMany = writes.length > MAX_EVALUATION_RECORDS;
   const members = rows.filter((row) => row.member);
   const evaluated = members.filter((row) => row.evaluation !== null).length;
+  // One student's fields at a time, opened by the Teacher: the sheet stays easy to read.
+  const [openId, setOpenId] = useState<string | null>(null);
+  const listRef = useRef<HTMLUListElement>(null);
+  const editable = rows.filter((row) => rowAccess(row, phase) !== 'read');
+
+  /** Opens a student's fields (or closes them) and puts the focus on the first score. */
+  function open(studentId: string | null) {
+    setOpenId(studentId);
+    if (studentId === null) return;
+    window.requestAnimationFrame(() => {
+      const panel = Array.from(
+        listRef.current?.querySelectorAll<HTMLElement>('[data-evaluation-panel]') ?? [],
+      ).find((element) => element.dataset.evaluationPanel === studentId);
+      panel?.closest('li')?.scrollIntoView?.({ block: 'nearest' });
+      panel?.querySelector<HTMLInputElement>('input')?.focus();
+    });
+  }
+
+  /** The editable student after this one, if any. */
+  const nextAfter = (studentId: string) => {
+    const index = editable.findIndex((row) => row.studentId === studentId);
+    return editable[index + 1] ?? null;
+  };
 
   function update(studentId: string, change: (entry: EvaluationEntry) => EvaluationEntry) {
     setDraft((current) => ({
@@ -95,6 +121,7 @@ export function EvaluationSheet({
 
   function discard() {
     setDraft({});
+    setOpenId(null);
     setShowErrors(false);
     record.reset();
   }
@@ -103,6 +130,9 @@ export function EvaluationSheet({
     if (busy || tooMany) return;
     if (errorRows > 0) {
       setShowErrors(true);
+      // Opens the first student with something to correct.
+      const first = editable.find((row) => errors[row.studentId] !== undefined);
+      if (first) open(first.studentId);
       return;
     }
     if (writes.length === 0) return;
@@ -115,6 +145,7 @@ export function EvaluationSheet({
             const counts = evaluationOutcomes(result);
             setDraft({});
             setShowErrors(false);
+            setOpenId(null);
             toast.success(
               t('evaluations.save.done', {
                 recorded: formatNumber(counts.recorded, language),
@@ -144,6 +175,11 @@ export function EvaluationSheet({
             total: formatNumber(members.length, language),
           })}
         </p>
+        {editable.length > 0 ? (
+          <p className="text-sm text-pretty text-muted-foreground">
+            {t('evaluations.sheet.openHint')}
+          </p>
+        ) : null}
       </div>
 
       {rows.length === 0 ? (
@@ -153,7 +189,10 @@ export function EvaluationSheet({
           className="rounded-xl border border-border py-10"
         />
       ) : (
-        <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-surface">
+        <ul
+          ref={listRef}
+          className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-surface"
+        >
           {rows.map((row) => {
             const name = row.name ?? t('attendance.unknownStudent', { ns: 'academics' });
             const access = rowAccess(row, phase);
@@ -161,101 +200,179 @@ export function EvaluationSheet({
             const changed =
               writes.some((write) => write.studentId === row.studentId) ||
               errors[row.studentId] !== undefined;
+            const toCorrect = showErrors && errors[row.studentId] !== undefined;
+            const expanded = access !== 'read' && openId === row.studentId;
+            const panelId = `${headingId}-${row.studentId}`;
+            const next = nextAfter(row.studentId);
+
+            const identity = (
+              <span className="min-w-0 flex-1">
+                <span className="flex flex-wrap items-center gap-2 font-medium break-words">
+                  <span className="min-w-0">{name}</span>
+                  {row.member ? null : (
+                    <StatusBadge
+                      tone="neutral"
+                      label={t('attendance.leftGroup', { ns: 'academics' })}
+                    />
+                  )}
+                  {row.absent ? (
+                    <StatusBadge tone="warning" label={t('evaluations.row.absentBadge')} />
+                  ) : null}
+                </span>
+                <span className="block text-xs text-pretty text-muted-foreground">
+                  <RowStatus row={row} language={language} />
+                </span>
+              </span>
+            );
+
+            if (access === 'read') {
+              return (
+                <li key={row.studentId} className="space-y-3 px-4 py-3">
+                  {identity}
+                  {row.evaluation ? (
+                    <EvaluationScores scores={row.evaluation.scores} language={language} />
+                  ) : null}
+                  {row.evaluation?.note ? (
+                    <p className="text-sm break-words text-muted-foreground">
+                      {t('evaluations.row.savedNote', { note: row.evaluation.note })}
+                    </p>
+                  ) : null}
+                </li>
+              );
+            }
+
             return (
               <li
                 key={row.studentId}
-                className={cn('space-y-3 px-4 py-3', changed && 'bg-primary-soft/40')}
+                className={cn(
+                  'transition-colors motion-reduce:transition-none',
+                  expanded ? 'bg-primary-soft/25' : changed && 'bg-primary-soft/40',
+                )}
               >
-                <div className="min-w-0">
-                  <p className="flex flex-wrap items-center gap-2 font-medium break-words">
-                    <span className="min-w-0">{name}</span>
-                    {row.member ? null : (
-                      <StatusBadge
-                        tone="neutral"
-                        label={t('attendance.leftGroup', { ns: 'academics' })}
-                      />
+                <button
+                  type="button"
+                  aria-expanded={expanded}
+                  aria-controls={panelId}
+                  onClick={() => open(expanded ? null : row.studentId)}
+                  className="flex min-h-16 w-full items-center gap-3 px-4 py-3 text-start hover:bg-primary-soft/40 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset"
+                >
+                  {identity}
+                  {toCorrect ? (
+                    <span className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-destructive">
+                      <CircleAlert aria-hidden className="size-4" />
+                      {t('evaluations.row.toCorrect')}
+                    </span>
+                  ) : changed ? (
+                    <span className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-primary">
+                      <PencilLine aria-hidden className="size-4" />
+                      {t('evaluations.row.unsaved')}
+                    </span>
+                  ) : null}
+                  <ChevronDown
+                    aria-hidden
+                    className={cn(
+                      'size-5 shrink-0 text-muted-foreground transition-transform motion-reduce:transition-none',
+                      expanded && 'rotate-180',
                     )}
-                    {row.absent ? (
-                      <StatusBadge tone="warning" label={t('evaluations.row.absentBadge')} />
-                    ) : null}
-                  </p>
-                  <p className="text-xs text-pretty text-muted-foreground">
-                    <RowStatus row={row} language={language} />
-                  </p>
-                </div>
+                  />
+                </button>
 
-                {access === 'read' ? (
-                  row.evaluation ? (
-                    <EvaluationScores scores={row.evaluation.scores} language={language} />
-                  ) : null
-                ) : (
+                {expanded ? (
                   <div
-                    role="group"
-                    aria-label={t('evaluations.row.scoresOf', { name })}
-                    className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
+                    id={panelId}
+                    data-evaluation-panel={row.studentId}
+                    className="animate-step-in space-y-4 px-4 pb-4 motion-reduce:animate-none"
                   >
-                    {row.categories.map((category) => {
-                      const saved = row.evaluation?.scores.find(
-                        (score) => score.category === category,
-                      )?.score;
-                      const value =
-                        entry?.scores[category] ?? (saved === undefined ? '' : String(saved));
-                      return (
+                    <div
+                      role="group"
+                      aria-label={t('evaluations.row.scoresOf', { name })}
+                      className="grid grid-cols-2 gap-3 lg:grid-cols-4"
+                    >
+                      {row.categories.map((category) => {
+                        const saved = row.evaluation?.scores.find(
+                          (score) => score.category === category,
+                        )?.score;
+                        const value =
+                          entry?.scores[category] ?? (saved === undefined ? '' : String(saved));
+                        return (
+                          <FormField
+                            key={category}
+                            label={t(`evaluations.category.${category}`, { ns: 'academics' })}
+                            error={scoreError(errors[row.studentId], category)}
+                            required
+                          >
+                            {(control) => (
+                              <Input
+                                {...control}
+                                inputMode="decimal"
+                                enterKeyHint="next"
+                                placeholder={t('evaluations.row.placeholder')}
+                                value={value}
+                                onChange={(event) => {
+                                  const text = event.target.value;
+                                  update(row.studentId, (current) => ({
+                                    ...current,
+                                    scores: { ...current.scores, [category]: text },
+                                  }));
+                                }}
+                                disabled={busy}
+                                className="text-center text-base font-semibold tabular-nums"
+                              />
+                            )}
+                          </FormField>
+                        );
+                      })}
+                      {access === 'create' ? (
                         <FormField
-                          key={category}
-                          label={t(`evaluations.category.${category}`, { ns: 'academics' })}
-                          error={scoreError(errors[row.studentId], category)}
-                          required
+                          label={t('evaluations.row.note')}
+                          hint={t('evaluations.row.noteHint', {
+                            max: formatNumber(MAX_EVALUATION_NOTE_LENGTH, language),
+                          })}
+                          optional
+                          className="col-span-2 lg:col-span-4"
                         >
                           {(control) => (
                             <Input
                               {...control}
-                              inputMode="decimal"
-                              placeholder={t('evaluations.row.placeholder')}
-                              value={value}
+                              value={entry?.note ?? ''}
+                              maxLength={MAX_EVALUATION_NOTE_LENGTH}
                               onChange={(event) => {
                                 const text = event.target.value;
-                                update(row.studentId, (current) => ({
-                                  ...current,
-                                  scores: { ...current.scores, [category]: text },
-                                }));
+                                update(row.studentId, (current) => ({ ...current, note: text }));
                               }}
                               disabled={busy}
                             />
                           )}
                         </FormField>
-                      );
-                    })}
-                    {access === 'create' ? (
-                      <FormField
-                        label={t('evaluations.row.note')}
-                        hint={t('evaluations.row.noteHint', {
-                          max: formatNumber(MAX_EVALUATION_NOTE_LENGTH, language),
-                        })}
-                        optional
-                        className="sm:col-span-2 lg:col-span-4"
-                      >
-                        {(control) => (
-                          <Input
-                            {...control}
-                            value={entry?.note ?? ''}
-                            maxLength={MAX_EVALUATION_NOTE_LENGTH}
-                            onChange={(event) => {
-                              const text = event.target.value;
-                              update(row.studentId, (current) => ({ ...current, note: text }));
-                            }}
-                            disabled={busy}
-                          />
-                        )}
-                      </FormField>
+                      ) : null}
+                    </div>
+                    {row.evaluation?.note ? (
+                      <p className="text-sm break-words text-muted-foreground">
+                        {t('evaluations.row.savedNote', { note: row.evaluation.note })}
+                      </p>
                     ) : null}
+                    <div className="flex flex-wrap justify-end gap-2">
+                      {next ? (
+                        <Button
+                          variant="secondary"
+                          onClick={() => open(next.studentId)}
+                          disabled={busy}
+                          className="w-full sm:w-auto"
+                        >
+                          {t('evaluations.row.next')}
+                        </Button>
+                      ) : (
+                        <Button
+                          variant="secondary"
+                          onClick={() => open(null)}
+                          disabled={busy}
+                          className="w-full sm:w-auto"
+                        >
+                          {t('evaluations.row.done')}
+                        </Button>
+                      )}
+                    </div>
                   </div>
-                )}
-
-                {row.evaluation?.note ? (
-                  <p className="text-sm break-words text-muted-foreground">
-                    {t('evaluations.row.savedNote', { note: row.evaluation.note })}
-                  </p>
                 ) : null}
               </li>
             );

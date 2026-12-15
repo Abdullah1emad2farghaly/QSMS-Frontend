@@ -340,7 +340,8 @@
     "notYours": "Only the teacher assigned to this session evaluates its students.",
     "sheet": {
       "heading": "Scores",
-      "evaluatedOf": "{{evaluated}} of {{total}} students evaluated"
+      "evaluatedOf": "{{evaluated}} of {{total}} students evaluated",
+      "openHint": "Tap a student to enter their scores."
     },
     "row": {
       "notEvaluated": "Not evaluated yet.",
@@ -351,7 +352,11 @@
       "placeholder": "0–10",
       "note": "Note",
       "noteHint": "Up to {{max}} characters. Saved once with the evaluation; it cannot be changed later.",
-      "savedNote": "Note: {{note}}"
+      "savedNote": "Note: {{note}}",
+      "toCorrect": "To correct",
+      "unsaved": "Not saved",
+      "next": "Next student",
+      "done": "Done"
     },
     "errors": {
       "required": "Required.",

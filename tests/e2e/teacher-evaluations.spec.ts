@@ -24,7 +24,11 @@ test('a Teacher scores a student in every category, with the device location', a
   await page.goto(PAGE);
 
   const evaluations = page.getByRole('region', { name: 'Evaluations' });
+  // The fields show once the student is tapped.
+  await expect(evaluations.getByRole('textbox')).toHaveCount(0);
+  await evaluations.getByRole('button', { name: new RegExp(`^${OMAR}`) }).click();
   const omar = evaluations.getByRole('group', { name: `Scores of ${OMAR}` });
+  await expect(omar.getByRole('textbox', { name: /^Memorization/ })).toBeFocused();
   await omar.getByRole('textbox', { name: /^Memorization/ }).fill('8');
   await omar.getByRole('textbox', { name: /^Revision/ }).fill('6');
   await omar.getByRole('textbox', { name: /^Performance/ }).fill('9.5');
@@ -75,6 +79,7 @@ test('the evaluation sheet fits every screen, and reads right to left', async ({
     await page.getByRole('banner').getByRole('button', { name: 'Switch to العربية' }).click();
   }
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+  await page.getByRole('button', { name: new RegExp(`^${OMAR}`) }).click();
   await expect(page.getByRole('group', { name: `درجات ${OMAR}` })).toBeVisible();
   await expectNoHorizontalOverflow(page);
 });

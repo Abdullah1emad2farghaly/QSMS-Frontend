@@ -360,7 +360,8 @@
     "notYours": "لا يقيّم طلاب هذه الجلسة إلا المعلم المسند إليها.",
     "sheet": {
       "heading": "الدرجات",
-      "evaluatedOf": "الطلاب المقيَّمون: {{evaluated}} من {{total}}"
+      "evaluatedOf": "الطلاب المقيَّمون: {{evaluated}} من {{total}}",
+      "openHint": "اضغط على الطالب لإدخال درجاته."
     },
     "row": {
       "notEvaluated": "لم يُقيَّم بعد.",
@@ -371,7 +372,11 @@
       "placeholder": "0–10",
       "note": "ملاحظة",
       "noteHint": "حتى {{max}} حرف. تُحفظ مرة واحدة مع التقييم ولا يمكن تغييرها بعد ذلك.",
-      "savedNote": "ملاحظة: {{note}}"
+      "savedNote": "ملاحظة: {{note}}",
+      "toCorrect": "يحتاج تصحيحًا",
+      "unsaved": "لم يُحفظ",
+      "next": "الطالب التالي",
+      "done": "تم"
     },
     "errors": {
       "required": "مطلوب.",

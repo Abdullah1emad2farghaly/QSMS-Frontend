@@ -2135,3 +2135,20 @@ field asks the keyboard for "Next" (`enterKeyHint`), "Done" on the last question
 page, its former address, a group that is not a target, recording from the group page) and
 `tests/e2e/teacher-exams.spec.ts` (the group page, the dialog covering a phone's screen, both directions,
 no horizontal overflow).
+
+## 59. Evaluations: one student's fields at a time
+
+The Teacher's evaluation sheet (`EvaluationSheet`) lists the session's students without their fields, to
+keep the list easy to read. A student who can be evaluated now (`rowAccess` other than `read`) is a button
+(`aria-expanded`); tapping it opens their score fields and note, focused on the first score, and closes any
+other student's. "Next student" opens the next student who can be evaluated, "Done" closes the last one.
+What is typed stays in the draft while a student is closed, and a closed row says "Not saved" or, once a
+save found a problem, "To correct"; saving with something to correct opens the first such student. A
+successful save closes the open student. Students who cannot be written (absent, nothing to evaluate,
+former members, or past the evaluation window) are not buttons: they show their saved scores, as before.
+On a phone the four scores sit two by two. The request, its checks and its window are unchanged.
+
+**Tests.** `tests/integration/teacher-evaluations.test.tsx` (each test opens the student first; a new test
+for the fields hidden until tapped, Next student, Done, the draft kept, and the save opening the student
+to correct) and `tests/e2e/teacher-evaluations.spec.ts` (no field before a tap, the focus on the first
+score, both directions).
