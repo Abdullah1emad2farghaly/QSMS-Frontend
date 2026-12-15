@@ -92,6 +92,9 @@ describe('the assigned exams', () => {
   });
 });
 
+/** The score of the open question. */
+const score = (dialog: HTMLElement) => within(dialog).getByRole('textbox', { name: /^Score/ });
+
 describe('recording a result', () => {
   it('records a student of the chosen group with one GPS reading, then reads the list again', async () => {
     const user = userEvent.setup();
@@ -125,11 +128,12 @@ describe('recording a result', () => {
       within(list).getByRole('button', { name: 'Record the result of Omar Ahmed Mohamed' }),
     );
     const dialog = await screen.findByRole('dialog', { name: 'Result of Omar Ahmed Mohamed' });
-    expect(within(dialog).getByText(/A saved result is final/)).toBeInTheDocument();
-    await user.type(within(dialog).getByRole('textbox', { name: /^Question 1/ }), '8');
-    await user.type(within(dialog).getByRole('textbox', { name: /^Question 2/ }), '9,5');
-    await user.type(within(dialog).getByRole('textbox', { name: /^Question 3/ }), '10');
-    expect(within(dialog).getByText('Total: 27.5 / 30')).toBeInTheDocument();
+    // One question at a time: its score, then its own counters.
+    expect(within(dialog).getByRole('heading', { name: 'Question 1 of 3' })).toBeInTheDocument();
+    expect(
+      within(dialog).getByRole('button', { name: 'Question 2, not reached yet' }),
+    ).toBeDisabled();
+    await user.type(score(dialog), '8');
     // Each question's counters start at 0 and are counted with − / + or typed.
     const addHidden = within(dialog).getByRole('button', {
       name: 'Add one: Hidden errors, Question 1',
@@ -139,9 +143,40 @@ describe('recording a result', () => {
     expect(within(dialog).getByRole('textbox', { name: 'Hidden errors, Question 1' })).toHaveValue(
       '2',
     );
+    await user.click(within(dialog).getByRole('button', { name: 'Next question' }));
+
+    expect(
+      await within(dialog).findByRole('heading', { name: 'Question 2 of 3' }),
+    ).toBeInTheDocument();
+    expect(within(dialog).queryByRole('textbox', { name: /Question 1$/ })).toBeNull();
+    await user.type(score(dialog), '9,5');
+    await user.click(within(dialog).getByRole('button', { name: 'Next question' }));
+
+    await within(dialog).findByRole('heading', { name: 'Question 3 of 3' });
+    await user.type(score(dialog), '10');
     const prompts = within(dialog).getByRole('textbox', { name: 'Prompts, Question 3' });
     await user.clear(prompts);
     await user.type(prompts, '١');
+    expect(within(dialog).getByText('Total: 27.5 / 30')).toBeInTheDocument();
+
+    // Back without checking: what was typed is kept.
+    await user.click(within(dialog).getByRole('button', { name: 'Previous' }));
+    expect(score(dialog)).toHaveValue('9,5');
+    await user.click(within(dialog).getByRole('button', { name: 'Next question' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Review the result' }));
+
+    // The review: every question, a way back to each, and the final warning.
+    expect(
+      await within(dialog).findByRole('heading', { name: 'Review before saving' }),
+    ).toBeInTheDocument();
+    expect(within(dialog).getByText(/A saved result is final/)).toBeInTheDocument();
+    expect(within(dialog).getByText('Total score').nextElementSibling).toHaveTextContent(
+      '27.5 / 30',
+    );
+    await user.click(within(dialog).getByRole('button', { name: 'Change question 1' }));
+    expect(score(dialog)).toHaveValue('8');
+    await user.click(within(dialog).getByRole('button', { name: 'Review' }));
+    expect(api.callsTo(RESULTS)).toHaveLength(0);
     await user.click(within(dialog).getByRole('button', { name: 'Save the result' }));
 
     expect(
@@ -163,7 +198,7 @@ describe('recording a result', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
-  it('checks every question before sending anything', async () => {
+  it('checks each question before going on to the next', async () => {
     const user = userEvent.setup();
     const { api } = renderAt('/teacher/exams/exam-now');
     const list = await pendingList();
@@ -171,16 +206,33 @@ describe('recording a result', () => {
       within(list).getByRole('button', { name: 'Record the result of Yusuf Karim Saleh' }),
     );
     const dialog = await screen.findByRole('dialog', { name: 'Result of Yusuf Karim Saleh' });
-    await user.type(within(dialog).getByRole('textbox', { name: /^Question 1/ }), '11');
-    await user.click(within(dialog).getByRole('button', { name: 'Save the result' }));
+    const next = () => within(dialog).getByRole('button', { name: 'Next question' });
 
+    await user.click(next());
     expect(
-      within(dialog).getByText(
-        'Some scores or counts are missing or not valid. Check the highlighted questions.',
-      ),
+      within(dialog).getByText('Complete or correct this question to go on.'),
     ).toBeInTheDocument();
+    expect(within(dialog).getByText('Required.')).toBeInTheDocument();
+    expect(within(dialog).getByRole('heading', { name: 'Question 1 of 3' })).toBeInTheDocument();
+
+    await user.type(score(dialog), '11');
+    await user.click(next());
     expect(within(dialog).getByText('From 0 to 10.')).toBeInTheDocument();
-    expect(within(dialog).getAllByText('Required.')).toHaveLength(2);
+    expect(within(dialog).getByRole('heading', { name: 'Question 1 of 3' })).toBeInTheDocument();
+
+    const hidden = within(dialog).getByRole('textbox', { name: 'Hidden errors, Question 1' });
+    await user.clear(score(dialog));
+    await user.type(score(dialog), '10');
+    await user.clear(hidden);
+    await user.click(next());
+    expect(hidden).toHaveAttribute('aria-invalid', 'true');
+
+    await user.type(hidden, '0');
+    await user.click(next());
+    expect(
+      await within(dialog).findByRole('heading', { name: 'Question 2 of 3' }),
+    ).toBeInTheDocument();
+    expect(within(dialog).getByRole('button', { name: 'Question 1, done' })).toBeEnabled();
     expect(api.callsTo(RESULTS)).toHaveLength(0);
   });
 
@@ -194,11 +246,9 @@ describe('recording a result', () => {
       within(list).getByRole('button', { name: 'Record the result of Omar Ahmed Mohamed' }),
     );
     const dialog = await screen.findByRole('dialog', { name: 'Result of Omar Ahmed Mohamed' });
-    for (const question of [1, 2, 3]) {
-      await user.type(
-        within(dialog).getByRole('textbox', { name: new RegExp(`^Question ${question}`) }),
-        '5',
-      );
+    for (const question of ['Next question', 'Next question', 'Review the result']) {
+      await user.type(score(dialog), '5');
+      await user.click(within(dialog).getByRole('button', { name: question }));
     }
     const readsBefore = api.callsTo(FAJR_STUDENTS).length;
     await user.click(within(dialog).getByRole('button', { name: 'Save the result' }));

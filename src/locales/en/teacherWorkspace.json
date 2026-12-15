@@ -395,7 +395,6 @@
       "question": "Question {{number}}",
       "placeholder": "0–{{max}}",
       "total": "Total: {{total}} / {{max}}",
-      "fix": "Some scores or counts are missing or not valid. Check the highlighted questions.",
       "errors": {
         "required": "Required.",
         "invalid": "From 0 to {{max}}."
@@ -409,7 +408,29 @@
       },
       "counterOf": "{{counter}}, {{question}}",
       "increase": "Add one: {{name}}",
-      "decrease": "Remove one: {{name}}"
+      "decrease": "Remove one: {{name}}",
+      "questions": "Questions of the exam",
+      "questionOf": "Question {{number}} of {{total}}",
+      "score": "Score",
+      "scoreHint": "From 0 to {{max}}. Enter goes to the next question.",
+      "fullMark": "Full mark",
+      "countsTitle": "Counts of this question",
+      "next": "Next question",
+      "toReview": "Review the result",
+      "previous": "Previous",
+      "fixQuestion": "Complete or correct this question to go on.",
+      "review": "Review",
+      "reviewTitle": "Review before saving",
+      "reviewDescription": "Check every question. Open one to change it: nothing is saved until you save the result.",
+      "totalLabel": "Total score",
+      "questionScore": "{{score}} / {{max}}",
+      "edit": "Change question {{number}}",
+      "needsFix": "To correct",
+      "state": {
+        "done": "done",
+        "problem": "to correct",
+        "upcoming": "not reached yet"
+      }
     }
   },
   "substitute": {

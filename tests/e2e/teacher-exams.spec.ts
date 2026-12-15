@@ -30,10 +30,22 @@ test('an examiner opens the exam in progress and records a result, with the devi
   await expect(page).toHaveURL(/\/teacher\/exams\/exam-1$/);
   await page.getByRole('button', { name: `Record the result of ${OMAR}` }).click();
   const dialog = page.getByRole('dialog', { name: `Result of ${OMAR}` });
-  await dialog.getByRole('textbox', { name: /^Question 1/ }).fill('8');
-  await dialog.getByRole('textbox', { name: /^Question 2/ }).fill('9.5');
-  await dialog.getByRole('textbox', { name: /^Question 3/ }).fill('10');
+  // One question at a time; Enter goes on to the next one, focused on its score.
+  const score = dialog.getByRole('textbox', { name: /^Score/ });
+  await expect(dialog.getByRole('heading', { name: 'Question 1 of 3' })).toBeVisible();
+  await expect(score).toBeFocused();
+  await score.fill('8');
+  await score.press('Enter');
+  await expect(dialog.getByRole('heading', { name: 'Question 2 of 3' })).toBeVisible();
+  await expect(score).toBeFocused();
+  await score.fill('9.5');
+  await expectNoHorizontalOverflow(page);
+  await score.press('Enter');
+  await expect(dialog.getByRole('heading', { name: 'Question 3 of 3' })).toBeVisible();
+  await score.fill('10');
   await expect(dialog.getByText('Total: 27.5 / 30')).toBeVisible();
+  await dialog.getByRole('button', { name: 'Review the result' }).click();
+  await expect(dialog.getByRole('heading', { name: 'Review before saving' })).toBeVisible();
   await expectNoHorizontalOverflow(page);
 
   const save = page.waitForRequest(

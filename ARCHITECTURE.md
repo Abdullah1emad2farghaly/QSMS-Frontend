@@ -2082,3 +2082,34 @@ Removed: `RegisterParentPage`, `useRegisterParent`, `registerParentSchema`, `PAR
 names, a parent linked from another school, `?parent=`, validation, refusals, the redirect; list search),
 `parents.test.tsx` and `teachers.test.tsx` (search, URL, no match), `phone-match.test.ts`, and
 `tests/e2e/people.spec.ts` (both lookup outcomes, without horizontal overflow).
+
+## 57. An exam result, recorded question by question
+
+The examiner records one student's result one question at a time instead of every question at once. The
+dialog keeps the same request (`POST /exams/{id}/results`: every score and every question's three
+counters, in order, with one GPS reading); only the way it is filled changes.
+
+- **A question per step.** The open question shows its score (a large field, "Full mark" sets the
+  maximum) and its own counters (hidden errors, clear errors, prompts; − / + or typed, from 0 to 1000).
+  "Next question" (or Enter) goes on only when this question is valid; otherwise it stays open with its
+  problems shown and the first one focused.
+- **Going back.** "Previous" and the question markers open any question already reached, without
+  checking; what was typed is kept. A question left forward with a problem is marked "to correct".
+- **The review.** After the last question: the total (a preview: the API keeps the real one), the
+  counters' totals, every question with its score and counters and a way back to it, and the warning
+  that a saved result is final. "Save the result" checks every question again and, if one was broken
+  after it was left, opens it instead of sending.
+- **Layout.** The question markers scroll sideways (an exam has up to 200 questions) and keep the open
+  one in view; the running total stays above the question. On a phone the counters stack and Previous /
+  Next share one row. Each step opens with its first control focused; the arrows follow the reading
+  direction.
+
+**Code.** The steps are plain data in `utils/exam-result-steps.ts` (`startResultSteps`, `nextStep`,
+`previousStep`, `goToStep`, `finishSteps`, `questionProblems`, `questionState`), unit-tested in
+`exam-result-steps.test.ts`. `ExamResultDialog` holds them for the student being examined (a new student
+starts a new draft). `validateExamScores` and `validateErrorCounts` were removed: each question is checked
+on its own.
+
+**Tests.** `tests/integration/teacher-exams.test.tsx` (the steps, going back, the review, the checks per
+question, the API's refusal) and `tests/e2e/teacher-exams.spec.ts` (Enter goes on, the focus, no
+horizontal overflow).

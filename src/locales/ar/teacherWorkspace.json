@@ -423,7 +423,6 @@
       "question": "السؤال {{number}}",
       "placeholder": "0–{{max}}",
       "total": "المجموع: {{total}} / {{max}}",
-      "fix": "بعض الدرجات أو الأعداد ناقصة أو غير صحيحة. راجع الأسئلة المحددة.",
       "errors": {
         "required": "مطلوب.",
         "invalid": "من 0 إلى {{max}}."
@@ -437,7 +436,29 @@
       },
       "counterOf": "{{counter}}، {{question}}",
       "increase": "زيادة واحد: {{name}}",
-      "decrease": "إنقاص واحد: {{name}}"
+      "decrease": "إنقاص واحد: {{name}}",
+      "questions": "أسئلة الاختبار",
+      "questionOf": "السؤال {{number}} من {{total}}",
+      "score": "الدرجة",
+      "scoreHint": "من 0 إلى {{max}}. زر الإدخال ينقلك إلى السؤال التالي.",
+      "fullMark": "الدرجة كاملة",
+      "countsTitle": "عدّادات هذا السؤال",
+      "next": "السؤال التالي",
+      "toReview": "مراجعة النتيجة",
+      "previous": "السابق",
+      "fixQuestion": "أكمِل هذا السؤال أو صحّحه للانتقال.",
+      "review": "المراجعة",
+      "reviewTitle": "راجِع قبل الحفظ",
+      "reviewDescription": "راجِع كل سؤال، ويمكنك فتح أي سؤال لتعديله. لا يُحفظ شيء حتى تضغط «حفظ النتيجة».",
+      "totalLabel": "مجموع الدرجات",
+      "questionScore": "{{score}} / {{max}}",
+      "edit": "تعديل السؤال {{number}}",
+      "needsFix": "يحتاج تصحيحًا",
+      "state": {
+        "done": "تم",
+        "problem": "يحتاج تصحيحًا",
+        "upcoming": "لم يُفتح بعد"
+      }
     }
   },
   "substitute": {
