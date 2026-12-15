@@ -18,11 +18,16 @@ interface DialogProps {
   /** Action row, laid out end-aligned on desktop and stacked on phones. */
   footer?: ReactNode;
   className?: string;
+  /**
+   * The whole screen on phones (a task done step by step, such as recording a
+   * result) instead of a bottom sheet; centred from `sm` up either way.
+   */
+  fullScreenOnPhone?: boolean;
 }
 
 /**
  * Modal dialog for forms and details. For a yes/no decision use ConfirmDialog.
- * A bottom sheet on phones, centred from `sm` up.
+ * A bottom sheet on phones (or the whole screen), centred from `sm` up.
  */
 export function Dialog({
   open,
@@ -32,6 +37,7 @@ export function Dialog({
   children,
   footer,
   className,
+  fullScreenOnPhone = false,
 }: DialogProps) {
   const { t } = useTranslation();
 
@@ -44,11 +50,18 @@ export function Dialog({
             'fixed inset-x-0 bottom-0 z-50 flex max-h-[92dvh] flex-col rounded-t-2xl border border-border bg-surface shadow-overlay',
             'data-[state=closed]:animate-pop-out data-[state=open]:animate-pop-in',
             'sm:inset-x-4 sm:top-1/2 sm:bottom-auto sm:mx-auto sm:max-w-lg sm:-translate-y-1/2 sm:rounded-2xl',
+            fullScreenOnPhone &&
+              'max-sm:top-0 max-sm:h-dvh max-sm:max-h-dvh max-sm:rounded-none max-sm:border-0',
             className,
           )}
           {...(description ? {} : { 'aria-describedby': undefined })}
         >
-          <div className="flex items-start justify-between gap-4 px-6 pt-6">
+          <div
+            className={cn(
+              'flex items-start justify-between gap-4 px-6 pt-6',
+              fullScreenOnPhone && 'max-sm:px-4 max-sm:pt-[max(1rem,env(safe-area-inset-top))]',
+            )}
+          >
             <div className="min-w-0 space-y-1.5">
               <RadixDialog.Title className="text-lg font-semibold">{title}</RadixDialog.Title>
               {description ? (
@@ -65,10 +78,23 @@ export function Dialog({
             </RadixDialog.Close>
           </div>
           {children ? (
-            <div className="min-h-0 flex-1 overflow-y-auto px-6 pt-4 pb-2">{children}</div>
+            <div
+              className={cn(
+                'min-h-0 flex-1 overflow-y-auto px-6 pt-4 pb-2',
+                fullScreenOnPhone && 'max-sm:px-4',
+              )}
+            >
+              {children}
+            </div>
           ) : null}
           {footer ? (
-            <div className="flex flex-col-reverse gap-2 px-6 pt-4 pb-6 sm:flex-row sm:justify-end">
+            <div
+              className={cn(
+                'flex flex-col-reverse gap-2 px-6 pt-4 pb-6 sm:flex-row sm:justify-end',
+                fullScreenOnPhone &&
+                  'max-sm:border-t max-sm:border-border max-sm:px-4 max-sm:pt-3 max-sm:pb-[max(0.75rem,env(safe-area-inset-bottom))]',
+              )}
+            >
               {footer}
             </div>
           ) : (

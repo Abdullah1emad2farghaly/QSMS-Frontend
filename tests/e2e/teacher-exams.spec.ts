@@ -28,6 +28,11 @@ test('an examiner opens the exam in progress and records a result, with the devi
 
   await page.getByRole('link', { name: /^Exam of/ }).click();
   await expect(page).toHaveURL(/\/teacher\/exams\/exam-1$/);
+  // Each group opens on its own page, where its students are examined.
+  await page.getByRole('link', { name: /2 left/ }).click();
+  await expect(page).toHaveURL(/\/teacher\/exams\/exam-1\/groups\/group-fajr$/);
+  await expect(page.getByRole('progressbar', { name: 'Students examined' })).toBeVisible();
+  await expectNoHorizontalOverflow(page);
   await page.getByRole('button', { name: `Record the result of ${OMAR}` }).click();
   const dialog = page.getByRole('dialog', { name: `Result of ${OMAR}` });
   // One question at a time; Enter goes on to the next one, focused on its score.
@@ -73,6 +78,9 @@ test('an examiner opens the exam in progress and records a result, with the devi
 test('the exam pages fit every screen, and read right to left', async ({ page }) => {
   await signInAsTeacher(page);
   await page.goto('/teacher/exams/exam-1');
+  await expect(page.getByRole('link', { name: /2 left/ })).toBeVisible();
+  await expectNoHorizontalOverflow(page);
+  await page.goto('/teacher/exams/exam-1/groups/group-fajr');
   await expect(page.getByRole('button', { name: `Record the result of ${OMAR}` })).toBeVisible();
   await expectNoHorizontalOverflow(page);
 
@@ -91,6 +99,19 @@ test('the exam pages fit every screen, and read right to left', async ({ page })
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
   await expect(page.getByRole('button', { name: `تسجيل نتيجة ${OMAR}` })).toBeVisible();
   await expectNoHorizontalOverflow(page);
+  // On a phone, the result takes the whole screen.
+  await page.getByRole('button', { name: `تسجيل نتيجة ${OMAR}` }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.getByRole('textbox', { name: /^الدرجة/ })).toBeFocused();
+  await expectNoHorizontalOverflow(page);
+  const viewport = page.viewportSize();
+  if (viewport && viewport.width < 640) {
+    // Measured once the opening animation (a slight scale-up) is over.
+    await expect
+      .poll(async () => (await dialog.boundingBox())?.height ?? 0)
+      .toBeGreaterThanOrEqual(viewport.height - 1);
+  }
+  await page.keyboard.press('Escape');
   await page.goto('/teacher/exams');
   await expect(page.getByRole('heading', { level: 1, name: 'الاختبارات' })).toBeVisible();
   await expectNoHorizontalOverflow(page);

@@ -27,11 +27,11 @@ export const TEACHER_AREA_ROUTES = {
   SCHEDULE: '/teacher/schedule',
   /** The exams the Teacher is currently an examiner of, at the active school. */
   EXAMS: '/teacher/exams',
-  /** One of those exams, optionally on one of its target groups. */
-  exam: (examId: string, groupId?: string) =>
-    groupId === undefined
-      ? `/teacher/exams/${segment(examId)}`
-      : `/teacher/exams/${segment(examId)}?group=${segment(groupId)}`,
+  /** One of those exams: what it is, and its target groups. */
+  exam: (examId: string) => `/teacher/exams/${segment(examId)}`,
+  /** One target group of an exam: its students, and recording their results. */
+  examGroup: (examId: string, groupId: string) =>
+    `/teacher/exams/${segment(examId)}/groups/${segment(groupId)}`,
   /** The Mushaf: its index (surahs, juz, hizb). */
   MUSHAF: '/teacher/mushaf',
   /**

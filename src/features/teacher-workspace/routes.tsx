@@ -51,7 +51,14 @@ export const teacherAreaRoutes: RouteObject[] = [
       {
         path: ':examId',
         handle: { crumb: 'exams:details.crumb' },
-        lazy: lazyRoute(() => import('./pages/TeacherExamPage')),
+        children: [
+          { index: true, lazy: lazyRoute(() => import('./pages/TeacherExamPage')) },
+          {
+            path: 'groups/:groupId',
+            handle: { crumb: 'teacherWorkspace:exams.group.crumb' },
+            lazy: lazyRoute(() => import('./pages/TeacherExamGroupPage')),
+          },
+        ],
       },
     ],
   },

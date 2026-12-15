@@ -2113,3 +2113,25 @@ on its own.
 **Tests.** `tests/integration/teacher-exams.test.tsx` (the steps, going back, the review, the checks per
 question, the API's refusal) and `tests/e2e/teacher-exams.spec.ts` (Enter goes on, the focus, no
 horizontal overflow).
+
+## 58. An exam's groups on their own pages, and recording results on a phone
+
+**Two pages.** `/teacher/exams/{examId}` shows what the exam is, when results can be recorded, and its
+target groups as links, each with how many of its students are examined (a bar, "N left" or "All
+examined"). A group opens on its own page, `/teacher/exams/{examId}/groups/{groupId}`
+(`TEACHER_AREA_ROUTES.examGroup`; crumb "Group"): a link back to the exam, the group's name, its progress
+(examined / total, a `progressbar`), the recording note, and its students not examined yet. The former
+address of a group (`?group=`) opens that page. A group that is not one of the exam's targets is not shown
+("This group is not in this exam", back to the exam). Both pages share `AssignedExamGate` (the exam the
+Teacher is CURRENTLY an examiner of, or "not available") and `ExamRecordingNote`.
+
+**On a phone.** While results can be recorded, a whole student row opens the student's result (at least
+64 px high, with the name's first letter as a marker). The result dialog takes the whole screen on a
+phone (`Dialog`'s `fullScreenOnPhone`: full height, square corners, a footer above the home indicator
+through `env(safe-area-inset-bottom)`, narrower margins); it stays a centred dialog from `sm` up. The score
+field asks the keyboard for "Next" (`enterKeyHint`), "Done" on the last question.
+
+**Tests.** `tests/integration/teacher-exams.test.tsx` (the groups as links with their progress, the group
+page, its former address, a group that is not a target, recording from the group page) and
+`tests/e2e/teacher-exams.spec.ts` (the group page, the dialog covering a phone's screen, both directions,
+no horizontal overflow).

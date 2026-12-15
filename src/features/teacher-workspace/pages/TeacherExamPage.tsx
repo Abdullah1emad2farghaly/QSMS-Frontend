@@ -1,35 +1,33 @@
 import {
   CalendarClock,
-  ClipboardPen,
+  ChevronRight,
+  CircleCheck,
   ListOrdered,
-  UserCheck,
   Users,
   type LucideIcon,
 } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useParams, useSearchParams } from 'react-router';
+import { Link, Navigate, useParams, useSearchParams } from 'react-router';
 
 import { EmptyState, QueryContent } from '@/components/feedback';
-import { PageContainer, PageHeader, UnavailableRecord } from '@/components/shared';
-import { Alert, Button, Pagination, Skeleton } from '@/components/ui';
+import { PageContainer, PageHeader } from '@/components/shared';
+import { Skeleton } from '@/components/ui';
 import {
   ExamStatusBadge,
   formatExamScore,
   useExamWhen,
   type Exam,
   type ExamPendingGroup,
-  type ExamPendingStudent,
 } from '@/features/exams';
-import { useActiveSchoolId } from '@/features/schools';
 import { cn } from '@/lib/utils/cn';
 import { formatNumber } from '@/lib/utils/format-number';
 
-import { ExamResultDialog } from '../components/ExamResultDialog';
-import { RecordLoadError } from '../components/RecordLoadError';
+import { AssignedExamGate } from '../components/AssignedExamGate';
+import { ExamRecordingNote } from '../components/ExamRecordingNote';
 import { TEACHER_AREA_ROUTES } from '../constants/routes';
-import { useAssignedExam, useExamGroups, useExamPendingStudents } from '../hooks/useTeacherExams';
-import { examRecording, isExamUnavailable, type ExamRecording } from '../utils/exam-result';
+import { useExamGroups } from '../hooks/useTeacherExams';
+import { examRecording } from '../utils/exam-result';
 
 function Fact({
   icon: Icon,
@@ -98,134 +96,71 @@ function ExamFacts({ exam, span, language }: { exam: Exam; span: string; languag
   );
 }
 
-/** When results can be recorded, from the exam's own status. */
-function RecordingNote({ exam, recording }: { exam: Exam; recording: ExamRecording }) {
-  const { t } = useTranslation('teacherWorkspace');
-  if (recording === 'notStarted') return <Alert tone="info">{t('exams.details.notStarted')}</Alert>;
-  if (recording === 'closed') return <Alert tone="info">{t('exams.details.closed')}</Alert>;
-  return (
-    <Alert tone="success">
-      {exam.endAt === null ? t('exams.details.openNoEnd') : t('exams.details.open')}
-    </Alert>
-  );
-}
-
-/** The target groups, each with how many students are still to be examined. */
-function GroupPicker({
-  groups,
-  selected,
-  onSelect,
+/**
+ * A target group: how many of its students are examined, as a bar, and a link
+ * to its own page, where their results are recorded.
+ */
+function GroupLink({
+  examId,
+  group,
   language,
 }: {
-  groups: ExamPendingGroup[];
-  selected: string;
-  onSelect: (groupId: string) => void;
+  examId: string;
+  group: ExamPendingGroup;
   language: string;
 }) {
   const { t } = useTranslation('teacherWorkspace');
+  const examined = Math.max(0, group.total - group.pending);
+  const done = group.total > 0 && group.pending === 0;
+  const share = group.total > 0 ? (examined / group.total) * 100 : 0;
+
   return (
-    <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-      {groups.map((group) => {
-        const current = group.groupId === selected;
-        return (
-          <li key={group.groupId}>
-            <button
-              type="button"
-              aria-pressed={current}
-              onClick={() => onSelect(group.groupId)}
-              className={cn(
-                'flex w-full min-w-0 flex-col items-start gap-1 rounded-xl border px-4 py-3 text-start transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
-                current
-                  ? 'border-primary bg-primary-soft/40'
-                  : 'border-border bg-surface hover:border-primary/40 hover:bg-primary-soft/30',
-              )}
-            >
-              <span className="font-medium break-words">{group.groupName}</span>
-              <span className="text-sm text-muted-foreground tabular-nums">
-                {t('targets.pendingOf', {
-                  ns: 'exams',
-                  pending: formatNumber(group.pending, language),
-                  total: formatNumber(group.total, language),
+    <li>
+      <Link
+        to={TEACHER_AREA_ROUTES.examGroup(examId, group.groupId)}
+        className={cn(
+          'group/card flex min-h-[4.75rem] items-center gap-4 rounded-xl border bg-surface px-4 py-3.5 transition-colors hover:border-primary/40 hover:bg-primary-soft/30 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none active:bg-primary-soft/50 motion-reduce:transition-none',
+          done ? 'border-success/30' : 'border-border',
+        )}
+      >
+        <div className="min-w-0 flex-1 space-y-2">
+          <div className="flex items-baseline justify-between gap-3">
+            <span className="min-w-0 font-semibold break-words group-hover/card:text-primary">
+              {group.groupName}
+            </span>
+            {done ? (
+              <span className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-success">
+                <CircleCheck aria-hidden className="size-4" />
+                {t('exams.group.allExamined')}
+              </span>
+            ) : (
+              <span className="shrink-0 text-sm font-medium text-primary tabular-nums">
+                {t('exams.group.remaining', {
+                  count: group.pending,
+                  formatted: formatNumber(group.pending, language),
                 })}
               </span>
-            </button>
-          </li>
-        );
-      })}
-    </ul>
-  );
-}
-
-/** One group's students not examined yet, a page at a time. */
-function PendingStudents({
-  exam,
-  groupId,
-  recording,
-  onRecord,
-}: {
-  exam: Exam;
-  groupId: string;
-  recording: ExamRecording;
-  onRecord: (student: ExamPendingStudent) => void;
-}) {
-  const { t } = useTranslation('teacherWorkspace');
-  const [page, setPage] = useState(1);
-  const live = recording === 'open';
-  const students = useExamPendingStudents(exam.id, groupId, page, { enabled: true, live });
-
-  return (
-    <QueryContent
-      query={students}
-      errorTitle={t('targets.pendingError', { ns: 'exams' })}
-      skeleton={
-        <div role="status" className="space-y-2">
-          <span className="sr-only">{t('dashboard.loading')}</span>
-          <Skeleton className="h-14 w-full rounded-xl" />
-          <Skeleton className="h-14 w-full rounded-xl" />
-        </div>
-      }
-    >
-      {({ items, meta }) =>
-        items.length === 0 ? (
-          <EmptyState
-            icon={UserCheck}
-            title={t('targets.noPending', { ns: 'exams' })}
-            className="rounded-xl border border-border py-10"
-          />
-        ) : (
-          <div className="space-y-3">
-            <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-surface">
-              {items.map((student) => (
-                <li
-                  key={student.studentId}
-                  className="flex flex-wrap items-center justify-between gap-3 px-4 py-3"
-                >
-                  <span className="min-w-0 font-medium break-words">{student.fullName}</span>
-                  {live ? (
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      onClick={() => onRecord(student)}
-                      aria-label={t('exams.details.recordFor', { name: student.fullName })}
-                    >
-                      <ClipboardPen aria-hidden className="size-3.5" />
-                      {t('exams.details.record')}
-                    </Button>
-                  ) : null}
-                </li>
-              ))}
-            </ul>
-            <Pagination
-              page={meta.page}
-              totalPages={meta.totalPages}
-              total={meta.total}
-              onPageChange={setPage}
-              disabled={students.isFetching}
+            )}
+          </div>
+          <div aria-hidden className="h-1.5 overflow-hidden rounded-full bg-muted">
+            <div
+              className={cn('h-full rounded-full', done ? 'bg-success' : 'bg-primary')}
+              style={{ width: `${share}%` }}
             />
           </div>
-        )
-      }
-    </QueryContent>
+          <p className="text-xs text-muted-foreground tabular-nums">
+            {t('exams.group.examined', {
+              examined: formatNumber(examined, language),
+              total: formatNumber(group.total, language),
+            })}
+          </p>
+        </div>
+        <ChevronRight
+          aria-hidden
+          className="size-5 shrink-0 text-muted-foreground transition-transform group-hover/card:translate-x-0.5 rtl:rotate-180 rtl:group-hover/card:-translate-x-0.5 motion-reduce:transition-none"
+        />
+      </Link>
+    </li>
   );
 }
 
@@ -235,18 +170,6 @@ function ExamView({ exam }: { exam: Exam }) {
   const { language } = when;
   const recording = examRecording(exam.status);
   const groups = useExamGroups(exam.id, { enabled: true, live: recording === 'open' });
-  const [searchParams, setSearchParams] = useSearchParams();
-  const [examining, setExamining] = useState<ExamPendingStudent | null>(null);
-
-  const select = (groupId: string) =>
-    setSearchParams(
-      (current) => {
-        const next = new URLSearchParams(current);
-        next.set('group', groupId);
-        return next;
-      },
-      { replace: true },
-    );
 
   return (
     <PageContainer>
@@ -256,7 +179,7 @@ function ExamView({ exam }: { exam: Exam }) {
       />
       <div className="space-y-6">
         <ExamFacts exam={exam} span={when.span} language={language} />
-        <RecordingNote exam={exam} recording={recording} />
+        <ExamRecordingNote exam={exam} recording={recording} />
 
         <section aria-labelledby="teacher-exam-students" className="space-y-4">
           <div className="min-w-0">
@@ -273,100 +196,50 @@ function ExamView({ exam }: { exam: Exam }) {
             skeleton={
               <div role="status" className="grid gap-2 sm:grid-cols-2">
                 <span className="sr-only">{t('dashboard.loading')}</span>
-                <Skeleton className="h-16 rounded-xl" />
-                <Skeleton className="h-16 rounded-xl" />
+                <Skeleton className="h-20 rounded-xl" />
+                <Skeleton className="h-20 rounded-xl" />
               </div>
             }
           >
-            {(items) => {
-              if (items.length === 0) {
-                return (
-                  <EmptyState
-                    icon={Users}
-                    title={t('targets.emptyTitle', { ns: 'exams' })}
-                    className="rounded-xl border border-border py-10"
-                  />
-                );
-              }
-              const requested = searchParams.get('group');
-              const selected =
-                items.find((group) => group.groupId === requested)?.groupId ??
-                items.find((group) => group.pending > 0)?.groupId ??
-                items[0]?.groupId ??
-                '';
-              const group = items.find((item) => item.groupId === selected);
-              return (
-                <div className="space-y-4">
-                  <GroupPicker
-                    groups={items}
-                    selected={selected}
-                    onSelect={select}
-                    language={language}
-                  />
-                  <section aria-labelledby="teacher-exam-pending" className="space-y-3">
-                    <h3 id="teacher-exam-pending" className="font-semibold break-words">
-                      {t('exams.details.pendingIn', { group: group?.groupName ?? '' })}
-                    </h3>
-                    <PendingStudents
-                      key={selected}
-                      exam={exam}
-                      groupId={selected}
-                      recording={recording}
-                      onRecord={setExamining}
+            {(items) =>
+              items.length === 0 ? (
+                <EmptyState
+                  icon={Users}
+                  title={t('targets.emptyTitle', { ns: 'exams' })}
+                  className="rounded-xl border border-border py-10"
+                />
+              ) : (
+                <ul className="grid gap-2 sm:grid-cols-2">
+                  {items.map((group) => (
+                    <GroupLink
+                      key={group.groupId}
+                      examId={exam.id}
+                      group={group}
+                      language={language}
                     />
-                  </section>
-                </div>
-              );
-            }}
+                  ))}
+                </ul>
+              )
+            }
           </QueryContent>
         </section>
       </div>
-
-      <ExamResultDialog exam={exam} student={examining} onClose={() => setExamining(null)} />
     </PageContainer>
   );
 }
 
 /**
  * One exam the Teacher is CURRENTLY an examiner of (`GET /exams/{id}`): what
- * it is, when results can be recorded, its target groups with their pending
- * students (`GET /exams/{id}/groups`, `…/groups/{groupId}/students`), and
- * recording one student's result while it is in progress. An exam the API
- * refuses (no longer an examiner, ENDED, unknown) or of another school is not
- * shown. Results are never shown to an examiner: the API does not give them.
+ * it is, when results can be recorded, and its target groups with how many of
+ * their students are examined (`GET /exams/{id}/groups`). Each group opens on
+ * its own page, where its students' results are recorded. The former address
+ * of a group (`?group=`) opens that page. Results are never shown to an
+ * examiner: the API does not give them.
  */
 export default function TeacherExamPage() {
-  const { t } = useTranslation('teacherWorkspace');
   const { examId = '' } = useParams();
-  const schoolId = useActiveSchoolId();
-  const exam = useAssignedExam(examId);
-
-  if (
-    schoolId === null ||
-    isExamUnavailable(exam.error) ||
-    (exam.data && exam.data.schoolId !== schoolId)
-  ) {
-    return (
-      <UnavailableRecord
-        title={t('exams.details.unavailableTitle')}
-        description={t('exams.details.unavailableDescription')}
-        backTo={TEACHER_AREA_ROUTES.EXAMS}
-        backLabel={t('exams.details.backToExams')}
-      />
-    );
-  }
-  if (exam.data) return <ExamView exam={exam.data} />;
-  if (exam.isError) {
-    return <RecordLoadError title={t('details.error', { ns: 'exams' })} query={exam} />;
-  }
-  return (
-    <PageContainer>
-      <div role="status" className="space-y-6">
-        <span className="sr-only">{t('dashboard.loading')}</span>
-        <Skeleton className="h-9 w-64" />
-        <Skeleton className="h-28 rounded-2xl" />
-        <Skeleton className="h-64 rounded-2xl" />
-      </div>
-    </PageContainer>
-  );
+  const [searchParams] = useSearchParams();
+  const group = searchParams.get('group');
+  if (group) return <Navigate to={TEACHER_AREA_ROUTES.examGroup(examId, group)} replace />;
+  return <AssignedExamGate examId={examId}>{(exam) => <ExamView exam={exam} />}</AssignedExamGate>;
 }

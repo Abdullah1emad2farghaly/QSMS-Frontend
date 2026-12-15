@@ -59,7 +59,9 @@ function renderAt(path: string, overrides: Parameters<typeof teacherExamsApi>[0]
   return { api, router };
 }
 
-async function pendingList(name = 'Not examined yet in Al Fajr') {
+const FAJR_PAGE = '/teacher/exams/exam-now/groups/group-fajr';
+
+async function pendingList(name = 'Not examined yet') {
   const section = await screen.findByRole('region', { name });
   await within(section).findAllByRole('listitem');
   return section;
@@ -98,7 +100,7 @@ const score = (dialog: HTMLElement) => within(dialog).getByRole('textbox', { nam
 describe('recording a result', () => {
   it('records a student of the chosen group with one GPS reading, then reads the list again', async () => {
     const user = userEvent.setup();
-    const { api } = renderAt('/teacher/exams/exam-now', {
+    const { api } = renderAt(FAJR_PAGE, {
       [FAJR_STUDENTS]: [
         pageOf([
           pendingStudent('student-omar', 'Omar Ahmed Mohamed'),
@@ -120,8 +122,12 @@ describe('recording a result', () => {
         /The exam is in progress: record each student's result until it ends/,
       ),
     ).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Al Fajr/ })).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByText('2 of 3 students not examined yet')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Al Fajr' })).toBeInTheDocument();
+    expect(screen.getByRole('progressbar', { name: 'Students examined' })).toHaveAttribute(
+      'aria-valuetext',
+      '1 of 3 examined',
+    );
+    expect(screen.getByText('2 left')).toBeInTheDocument();
     const list = await pendingList();
 
     await user.click(
@@ -200,7 +206,7 @@ describe('recording a result', () => {
 
   it('checks each question before going on to the next', async () => {
     const user = userEvent.setup();
-    const { api } = renderAt('/teacher/exams/exam-now');
+    const { api } = renderAt(FAJR_PAGE);
     const list = await pendingList();
     await user.click(
       within(list).getByRole('button', { name: 'Record the result of Yusuf Karim Saleh' }),
@@ -238,7 +244,7 @@ describe('recording a result', () => {
 
   it('says why the API refused and reads the students again', async () => {
     const user = userEvent.setup();
-    const { api } = renderAt('/teacher/exams/exam-now', {
+    const { api } = renderAt(FAJR_PAGE, {
       [RESULTS]: apiError(409, 'EXAM_RESULT_ALREADY_RECORDED'),
     });
     const list = await pendingList();
@@ -260,23 +266,59 @@ describe('recording a result', () => {
     ).toBeInTheDocument();
     await waitFor(() => expect(api.callsTo(FAJR_STUDENTS).length).toBeGreaterThan(readsBefore));
   });
+});
 
-  it('opens another group from the picker, kept in the address', async () => {
+describe('the groups of an exam', () => {
+  it('lists the groups with their progress, each opening on its own page', async () => {
     const user = userEvent.setup();
     const { router } = renderAt('/teacher/exams/exam-now');
-    await pendingList();
-    await user.click(screen.getByRole('button', { name: /Al Noor/ }));
+    const fajr = await screen.findByRole('link', { name: /Al Fajr/ });
+    expect(fajr).toHaveAttribute('href', FAJR_PAGE);
+    expect(within(fajr).getByText('2 left')).toBeInTheDocument();
+    expect(within(fajr).getByText('1 of 3 examined')).toBeInTheDocument();
+    const noor = screen.getByRole('link', { name: /Al Noor/ });
+    expect(within(noor).getByText('All examined')).toBeInTheDocument();
+    // The students are on the group's page, not here.
+    expect(screen.queryByText('Omar Ahmed Mohamed')).toBeNull();
 
+    await user.click(fajr);
+    await waitFor(() => expect(router.state.location.pathname).toBe(FAJR_PAGE));
+    const list = await pendingList();
+    expect(within(list).getByText('Omar Ahmed Mohamed')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('link', { name: /^Exam of/ }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/teacher/exams/exam-now'));
+  });
+
+  it('says when every student of a group is examined', async () => {
+    renderAt('/teacher/exams/exam-now/groups/group-noor');
     expect(
       await screen.findByText('Every student of this group has been examined.'),
     ).toBeInTheDocument();
-    expect(router.state.location.search).toBe('?group=group-noor');
+    expect(screen.getAllByText('All examined').length).toBeGreaterThan(0);
+  });
+
+  it('opens the former address of a group on its page', async () => {
+    const { router } = renderAt('/teacher/exams/exam-now?group=group-noor');
+    await waitFor(() =>
+      expect(router.state.location.pathname).toBe('/teacher/exams/exam-now/groups/group-noor'),
+    );
+  });
+
+  it('does not show a group that is not a target of the exam', async () => {
+    const { api } = renderAt('/teacher/exams/exam-now/groups/group-other');
+    expect(await screen.findByText('This group is not in this exam')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Back to the exam' })).toHaveAttribute(
+      'href',
+      '/teacher/exams/exam-now',
+    );
+    expect(api.callsTo('GET /exams/exam-now/groups/group-other/students')).toHaveLength(0);
   });
 });
 
 describe('when results cannot be recorded', () => {
   it('a scheduled exam shows its students without recording', async () => {
-    renderAt('/teacher/exams/exam-now', {
+    renderAt(FAJR_PAGE, {
       'GET /exams/exam-now': ok({ ...EXAM_NOW, status: 'SCHEDULED' }),
     });
     expect(
@@ -288,7 +330,7 @@ describe('when results cannot be recorded', () => {
   });
 
   it('a completed exam is closed', async () => {
-    renderAt('/teacher/exams/exam-now', {
+    renderAt(FAJR_PAGE, {
       'GET /exams/exam-now': ok({ ...EXAM_NOW, status: 'COMPLETED' }),
     });
     expect(
@@ -314,10 +356,8 @@ describe('when results cannot be recorded', () => {
 describe('exams in Arabic', () => {
   it('reads right to left', async () => {
     await changeLanguage('ar');
-    renderAt('/teacher/exams/exam-now');
-    expect(
-      await screen.findByRole('region', { name: 'لم يُمتحَنوا بعد في Al Fajr' }),
-    ).toBeInTheDocument();
+    renderAt(FAJR_PAGE);
+    expect(await screen.findByRole('region', { name: 'لم يُمتحَنوا بعد' })).toBeInTheDocument();
     expect(document.documentElement).toHaveAttribute('dir', 'rtl');
     expect(
       await screen.findByRole('button', { name: 'تسجيل نتيجة Omar Ahmed Mohamed' }),

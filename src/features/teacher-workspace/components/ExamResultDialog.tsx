@@ -197,6 +197,7 @@ function CounterField({
           aria-label={name}
           aria-invalid={invalid || undefined}
           inputMode="numeric"
+          enterKeyHint="next"
           value={value}
           disabled={disabled}
           onChange={(event) => onChange(event.target.value)}
@@ -295,6 +296,7 @@ function QuestionPanel({
             id={scoreId}
             data-score
             inputMode="decimal"
+            enterKeyHint={index === exam.questionCount - 1 ? 'done' : 'next'}
             autoComplete="off"
             placeholder={t('exams.result.placeholder', { max })}
             aria-invalid={scoreError ? true : undefined}
@@ -575,6 +577,7 @@ export function ExamResultDialog({
       }}
       title={t('exams.result.title', { name: student?.fullName ?? '' })}
       className="sm:max-w-2xl"
+      fullScreenOnPhone
       description={t('exams.result.description', {
         count: exam.questionCount,
         formatted: formatNumber(exam.questionCount, language),
