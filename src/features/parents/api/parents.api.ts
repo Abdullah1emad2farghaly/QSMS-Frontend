@@ -5,26 +5,45 @@ import type {
   ParentChild,
   ParentListParams,
   ParentPasswordReset,
-  ParentRegistration,
   ParentSchoolLink,
   ParentWithChildrenCount,
-  RegisterParentRequest,
   UpdateParentAccountRequest,
 } from '../types/parent.types';
 
 const parentPath = (parentId: string) => `/parents/${encodeURIComponent(parentId)}`;
 const schoolParentsPath = (schoolId: string) => `/parents/schools/${encodeURIComponent(schoolId)}`;
 
+/** The query with `search` only when there is one (the API rejects unknown or empty noise). */
+const withSearch = (query: Record<string, string>, search: string) =>
+  search.trim() === '' ? query : { ...query, search: search.trim() };
+
 /**
  * Parents for the School Manager (Swagger tag "Parents"; every operation is
  * SCHOOL_MANAGER only and scoped by the API to schools the caller manages).
- * The school id sent is always the session's active school.
+ * The school id sent is always the session's active school. Since 0.88.0 there
+ * is no Parent registration: a Parent is found, linked or created by
+ * `POST /students` (the students feature).
  */
 export const parentsApi = {
-  /** `GET /parents/schools/{schoolId}`: Parents with an ACTIVE link to the school, each with `childrenCount` (no search in the API). */
+  /**
+   * `GET /parents/schools/{schoolId}`: Parents with an ACTIVE link to the
+   * school, each with `childrenCount`; `search` by name or part of the phone.
+   */
   list: (schoolId: string, params: ParentListParams) =>
     api.getPage<ParentWithChildrenCount>(schoolParentsPath(schoolId), {
-      params: { page: String(params.page), pageSize: String(params.pageSize), sort: params.sort },
+      params: withSearch(
+        { page: String(params.page), pageSize: String(params.pageSize), sort: params.sort },
+        params.search,
+      ),
+    }),
+
+  /**
+   * The school's Parents whose phone contains these digits (`search`, 0.86.0;
+   * 3 digits or more): to find the Parent of a phone typed in a form. One page.
+   */
+  findByPhone: (schoolId: string, digits: string) =>
+    api.getPage<ParentWithChildrenCount>(schoolParentsPath(schoolId), {
+      params: { page: '1', pageSize: '10', sort: '-createdAt', search: digits },
     }),
 
   /** Every Parent of the school, for choosing one (the API has no search: all pages, then filtered locally). */
@@ -37,10 +56,6 @@ export const parentsApi = {
 
   /** `GET /parents/{id}` */
   get: (parentId: string) => api.get<Parent>(parentPath(parentId)),
-
-  /** `POST /parents`: registers (or reuses by name) and links to the school. The password is never returned. */
-  register: (body: RegisterParentRequest) =>
-    api.post<ParentRegistration, RegisterParentRequest>('/parents', body),
 
   /** `PATCH /parents/{id}`: only the free-text locality; `null` clears it. */
   updateLocality: (parentId: string, villageName: string | null) =>

@@ -67,23 +67,6 @@ export interface ParentSchoolLink {
   isActive: boolean;
 }
 
-/** Answer of `POST /parents`. */
-export interface ParentRegistration {
-  parent: Parent;
-  link: ParentSchoolLink;
-  /** True when a NEW login account was created; false when an existing account was reused. */
-  accountCreated: boolean;
-}
-
-/** `POST /parents` body. */
-export interface RegisterParentRequest {
-  schoolId: string;
-  /** Exactly three parts. */
-  name: string;
-  phone: string;
-  villageName: string | null;
-}
-
 /** Sorts of `GET /parents/schools/{schoolId}` (the name lives on the account and cannot be sorted). */
 export type ParentSort = '-createdAt' | 'createdAt';
 export const PARENT_SORTS: readonly ParentSort[] = ['-createdAt', 'createdAt'];
@@ -92,6 +75,11 @@ export interface ParentListParams {
   page: number;
   pageSize: number;
   sort: ParentSort;
+  /**
+   * `search` (0.86.0): every word must appear in the name (Arabic letter forms
+   * treated as equal), or 3+ digits of the phone; empty means no search. The total counts the matches.
+   */
+  search: string;
 }
 
 /** Student statuses, as `GET /students/parents/{parentId}` returns them. */

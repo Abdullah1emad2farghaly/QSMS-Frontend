@@ -1,11 +1,11 @@
 import type { ColumnDef } from '@tanstack/react-table';
 import { FileUp, GraduationCap, Plus, RotateCw, SearchX, X } from 'lucide-react';
-import { useEffect, useMemo } from 'react';
+import { useCallback, useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 
 import { EmptyState } from '@/components/feedback';
-import { PageContainer, PageHeader } from '@/components/shared';
+import { ListSearchField, MAX_SEARCH_LENGTH, PageContainer, PageHeader } from '@/components/shared';
 import {
   Alert,
   Button,
@@ -43,8 +43,8 @@ const isStatus = (value: string): value is StudentStatus =>
 
 /**
  * Students of the active school in every status (`GET /students/schools/{schoolId}`),
- * filtered by status and sorted on the server; both live in the URL. The API
- * has no search, so none is offered.
+ * searched by name (`search`, 0.86.0), filtered by status and sorted on the
+ * server; all three live in the URL (`q`, `status`, `sort`).
  */
 export default function StudentsListPage() {
   const { t, i18n } = useTranslation('students');
@@ -54,6 +54,7 @@ export default function StudentsListPage() {
     defaultSort: '-createdAt',
   });
   const statusParam = get('status') ?? '';
+  const search = (get('q') ?? '').trim().slice(0, MAX_SEARCH_LENGTH);
   const params = useMemo<StudentListParams>(
     () => ({
       page,
@@ -62,10 +63,11 @@ export default function StudentsListPage() {
       statuses: STUDENT_STATUSES.filter((status) =>
         statusParam.split(',').filter(isStatus).includes(status),
       ),
+      search,
     }),
-    [page, sort, statusParam],
+    [page, sort, statusParam, search],
   );
-  const filtered = params.statuses.length > 0;
+  const filtered = params.statuses.length > 0 || search !== '';
   const students = useStudentList(params);
   const data = students.data;
 
@@ -86,6 +88,8 @@ export default function StudentsListPage() {
     update({
       extra: { status: STUDENT_STATUSES.filter((status) => statuses.includes(status)).join(',') },
     });
+  const setSearch = useCallback((next: string) => update({ extra: { q: next } }), [update]);
+  const clearFilters = () => update({ extra: { status: null, q: null } });
 
   const columns = useMemo<ColumnDef<StudentWithGroup, unknown>[]>(
     () => [
@@ -177,7 +181,14 @@ export default function StudentsListPage() {
 
       <div className="space-y-5">
         <div className="space-y-3">
-          <div className="grid gap-3 sm:grid-cols-2 lg:max-w-2xl">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(16rem,1.4fr)_1fr_1fr]">
+            <ListSearchField
+              value={search}
+              onSearch={setSearch}
+              label={t('list.filters.search')}
+              placeholder={t('list.filters.searchPlaceholder')}
+              className="sm:col-span-2 lg:col-span-1"
+            />
             <FormField label={t('list.filters.status')}>
               {(control) => (
                 <Combobox
@@ -207,7 +218,7 @@ export default function StudentsListPage() {
             </FormField>
           </div>
           {filtered ? (
-            <Button variant="ghost" size="sm" onClick={() => setStatuses([])}>
+            <Button variant="ghost" size="sm" onClick={clearFilters}>
               <X aria-hidden className="size-3.5" />
               {t('list.filters.clear')}
             </Button>
@@ -254,9 +265,13 @@ export default function StudentsListPage() {
                 <EmptyState
                   icon={SearchX}
                   title={t('list.noMatchTitle')}
-                  description={t('list.noMatchDescription')}
+                  description={
+                    search === ''
+                      ? t('list.noMatchDescription')
+                      : t('list.noMatchSearch', { search })
+                  }
                   action={
-                    <Button variant="secondary" size="sm" onClick={() => setStatuses([])}>
+                    <Button variant="secondary" size="sm" onClick={clearFilters}>
                       {t('list.filters.clear')}
                     </Button>
                   }

@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useParams } from 'react-router';
+import { Link, useLocation, useParams } from 'react-router';
 
 import {
   DetailRow,
@@ -34,7 +34,11 @@ import { StudentParentSection } from '../components/StudentParentSection';
 import { StudentStatusBadge } from '../components/StudentStatusBadge';
 import { StudentTransitionDialog } from '../components/StudentTransitionDialog';
 import { useStudent } from '../hooks/useStudents';
-import type { StudentTransition, StudentWithGroup } from '../types/student.types';
+import type {
+  RegistrationOutcome,
+  StudentTransition,
+  StudentWithGroup,
+} from '../types/student.types';
 import { canEditStudent, transitionsFor } from '../utils/student-display';
 import { isStudentUnavailable } from '../utils/student-errors';
 
@@ -45,14 +49,38 @@ const TRANSITION_VARIANT = {
   archive: 'danger-outline',
 } as const;
 
+/** What the registration answered about the Parent (0.88.0), carried once in the navigation state. */
+function registrationOutcome(state: unknown): RegistrationOutcome | null {
+  if (typeof state !== 'object' || state === null || !('registration' in state)) return null;
+  const { registration } = state;
+  if (typeof registration !== 'object' || registration === null) return null;
+  const created =
+    'parentAccountCreated' in registration && registration.parentAccountCreated === true;
+  const linked =
+    'parentLinkedToSchool' in registration && registration.parentLinkedToSchool === true;
+  return { parentAccountCreated: created, parentLinkedToSchool: linked };
+}
+
 function StudentDetails({ student }: { student: StudentWithGroup }) {
   const { t, i18n } = useTranslation('students');
   const language = i18n.resolvedLanguage ?? i18n.language;
   const [dialog, setDialog] = useState<StudentTransition | 'edit' | null>(null);
   const transitions = transitionsFor(student.status);
+  // A new account says how the Parent signs in; a Parent linked from another school says so.
+  const outcome = registrationOutcome(useLocation().state);
+  const notice = outcome?.parentAccountCreated
+    ? 'newAccount'
+    : outcome?.parentLinkedToSchool
+      ? 'linked'
+      : null;
 
   return (
     <PageContainer>
+      {notice ? (
+        <Alert tone="success" title={t(`register.outcome.${notice}.title`)} className="mb-6">
+          {t(`register.outcome.${notice}.body`)}
+        </Alert>
+      ) : null}
       <ProfileHeader
         name={student.fullName}
         role={t('profile.role')}

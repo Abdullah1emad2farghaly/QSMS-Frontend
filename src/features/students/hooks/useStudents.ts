@@ -138,9 +138,17 @@ export function useRegisterStudent() {
     mutationFn: (body: RegisterStudentRequest) => studentsApi.register(body),
     onSuccess: onChanged,
     onError: (error) => {
-      // The Parent may have been unlinked meanwhile: refresh the choices.
-      if (hasErrorCode(error, 'STUDENT_PARENT_NOT_LINKED_TO_SCHOOL')) {
-        void queryClient.invalidateQueries({ queryKey: parentKeys.everyone(schoolId) });
+      // The Parent of that phone changed meanwhile (unlinked, renamed, deactivated): look again.
+      if (
+        hasErrorCode(
+          error,
+          'STUDENT_PARENT_NOT_LINKED_TO_SCHOOL',
+          'PARENT_IDENTITY_CONFLICT',
+          'PARENT_ACCOUNT_INACTIVE',
+          'PARENT_CONCURRENT_MODIFICATION',
+        )
+      ) {
+        void queryClient.invalidateQueries({ queryKey: parentKeys.all(schoolId) });
       }
     },
   });

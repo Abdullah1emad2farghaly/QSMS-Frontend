@@ -2042,3 +2042,43 @@ Arabic); `tests/e2e/teacher-recitation.spec.ts` replaces `teacher-memorization.s
 **Not changed here.** Evaluations keep their own window (15 minutes of grace after the end, missing
 evaluations only), although Swagger 0.85.0 describes recording and modifying scores until 30 minutes after
 the end; that is left for a decision.
+
+## 56. API 0.86–0.88: searching people, and a parent registered with their child
+
+**Search (0.86.0).** The lists of the school's parents, teachers and students search on the server
+(`search`, at most 100 characters). Parents and teachers match a name or at least three digits of the
+phone; students match a name only, and a word may be matched in part. Every typed word must appear, the
+Arabic letter variants count as one, and the total counts the matches only. `ListSearchField`
+(`components/shared`) waits 350 ms after typing (Enter searches at once), offers "Clear the search", and
+keeps the text in the URL as `q`, which resets the page. The API receives `search` only when it is not
+empty. When nothing matches, the page says so and offers to clear the search (students: the filters).
+
+Not switched to server search: the pickers (teacher, student, parent) that load every page and filter on
+the device, `GET /teachers/organizations/{id}` (the reports picker), `/students/mine` and
+`/students/parents/{id}`.
+
+**Registering a student (0.88.0).** `POST /parents` is gone: a parent is created with their first child.
+`POST /students` takes the student's four-part name (the student's own name followed by the parent's
+three-part name), the National ID, the gender, the join date, `parentPhone` and, for a new parent only,
+`villageName`. The answer (`StudentRegistration`) says whether a parent account was created
+(`parentAccountCreated`; its first password is the phone's last four digits, changed at the first
+sign-in) and whether an existing parent was linked to this school (`parentLinkedToSchool`). The student's
+page shows that outcome once, from the navigation state.
+
+The form starts from the phone. `useParentByPhone` looks the number up among this school's parents with
+the search above (from 9 digits, after 400 ms; `samePhone` accepts a number typed without its country
+code or leading zero). A parent found here fills the parent's part. Otherwise the parent's three names and
+village are asked; the API decides whether the number belongs to a parent of another school of the
+organization (linked) or to nobody (created). The client does not count name parts, since a compound name
+such as «عبد الله» or «صلاح الدين» is one part: it joins the fields it asked for, and the API's refusal
+(`STUDENT_NAME_NOT_FOUR_PARTS`, `INVALID_PARENT_NAME`, the `PARENT_*` conflicts…) is shown under its field
+(`REGISTER_CODE_FIELDS`). Refusals that concern a parent refresh the school's parents.
+
+Removed: `RegisterParentPage`, `useRegisterParent`, `registerParentSchema`, `PARENT_NEW`. The former
+`/school/parents/new` redirects to `/school/students/new`; the parents list's action registers a student.
+`?parent=` (from a parent's page) fills that parent's phone.
+
+**Tests.** `students.test.tsx` (registration by phone: a parent of the school, a new parent with compound
+names, a parent linked from another school, `?parent=`, validation, refusals, the redirect; list search),
+`parents.test.tsx` and `teachers.test.tsx` (search, URL, no match), `phone-match.test.ts`, and
+`tests/e2e/people.spec.ts` (both lookup outcomes, without horizontal overflow).

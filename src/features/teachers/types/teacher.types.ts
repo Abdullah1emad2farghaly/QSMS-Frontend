@@ -81,6 +81,11 @@ export interface TeacherListParams {
   page: number;
   pageSize: number;
   sort: TeacherSort;
+  /**
+   * `search` (0.86.0): every word must appear in the name (Arabic letter forms
+   * treated as equal), or 3+ digits of the phone; empty means no search. The total counts the matches.
+   */
+  search: string;
 }
 
 /** Group statuses, as `GET /groups/teacher/{id}` returns them. */

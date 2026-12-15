@@ -5,6 +5,7 @@ import type {
   Student,
   StudentHistoryEntry,
   StudentListParams,
+  StudentRegistration,
   StudentTransition,
   StudentWithGroup,
   UpdateStudentRequest,
@@ -20,6 +21,7 @@ export function toStudentListQuery(params: StudentListParams): Record<string, st
     sort: params.sort,
   };
   if (params.statuses.length > 0) query['filter[status]'] = params.statuses.join(',');
+  if (params.search.trim() !== '') query.search = params.search.trim();
   return query;
 }
 
@@ -29,7 +31,7 @@ export function toStudentListQuery(params: StudentListParams): Record<string, st
  * sent is always the session's active school.
  */
 export const studentsApi = {
-  /** `GET /students/schools/{schoolId}`: every status unless filtered (no search in the API). */
+  /** `GET /students/schools/{schoolId}`: every status unless filtered; `search` by name (0.86.0). */
   list: (schoolId: string, params: StudentListParams) =>
     api.getPage<StudentWithGroup>(`/students/schools/${encodeURIComponent(schoolId)}`, {
       params: toStudentListQuery(params),
@@ -54,9 +56,13 @@ export const studentsApi = {
   /** `GET /students/{id}` */
   get: (studentId: string) => api.get<StudentWithGroup>(studentPath(studentId)),
 
-  /** `POST /students`: registers an ACTIVE student under a Parent linked to the school. */
+  /**
+   * `POST /students` (0.88.0): registers an ACTIVE student with the Parent's
+   * phone; the API finds the Parent by it (and links them to the school) or
+   * creates their account. All or nothing.
+   */
   register: (body: RegisterStudentRequest) =>
-    api.post<Student, RegisterStudentRequest>('/students', body),
+    api.post<StudentRegistration, RegisterStudentRequest>('/students', body),
 
   /**
    * `PATCH /students/{id}`: name, gender, join date and/or National ID (with a

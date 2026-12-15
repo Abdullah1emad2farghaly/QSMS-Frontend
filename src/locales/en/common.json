@@ -22,7 +22,8 @@
     "cancel": "Cancel",
     "retry": "Try again",
     "close": "Close",
-    "viewReport": "View report"
+    "viewReport": "View report",
+    "clearSearch": "Clear the search"
   },
   "form": {
     "optional": "Optional",
@@ -344,7 +345,9 @@
       "ATTENDANCE_SUBSTITUTE_CHECK_IN_NOT_NEEDED": "A substitute doesn't check in: the school manager's assignment is their attendance.",
       "EXAM_INVALID_ERROR_COUNTS": "Enter the hidden errors, clear errors and prompts of every question, as whole numbers from 0 to 1000.",
       "EXAM_RESULTS_ALREADY_APPROVED": "The results of this exam are already approved.",
-      "EXAM_RESULTS_NOT_COMPLETED": "The results can be approved only after the exam completes."
+      "EXAM_RESULTS_NOT_COMPLETED": "The results can be approved only after the exam completes.",
+      "STUDENT_NAME_NOT_FOUR_PARTS": "The full name must be exactly four names: the student's name, then the parent's three names (a compound name such as «عبد الله» counts as one).",
+      "STUDENT_DUPLICATE_CHILD_NAME": "This parent already has a child with this name."
     }
   },
   "feedback": {

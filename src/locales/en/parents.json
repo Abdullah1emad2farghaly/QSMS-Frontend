@@ -23,8 +23,8 @@
   },
   "list": {
     "title": "Parents",
-    "description": "Parents linked to the school you are working in.",
-    "add": "Register a parent",
+    "description": "Parents linked to the school you are working in. A parent is added when you register their child.",
+    "add": "Register a student",
     "caption": "Parents of the school",
     "count_one": "{{formatted}} parent",
     "count_other": "{{formatted}} parents",
@@ -41,34 +41,18 @@
     },
     "error": "The parents could not be loaded.",
     "emptyTitle": "No parents yet",
-    "emptyDescription": "Register a parent to start registering their children as students.",
+    "emptyDescription": "A parent is added here when you register their child as a student.",
     "noChildren": "None",
     "children_one": "{{formatted}} child",
-    "children_other": "{{formatted}} children"
-  },
-  "register": {
-    "crumb": "Register",
-    "title": "Register a parent",
-    "description": "The parent is linked to your school. Students are registered under a parent.",
-    "identityTitle": "Parent",
-    "nameHint": "Exactly three names: first name, father's name and grandfather's name.",
-    "phoneHint": "Used to sign in to QSMS.",
-    "addressTitle": "Address",
-    "addressDescription": "The area is your school's; only the village or locality is entered here.",
-    "schoolHasNoArea": "Your school has no area recorded, so parents cannot be registered through it yet. Ask your organization to set the school's address.",
-    "accountTitle": "About the parent's account",
-    "accountRules": "If this phone number has no account yet, one is created: they sign in with this phone number, the first password is its last four digits, and it must be changed at the first sign-in. If the phone number already has an account, that account is used only when its name is exactly the name you enter; its name, password and address are not changed.",
-    "submit": "Register parent",
-    "done": "{{name}} is registered.",
-    "outcome": {
-      "new-account": {
-        "title": "A new account was created",
-        "body": "The parent signs in with their phone number. The first password is the last four digits of that number, and they must change it at their first sign-in."
-      },
-      "existing-account": {
-        "title": "An existing account was linked",
-        "body": "This phone number already had an account with the same name. It is now linked to your school; its name, password and address were not changed."
-      }
+    "children_other": "{{formatted}} children",
+    "matching_one": "{{formatted}} matching parent",
+    "matching_other": "{{formatted}} matching parents",
+    "search": {
+      "label": "Search",
+      "placeholder": "Name or phone number",
+      "hint": "Every word of the name, or 3 digits or more of the phone.",
+      "noMatchTitle": "No parents match",
+      "noMatchDescription": "No parent of this school matches «{{search}}»."
     }
   },
   "details": {

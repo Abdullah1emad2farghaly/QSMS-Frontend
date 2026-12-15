@@ -6,14 +6,18 @@
     "ARCHIVED": "Archived"
   },
   "fields": {
-    "parent": "Parent",
     "ownName": "Student's first name",
     "familyNames": "Then the parent's names",
     "restOfName": "More names",
     "fullName": "Full name",
     "nationalId": "National ID",
     "joinDate": "Join date",
-    "gender": "Gender"
+    "gender": "Gender",
+    "parentPhone": "Parent's phone number",
+    "parentFirstName": "Parent's first name",
+    "parentFatherName": "Parent's father's name",
+    "parentGrandfatherName": "Parent's grandfather's name",
+    "villageName": "Village or locality"
   },
   "name": {
     "chooseParentFirst": "Choose the parent first",
@@ -21,13 +25,14 @@
     "preview": "Full name:"
   },
   "validation": {
-    "parentRequired": "Choose the parent.",
     "oneName": "Enter one name only; the parent's names follow it.",
     "nationalId": "Enter exactly 14 digits.",
     "joinDate": "Enter a real date.",
     "nameTooLong": "The full name is too long (200 characters at most).",
     "gender": "Choose male or female.",
-    "nationalIdReason": "Write why the National ID is being corrected."
+    "nationalIdReason": "Write why the National ID is being corrected.",
+    "parentPhoneIncomplete": "Enter the parent's full phone number.",
+    "parentPhoneChecking": "The number is still being checked. Try again in a moment."
   },
   "list": {
     "title": "Students",
@@ -42,7 +47,9 @@
       "status": "Status",
       "anyStatus": "Any status",
       "sort": "Sort by",
-      "clear": "Clear filters"
+      "clear": "Clear filters",
+      "search": "Search by name",
+      "searchPlaceholder": "Student name"
     },
     "sort": {
       "-createdAt": "Newest registrations first",
@@ -65,23 +72,44 @@
     "emptyDescription": "Register a student under a parent of this school.",
     "noMatchTitle": "No students match",
     "noMatchDescription": "No student has the chosen status.",
-    "import": "Import from Excel"
+    "import": "Import from Excel",
+    "noMatchSearch": "No student matches «{{search}}» with these filters."
   },
   "register": {
     "crumb": "Register",
     "title": "Register a student",
-    "description": "A student is registered under one parent of this school. That link is kept for good.",
+    "description": "A student is registered with their parent's phone number. The parent is found by it, or their account is created; the student stays under this parent for good.",
     "parentTitle": "Parent",
-    "parentDescription": "Only parents linked to this school are listed. The student's address is the parent's address.",
-    "noParents": "No parent is linked to this school yet. Register the parent first.",
-    "registerParent": "Register a parent",
-    "addressFromParent": "The student's address will be the parent's current address:",
-    "parentNameUnreadable": "This parent's name does not have two names to carry over, so the student's name cannot be built.",
+    "parentDescription": "Start with the parent's phone number.",
+    "phoneHint": "Any format: 010…, +20 10… or Arabic digits.",
+    "lookup": {
+      "searching": "Looking for this number among your school's parents…",
+      "found": "A parent of this school",
+      "foundDetail": "The student takes this parent's name and address.",
+      "notFound": "No parent of this school has this number. Enter the parent's three names exactly as on their ID.",
+      "unknown": "The number could not be checked right now. Enter the parent's three names; the parent is found when you register.",
+      "accountRules": "If the number belongs to a parent in another school of your organization, the names must match their account and they are linked to this school. Otherwise a new account is created: they sign in with this phone number, their first password is its last four digits, and they must change it at their first sign-in."
+    },
+    "villageHint": "Only for a new parent. The rest of the address is your school's area.",
     "identityTitle": "Student",
+    "ownNameHint": "The student's own name. A compound name such as «عبد الله» counts as one name.",
+    "nameRule": "The full name is the student's name followed by the parent's three names.",
+    "preview": "Full name:",
     "nationalIdHint": "14 digits. Each National ID can be registered only once in QSMS.",
     "joinDateHint": "Leave empty to use today's date (Cairo time).",
     "submit": "Register student",
-    "done": "{{name}} is registered."
+    "done": "{{name}} is registered.",
+    "outcome": {
+      "newAccount": {
+        "title": "A new account was created for the parent",
+        "body": "The parent signs in with their phone number. Their first password is the last four digits of that number, and they must change it at their first sign-in."
+      },
+      "linked": {
+        "title": "The parent was linked to this school",
+        "body": "This parent already had an account in your organization. It is now linked to this school; its name, password and address were not changed."
+      }
+    },
+    "ownNameLabel": "Student's name"
   },
   "details": {
     "crumb": "Student",

@@ -1,7 +1,7 @@
 import { CalendarDays, Info, KeyRound, Pencil, Phone, RotateCw, Unlink } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useLocation, useParams } from 'react-router';
+import { useParams } from 'react-router';
 
 import {
   CallLink,
@@ -34,18 +34,9 @@ import {
 import type { Parent } from '../types/parent.types';
 import { ACCOUNT_CODE_FIELDS, isParentUnavailable } from '../utils/parent-errors';
 
-/** What the registration answered (`accountCreated`), carried once in the navigation state. */
-function registrationOutcome(state: unknown): 'new-account' | 'existing-account' | null {
-  if (typeof state !== 'object' || state === null || !('registered' in state)) return null;
-  const { registered } = state;
-  return registered === 'new-account' || registered === 'existing-account' ? registered : null;
-}
-
 function ParentDetails({ parent }: { parent: Parent }) {
   const { t, i18n } = useTranslation('parents');
   const language = i18n.resolvedLanguage ?? i18n.language;
-  const location = useLocation();
-  const outcome = registrationOutcome(location.state);
   const [dialog, setDialog] = useState<'account' | 'password' | 'locality' | 'unlink' | null>(null);
   const updateAccount = useUpdateParentAccount(parent.id);
   const reset = useResetParentPassword(parent.id);
@@ -56,12 +47,6 @@ function ParentDetails({ parent }: { parent: Parent }) {
 
   return (
     <PageContainer>
-      {outcome ? (
-        <Alert tone="success" title={t(`register.outcome.${outcome}.title`)} className="mb-6">
-          {t(`register.outcome.${outcome}.body`)}
-        </Alert>
-      ) : null}
-
       <ProfileHeader
         name={parent.name}
         role={t('profile.role')}

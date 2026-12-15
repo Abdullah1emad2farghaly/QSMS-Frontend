@@ -20,10 +20,15 @@ const teacherPath = (teacherId: string) => `/teachers/${encodeURIComponent(teach
  * manages). The school id sent is always the session's active school.
  */
 export const teachersApi = {
-  /** `GET /teachers/schools/{schoolId}`: Teachers with an ACTIVE link, each with `groupsCount` (no search in the API). */
+  /** `GET /teachers/schools/{schoolId}`: Teachers with an ACTIVE link, each with `groupsCount`; `search` by name or part of the phone (0.86.0). */
   list: (schoolId: string, params: TeacherListParams) =>
     api.getPage<SchoolTeacher>(`/teachers/schools/${encodeURIComponent(schoolId)}`, {
-      params: { page: String(params.page), pageSize: String(params.pageSize), sort: params.sort },
+      params: {
+        page: String(params.page),
+        pageSize: String(params.pageSize),
+        sort: params.sort,
+        ...(params.search.trim() === '' ? {} : { search: params.search.trim() }),
+      },
     }),
 
   /** Every Teacher of the school, for choosing one (the API has no search: all pages, then filtered locally). */

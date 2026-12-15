@@ -1,4 +1,4 @@
-import type { RouteObject } from 'react-router';
+import { Navigate, type RouteObject } from 'react-router';
 
 import { lazyRoute } from '@/lib/router';
 
@@ -13,11 +13,8 @@ export const routes: RouteObject[] = [
     handle: { crumb: 'shell:nav.parents' },
     children: [
       { index: true, lazy: lazyRoute(() => import('./pages/ParentsListPage')) },
-      {
-        path: 'new',
-        handle: { crumb: 'parents:register.crumb' },
-        lazy: lazyRoute(() => import('./pages/RegisterParentPage')),
-      },
+      // 0.88.0: a Parent is registered with their child; the former page opens the student registration.
+      { path: 'new', element: <Navigate to="/school/students/new" replace /> },
       {
         path: ':parentId',
         handle: { crumb: 'parents:details.crumb' },

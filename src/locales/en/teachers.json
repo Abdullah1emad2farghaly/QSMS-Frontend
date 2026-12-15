@@ -26,7 +26,16 @@
     "noGroups": "No groups",
     "error": "The teachers could not be loaded.",
     "emptyTitle": "No teachers yet",
-    "emptyDescription": "Register the teachers of your school here."
+    "emptyDescription": "Register the teachers of your school here.",
+    "matching_one": "{{formatted}} matching teacher",
+    "matching_other": "{{formatted}} matching teachers",
+    "search": {
+      "label": "Search",
+      "placeholder": "Name or phone number",
+      "hint": "Every word of the name, or 3 digits or more of the phone.",
+      "noMatchTitle": "No teachers match",
+      "noMatchDescription": "No teacher of this school matches «{{search}}»."
+    }
   },
   "register": {
     "crumb": "Register",

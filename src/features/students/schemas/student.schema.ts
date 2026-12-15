@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { nameParts, toAsciiDigits } from '@/features/auth';
+import { nameParts, phoneSchema, toAsciiDigits } from '@/features/auth';
 import { isCalendarDate } from '@/lib/utils/format-date';
 
 import {
@@ -36,14 +36,27 @@ const genderSchema = z
   .refine(isGender, 'students:validation.gender')
   .transform((value): StudentGender => (value === 'FEMALE' ? 'FEMALE' : 'MALE'));
 
+/** One name of the registration (a compound name such as «عبد الله» is ONE name: the API counts the parts). */
+const registrationNameSchema = z
+  .string()
+  .trim()
+  .max(100, 'common:validation.tooLong')
+  .transform((value) => nameParts(value).join(' '));
+
 /**
- * `POST /students`: the Parent, the name, the National ID, the gender (0.80.0)
- * and an optional join date (empty = today, Cairo).
+ * `POST /students` (0.88.0): the Parent's phone (the API finds, links or
+ * creates the Parent by it); the Parent's three names and village when the
+ * Parent is not in this school yet (checked on submit: they are not needed
+ * for a Parent of the school); the student's own name, the National ID, the
+ * gender and an optional join date (empty = today, Cairo).
  */
 export const registerStudentSchema = z.object({
-  parentId: z.string().min(1, 'students:validation.parentRequired'),
-  ownName: ownNameSchema,
-  restOfName: restOfNameSchema,
+  parentPhone: phoneSchema,
+  parentFirstName: registrationNameSchema,
+  parentFatherName: registrationNameSchema,
+  parentGrandfatherName: registrationNameSchema,
+  villageName: z.string().trim().max(200, 'common:validation.tooLong'),
+  ownName: registrationNameSchema.refine((value) => value !== '', 'common:validation.required'),
   nationalId: nationalIdSchema,
   gender: genderSchema,
   joinDate: z

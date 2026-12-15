@@ -1,11 +1,11 @@
 import type { ColumnDef } from '@tanstack/react-table';
-import { Plus, RotateCw, UsersRound } from 'lucide-react';
-import { useEffect, useMemo } from 'react';
+import { Plus, RotateCw, SearchX, UsersRound } from 'lucide-react';
+import { useCallback, useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 
 import { EmptyState } from '@/components/feedback';
-import { PageContainer, PageHeader } from '@/components/shared';
+import { ListSearchField, MAX_SEARCH_LENGTH, PageContainer, PageHeader } from '@/components/shared';
 import {
   Alert,
   Button,
@@ -33,17 +33,22 @@ const cellClass = (className: string): DataTableColumnMeta => ({ className });
 
 /**
  * Parents with an ACTIVE link to the active school (`GET /parents/schools/{schoolId}`).
- * The API pages and sorts by registration date only (the name lives on the
- * account and has no search), so that is all the list offers.
+ * The API searches by name or part of the phone (`search`, 0.86.0) and sorts
+ * by registration date only; both live in the URL (`q`, `sort`).
  */
 export default function ParentsListPage() {
   const { t, i18n } = useTranslation('parents');
   const language = i18n.resolvedLanguage ?? i18n.language;
-  const { page, sort, update } = useListSearchParams<ParentSort>({
+  const { page, sort, get, update } = useListSearchParams<ParentSort>({
     sorts: PARENT_SORTS,
     defaultSort: '-createdAt',
   });
-  const params = useMemo(() => ({ page, pageSize: PARENT_PAGE_SIZE, sort }), [page, sort]);
+  const search = (get('q') ?? '').trim().slice(0, MAX_SEARCH_LENGTH);
+  const params = useMemo(
+    () => ({ page, pageSize: PARENT_PAGE_SIZE, sort, search }),
+    [page, sort, search],
+  );
+  const setSearch = useCallback((next: string) => update({ extra: { q: next } }), [update]);
   const parents = useParentList(params);
   const data = parents.data;
 
@@ -116,7 +121,8 @@ export default function ParentsListPage() {
   );
 
   const registerLink = (
-    <Link to={SCHOOL_AREA_ROUTES.PARENT_NEW} className={linkButtonClassName}>
+    // 0.88.0: a Parent is added by registering their child (`POST /students`).
+    <Link to={SCHOOL_AREA_ROUTES.STUDENT_NEW} className={linkButtonClassName}>
       <Plus aria-hidden className="size-4" />
       {t('list.add')}
     </Link>
@@ -132,13 +138,15 @@ export default function ParentsListPage() {
       />
 
       <div className="space-y-5">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-          <p className="text-sm text-muted-foreground" aria-live="polite">
-            {total === undefined
-              ? null
-              : t('list.count', { count: total, formatted: formatNumber(total, language) })}
-          </p>
-          <FormField label={t('list.sortLabel')} className="sm:w-60">
+        <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_15rem] sm:items-start">
+          <ListSearchField
+            value={search}
+            onSearch={setSearch}
+            label={t('list.search.label')}
+            hint={t('list.search.hint')}
+            placeholder={t('list.search.placeholder')}
+          />
+          <FormField label={t('list.sortLabel')}>
             {(control) => (
               <Combobox
                 {...control}
@@ -153,6 +161,14 @@ export default function ParentsListPage() {
             )}
           </FormField>
         </div>
+
+        <p className="text-sm text-muted-foreground" aria-live="polite">
+          {total === undefined
+            ? null
+            : search === ''
+              ? t('list.count', { count: total, formatted: formatNumber(total, language) })
+              : t('list.matching', { count: total, formatted: formatNumber(total, language) })}
+        </p>
 
         {parents.isError && !data ? (
           <Alert
@@ -182,12 +198,25 @@ export default function ParentsListPage() {
             loading={parents.isPending}
             className={parents.isPlaceholderData ? 'opacity-60 transition-opacity' : undefined}
             empty={
-              <EmptyState
-                icon={UsersRound}
-                title={t('list.emptyTitle')}
-                description={t('list.emptyDescription')}
-                action={registerLink}
-              />
+              search !== '' ? (
+                <EmptyState
+                  icon={SearchX}
+                  title={t('list.search.noMatchTitle')}
+                  description={t('list.search.noMatchDescription', { search })}
+                  action={
+                    <Button variant="secondary" size="sm" onClick={() => setSearch('')}>
+                      {t('actions.clearSearch', { ns: 'common' })}
+                    </Button>
+                  }
+                />
+              ) : (
+                <EmptyState
+                  icon={UsersRound}
+                  title={t('list.emptyTitle')}
+                  description={t('list.emptyDescription')}
+                  action={registerLink}
+                />
+              )
             }
           />
         )}

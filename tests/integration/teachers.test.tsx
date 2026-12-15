@@ -85,6 +85,31 @@ describe('teachers list', () => {
     expect(screen.queryByRole('button', { name: /group/i })).not.toBeInTheDocument();
   });
 
+  it('searches by name or phone on the server', async () => {
+    const user = userEvent.setup();
+    storeSession();
+    const api = mockApi({
+      ...PEOPLE_BASE,
+      'POST /auth/refresh': ok(schoolManagerTokens()),
+      'GET /teachers/schools/school-1': (request) =>
+        (request.params as Record<string, string>).search === 'Mona'
+          ? page([MONA], 1)
+          : page([KHALED, MONA]),
+    });
+    const router = renderApp('/school/teachers');
+    expect(await screen.findByText('2 teachers')).toBeInTheDocument();
+
+    await user.type(screen.getByRole('searchbox', { name: 'Search' }), 'Mona');
+    expect(await screen.findByText('1 matching teacher')).toBeInTheDocument();
+    expect(api.callsTo('GET /teachers/schools/school-1').at(-1)?.params).toEqual({
+      page: '1',
+      pageSize: '20',
+      sort: '-createdAt',
+      search: 'Mona',
+    });
+    expect(router.state.location.search).toBe('?q=Mona');
+  });
+
   it('invites to register the first teacher', async () => {
     storeSession();
     mockApi({

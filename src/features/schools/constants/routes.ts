@@ -17,7 +17,6 @@ export const SCHOOL_AREA_ROUTES = {
   /** Registration with the parent already chosen (from the parent's page). */
   studentNewForParent: (parentId: string) => `/school/students/new?parent=${segment(parentId)}`,
   PARENTS: '/school/parents',
-  PARENT_NEW: '/school/parents/new',
   parent: (parentId: string) => `/school/parents/${segment(parentId)}`,
   GROUPS: '/school/groups',
   GROUP_NEW: '/school/groups/new',

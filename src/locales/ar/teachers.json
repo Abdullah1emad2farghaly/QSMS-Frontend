@@ -34,7 +34,20 @@
     "noGroups": "لا توجد مجموعات",
     "error": "تعذّر تحميل المعلمين.",
     "emptyTitle": "لا يوجد معلمون بعد",
-    "emptyDescription": "سجّل معلمي مدرستك هنا."
+    "emptyDescription": "سجّل معلمي مدرستك هنا.",
+    "matching_zero": "لا يوجد معلمون مطابقون",
+    "matching_one": "معلم واحد مطابق",
+    "matching_two": "معلمان مطابقان",
+    "matching_few": "{{formatted}} معلمين مطابقين",
+    "matching_many": "{{formatted}} معلمًا مطابقًا",
+    "matching_other": "{{formatted}} معلم مطابق",
+    "search": {
+      "label": "بحث",
+      "placeholder": "الاسم أو رقم الهاتف",
+      "hint": "كل كلمات الاسم، أو 3 أرقام أو أكثر من الهاتف.",
+      "noMatchTitle": "لا يوجد معلمون مطابقون",
+      "noMatchDescription": "لا يوجد معلم في هذه المدرسة يطابق «{{search}}»."
+    }
   },
   "register": {
     "crumb": "تسجيل",

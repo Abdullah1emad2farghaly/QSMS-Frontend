@@ -80,13 +80,37 @@ export interface StudentHistoryEntry {
 /** `POST /students` body. */
 export interface RegisterStudentRequest {
   schoolId: string;
-  parentId: string;
+  /**
+   * EXACTLY four parts: the student's name, then the Parent's three-part name
+   * (a compound name such as «عبد الله» is one part; the API counts them).
+   */
   fullName: string;
   nationalId: string;
   gender: StudentGender;
   /** `YYYY-MM-DD`; null lets the API use today (Africa/Cairo). */
   joinDate: string | null;
+  /** The Parent's phone, any accepted format: the API finds, links or creates the Parent by it. */
+  parentPhone: string;
+  /** The village / locality of a NEW Parent (ignored by the API for an existing one). */
+  villageName?: string | null;
 }
+
+/**
+ * `StudentRegistration` (answer of `POST /students`, 0.88.0): the Student,
+ * and what happened to the Parent.
+ */
+export interface StudentRegistration extends Student {
+  /** A NEW login account was created for the Parent (first password: the phone's last four digits, changed at the first sign-in). */
+  parentAccountCreated: boolean;
+  /** The Parent was linked to this school by this registration (a new Parent, or one of another school of the organization). */
+  parentLinkedToSchool: boolean;
+}
+
+/** What a registration answered about the Parent, carried once to the student's page (navigation state). */
+export type RegistrationOutcome = Pick<
+  StudentRegistration,
+  'parentAccountCreated' | 'parentLinkedToSchool'
+>;
 
 /**
  * `PATCH /students/{id}` body (ACTIVE or INACTIVE students only): at least one
@@ -106,7 +130,12 @@ export type StudentTransition = 'deactivate' | 'reactivate' | 'archive';
 
 /** Sorts of `GET /students/schools/{schoolId}`. */
 export type StudentSort =
-  '-createdAt' | 'createdAt' | 'fullName' | '-fullName' | 'joinDate' | '-joinDate';
+  | '-createdAt'
+  | 'createdAt'
+  | 'fullName'
+  | '-fullName'
+  | 'joinDate'
+  | '-joinDate';
 export const STUDENT_SORTS: readonly StudentSort[] = [
   '-createdAt',
   'createdAt',
@@ -122,6 +151,11 @@ export interface StudentListParams {
   sort: StudentSort;
   /** `filter[status]`; empty means every status. */
   statuses: StudentStatus[];
+  /**
+   * `search` (0.86.0): every word must appear in the name (Arabic letter forms
+   * treated as equal) (part of a word is enough); empty means no search. The total counts the matches.
+   */
+  search: string;
 }
 
 /** The API refuses a name longer than this (`INVALID_STUDENT_NAME`). */

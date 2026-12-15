@@ -4,6 +4,7 @@ export { DangerZone } from './DangerZone';
 export { DateTile } from './DateTile';
 export { DetailRow, DetailSection } from './DetailSection';
 export { GeometricPattern } from './GeometricPattern';
+export { ListSearchField, MAX_SEARCH_LENGTH } from './ListSearchField';
 export { PageContainer, PageHeader } from './Page';
 export { PreferenceControls } from './PreferenceControls';
 export { QsmsMark, QsmsWordmark } from './QsmsLogo';
