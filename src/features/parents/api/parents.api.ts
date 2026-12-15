@@ -37,15 +37,6 @@ export const parentsApi = {
       ),
     }),
 
-  /**
-   * The school's Parents whose phone contains these digits (`search`, 0.86.0;
-   * 3 digits or more): to find the Parent of a phone typed in a form. One page.
-   */
-  findByPhone: (schoolId: string, digits: string) =>
-    api.getPage<ParentWithChildrenCount>(schoolParentsPath(schoolId), {
-      params: { page: '1', pageSize: '10', sort: '-createdAt', search: digits },
-    }),
-
   /** Every Parent of the school, for choosing one (the API has no search: all pages, then filtered locally). */
   all: (schoolId: string) =>
     fetchAllPages((page) =>

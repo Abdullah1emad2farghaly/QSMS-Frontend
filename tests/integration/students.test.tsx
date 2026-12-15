@@ -171,17 +171,7 @@ describe('students list', () => {
   });
 });
 
-describe('student registration (0.88.0: with the parent’s phone)', () => {
-  /**
-   * `GET /parents/schools/school-1?search=<digits>`: the school's Parents whose
-   * phone contains the digits (the API's own search; here, a plain match).
-   */
-  const parentsByPhone =
-    (...parents: ReturnType<typeof parent>[]) =>
-    (request: FakeRequest) => {
-      const search = String((request.params as Record<string, string>).search ?? '');
-      return page(parents.filter((candidate) => candidate.phone.includes(search)));
-    };
+describe('student registration (0.88.0: the request body, field for field)', () => {
   const registration = (overrides: Record<string, unknown> = {}) =>
     created({
       ...student({ id: 'student-9' }),
@@ -194,84 +184,76 @@ describe('student registration (0.88.0: with the parent’s phone)', () => {
     'GET /students/student-9/history': ok([]),
     'GET /parents/parent-1': ok(AHMED),
   };
+  const FULL_NAME = "Student's full name";
 
-  it('finds a parent of this school by the phone and registers the student under their name', async () => {
+  /** Fills the required fields: the full name, the National ID, the gender and the phone. */
+  async function fillRequired(
+    user: ReturnType<typeof userEvent.setup>,
+    values: { fullName?: string; nationalId?: string; phone?: string } = {},
+  ) {
+    await user.type(
+      await screen.findByLabelText(FULL_NAME),
+      values.fullName ?? 'Omar Ahmed Mohamed Ali',
+    );
+    await user.type(screen.getByLabelText('National ID'), values.nationalId ?? '30001010123456');
+    await user.click(screen.getByRole('radio', { name: 'Male' }));
+    await user.type(screen.getByLabelText("Parent's phone number"), values.phone ?? '01001234567');
+  }
+
+  it('sends exactly the fields of the request, and asks nothing the API does not take', async () => {
     const user = userEvent.setup();
     storeSession();
     const api = mockApi({
       ...PEOPLE_BASE,
       ...AFTER,
       'POST /auth/refresh': ok(schoolManagerTokens()),
-      'GET /parents/schools/school-1': parentsByPhone(AHMED, SAMIA),
-      'POST /students': (request) =>
-        registration({ fullName: (request.body as { fullName: string }).fullName }),
+      'POST /students': registration(),
     });
     const router = renderApp('/school/students/new');
 
-    await user.type(await screen.findByLabelText("Parent's phone number"), '01001234567');
-    // Looked up among this school's Parents by the digits typed (0.86.0 search).
-    expect(await screen.findByText('A parent of this school')).toBeInTheDocument();
-    expect(screen.getByText('Ahmed Mohamed Ali')).toBeInTheDocument();
-    expect(screen.getByText('Qalyubia › Qalyub')).toBeInTheDocument();
-    expect(api.callsTo('GET /parents/schools/school-1').at(-1)?.params).toMatchObject({
-      search: '1001234567',
+    // The compound names stay whole (the API counts the parts); extra spaces are tidied.
+    await fillRequired(user, {
+      fullName: '  عمر  عبد الله صلاح  الدين محمد ',
+      nationalId: '٣٠٠٠١٠١٠١٢٣٤٥٦',
     });
-    // Nothing more to ask about a Parent of the school.
-    expect(screen.queryByLabelText("Parent's first name")).not.toBeInTheDocument();
-
-    await user.type(screen.getByLabelText("Student's name"), 'Omar');
-    expect(screen.getByText('Omar Ahmed Mohamed Ali')).toBeInTheDocument();
-    await user.type(screen.getByLabelText('National ID'), '٣٠٠٠١٠١٠١٢٣٤٥٦');
-    await user.click(screen.getByRole('radio', { name: 'Male' }));
-    await user.click(screen.getByRole('button', { name: 'Register student' }));
-
-    await waitFor(() => expect(router.state.location.pathname).toBe('/school/students/student-9'));
-    expect(api.callsTo('POST /students')[0]?.body).toEqual({
-      schoolId: 'school-1',
-      fullName: 'Omar Ahmed Mohamed Ali',
-      nationalId: '30001010123456',
-      gender: 'MALE',
-      joinDate: null,
-      parentPhone: '01001234567',
-    });
-    // An existing Parent of the school: nothing to announce.
-    expect(screen.queryByText(/account was created/)).not.toBeInTheDocument();
-  });
-
-  it('asks for a new parent’s three names and village, keeps a compound name whole, and says how they sign in', async () => {
-    const user = userEvent.setup();
-    storeSession();
-    const api = mockApi({
-      ...PEOPLE_BASE,
-      ...AFTER,
-      'POST /auth/refresh': ok(schoolManagerTokens()),
-      'GET /parents/schools/school-1': parentsByPhone(AHMED),
-      'POST /students': registration({ parentAccountCreated: true, parentLinkedToSchool: true }),
-    });
-    const router = renderApp('/school/students/new');
-
-    await user.type(await screen.findByLabelText("Parent's phone number"), '01112223334');
-    expect(
-      await screen.findByText(
-        "No parent of this school has this number. Enter the parent's three names exactly as on their ID.",
-      ),
-    ).toBeInTheDocument();
-    await user.type(screen.getByLabelText("Parent's first name"), 'عبد الله');
-    await user.type(screen.getByLabelText("Parent's father's name"), 'صلاح  الدين');
-    await user.type(screen.getByLabelText("Parent's grandfather's name"), 'محمد');
-    await user.type(screen.getByLabelText(/Village or locality/), 'Barmasha');
-    await user.type(screen.getByLabelText("Student's name"), 'عمر');
-    // The API counts a compound name as one part: the form does not split it.
-    expect(screen.getByText('عمر عبد الله صلاح الدين محمد')).toBeInTheDocument();
-    await user.type(screen.getByLabelText('National ID'), '30001010123456');
-    await user.click(screen.getByRole('radio', { name: 'Male' }));
-    await user.type(screen.getByLabelText(/Join date/), '2026-10-20');
+    expect(screen.queryByLabelText(/Parent's first name/)).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Register student' }));
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/school/students/student-9'));
     expect(api.callsTo('POST /students')[0]?.body).toEqual({
       schoolId: 'school-1',
       fullName: 'عمر عبد الله صلاح الدين محمد',
+      nationalId: '30001010123456',
+      gender: 'MALE',
+      joinDate: null,
+      parentPhone: '01001234567',
+    });
+    // No lookup of the Parent: the API finds, links or creates them by the phone.
+    expect(api.callsTo('GET /parents/schools/school-1')).toHaveLength(0);
+    // An existing Parent of the school: nothing to announce.
+    expect(screen.queryByText(/account was created/)).not.toBeInTheDocument();
+  });
+
+  it('sends the join date and the village when given, and says how a new parent signs in', async () => {
+    const user = userEvent.setup();
+    storeSession();
+    const api = mockApi({
+      ...PEOPLE_BASE,
+      ...AFTER,
+      'POST /auth/refresh': ok(schoolManagerTokens()),
+      'POST /students': registration({ parentAccountCreated: true, parentLinkedToSchool: true }),
+    });
+    const router = renderApp('/school/students/new');
+
+    await fillRequired(user, { phone: '01112223334' });
+    await user.type(screen.getByLabelText(/Join date/), '2026-10-20');
+    await user.type(screen.getByLabelText(/Village or locality/), 'Barmasha');
+    await user.click(screen.getByRole('button', { name: 'Register student' }));
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/school/students/student-9'));
+    expect(api.callsTo('POST /students')[0]?.body).toEqual({
+      schoolId: 'school-1',
+      fullName: 'Omar Ahmed Mohamed Ali',
       nationalId: '30001010123456',
       gender: 'MALE',
       joinDate: '2026-10-20',
@@ -289,18 +271,11 @@ describe('student registration (0.88.0: with the parent’s phone)', () => {
       ...PEOPLE_BASE,
       ...AFTER,
       'POST /auth/refresh': ok(schoolManagerTokens()),
-      'GET /parents/schools/school-1': page([]),
       'POST /students': registration({ parentLinkedToSchool: true }),
     });
     renderApp('/school/students/new');
 
-    await user.type(await screen.findByLabelText("Parent's phone number"), '01001234567');
-    await user.type(await screen.findByLabelText("Parent's first name"), 'Ahmed');
-    await user.type(screen.getByLabelText("Parent's father's name"), 'Mohamed');
-    await user.type(screen.getByLabelText("Parent's grandfather's name"), 'Ali');
-    await user.type(screen.getByLabelText("Student's name"), 'Omar');
-    await user.type(screen.getByLabelText('National ID'), '30001010123456');
-    await user.click(screen.getByRole('radio', { name: 'Male' }));
+    await fillRequired(user);
     await user.click(screen.getByRole('button', { name: 'Register student' }));
 
     expect(await screen.findByText('The parent was linked to this school')).toBeInTheDocument();
@@ -312,49 +287,33 @@ describe('student registration (0.88.0: with the parent’s phone)', () => {
       ...PEOPLE_BASE,
       'POST /auth/refresh': ok(schoolManagerTokens()),
       'GET /parents/parent-2': ok(SAMIA),
-      'GET /parents/schools/school-1': parentsByPhone(AHMED, SAMIA),
     });
     renderApp('/school/students/new?parent=parent-2');
 
-    expect(await screen.findByLabelText("Parent's phone number")).toHaveValue('+201009876543');
-    expect(await screen.findByText('Samia Hassan Omar')).toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.getByLabelText("Parent's phone number")).toHaveValue('+201009876543'),
+    );
   });
 
-  it('checks the phone, the names and the National ID before calling the API', async () => {
+  it('checks the required fields and the National ID before calling the API', async () => {
     const user = userEvent.setup();
     storeSession();
     const api = mockApi({
       ...PEOPLE_BASE,
       'POST /auth/refresh': ok(schoolManagerTokens()),
-      'GET /parents/schools/school-1': page([]),
     });
     renderApp('/school/students/new');
 
     await user.click(await screen.findByRole('button', { name: 'Register student' }));
-    // The phone, the student's name and the National ID.
+    // The full name, the National ID and the phone.
     expect(await screen.findAllByText('This field is required.')).toHaveLength(3);
     // The gender is required and never preselected.
     expect(screen.getByText('Choose male or female.')).toBeInTheDocument();
     expect(screen.getByRole('radio', { name: 'Male' })).not.toBeChecked();
 
-    // A phone, but too few digits to find the Parent by it.
-    await user.type(screen.getByLabelText("Parent's phone number"), '0100123');
-    await user.type(screen.getByLabelText("Student's name"), 'Omar');
-    await user.type(screen.getByLabelText('National ID'), '3000101012345');
-    await user.click(screen.getByRole('radio', { name: 'Male' }));
+    await fillRequired(user, { nationalId: '3000101012345' });
     await user.click(screen.getByRole('button', { name: 'Register student' }));
     expect(await screen.findByText('Enter exactly 14 digits.')).toBeInTheDocument();
-
-    await user.clear(screen.getByLabelText('National ID'));
-    await user.type(screen.getByLabelText('National ID'), '30001010123456');
-    await user.click(screen.getByRole('button', { name: 'Register student' }));
-    expect(await screen.findByText("Enter the parent's full phone number.")).toBeInTheDocument();
-
-    // A new Parent: their three names are required.
-    await user.type(screen.getByLabelText("Parent's phone number"), '4567');
-    await screen.findByLabelText("Parent's first name");
-    await user.click(screen.getByRole('button', { name: 'Register student' }));
-    expect(await screen.findAllByText('This field is required.')).toHaveLength(3);
     expect(api.callsTo('POST /students')).toHaveLength(0);
   });
 
@@ -368,20 +327,21 @@ describe('student registration (0.88.0: with the parent’s phone)', () => {
     [
       409,
       'STUDENT_DUPLICATE_CHILD_NAME',
-      "Student's name",
+      FULL_NAME,
       'This parent already has a child with this name.',
     ],
-    [
-      400,
-      'STUDENT_NAME_NOT_FOUR_PARTS',
-      "Student's name",
-      'The full name must be exactly four names',
-    ],
+    [400, 'STUDENT_NAME_NOT_FOUR_PARTS', FULL_NAME, 'The full name must be exactly four names'],
     [
       409,
       'PARENT_IDENTITY_CONFLICT',
-      "Parent's phone number",
+      FULL_NAME,
       'This phone number belongs to an account with a different name.',
+    ],
+    [
+      409,
+      'PARENT_ORGANIZATION_CONFLICT',
+      "Parent's phone number",
+      'This phone number belongs to a parent of another organization.',
     ],
   ])('puts %s %s on its field', async (status, code, label, message) => {
     const user = userEvent.setup();
@@ -389,16 +349,11 @@ describe('student registration (0.88.0: with the parent’s phone)', () => {
     const api = mockApi({
       ...PEOPLE_BASE,
       'POST /auth/refresh': ok(schoolManagerTokens()),
-      'GET /parents/schools/school-1': parentsByPhone(AHMED),
       'POST /students': apiError(status, code),
     });
     renderApp('/school/students/new');
 
-    await user.type(await screen.findByLabelText("Parent's phone number"), '01001234567');
-    await screen.findByText('A parent of this school');
-    await user.type(screen.getByLabelText("Student's name"), 'Omar');
-    await user.type(screen.getByLabelText('National ID'), '30001010123456');
-    await user.click(screen.getByRole('radio', { name: 'Male' }));
+    await fillRequired(user);
     await user.click(screen.getByRole('button', { name: 'Register student' }));
 
     await waitFor(() =>
@@ -414,7 +369,6 @@ describe('student registration (0.88.0: with the parent’s phone)', () => {
     mockApi({
       ...PEOPLE_BASE,
       'POST /auth/refresh': ok(schoolManagerTokens()),
-      'GET /parents/schools/school-1': page([]),
     });
     const router = renderApp('/school/parents/new');
     await waitFor(() => expect(router.state.location.pathname).toBe('/school/students/new'));

@@ -2065,23 +2065,23 @@ three-part name), the National ID, the gender, the join date, `parentPhone` and,
 sign-in) and whether an existing parent was linked to this school (`parentLinkedToSchool`). The student's
 page shows that outcome once, from the navigation state.
 
-The form starts from the phone. `useParentByPhone` looks the number up among this school's parents with
-the search above (from 9 digits, after 400 ms; `samePhone` accepts a number typed without its country
-code or leading zero). A parent found here fills the parent's part. Otherwise the parent's three names and
-village are asked; the API decides whether the number belongs to a parent of another school of the
-organization (linked) or to nobody (created). The client does not count name parts, since a compound name
-such as «عبد الله» or «صلاح الدين» is one part: it joins the fields it asked for, and the API's refusal
-(`STUDENT_NAME_NOT_FOUR_PARTS`, `INVALID_PARENT_NAME`, the `PARENT_*` conflicts…) is shown under its field
-(`REGISTER_CODE_FIELDS`). Refusals that concern a parent refresh the school's parents.
+The form asks for the request body's fields and nothing else, in its order: the full name (one field,
+four parts), the National ID, the gender, an optional join date, the Parent's phone and an optional
+village (used by the API only for a new Parent). The client does not look the Parent up and does not count
+name parts, since a compound name such as «عبد الله» or «صلاح الدين» is one part: the API finds, links or
+creates the Parent by the phone and checks the name, and its refusal is shown under the field it concerns
+(`REGISTER_CODE_FIELDS`, named as in the body: `STUDENT_NAME_NOT_FOUR_PARTS`, `INVALID_PARENT_NAME`,
+`PARENT_IDENTITY_CONFLICT` on `fullName`; the other `PARENT_*` codes on `parentPhone`). Refusals that
+concern a parent refresh the school's parents.
 
 Removed: `RegisterParentPage`, `useRegisterParent`, `registerParentSchema`, `PARENT_NEW`. The former
 `/school/parents/new` redirects to `/school/students/new`; the parents list's action registers a student.
 `?parent=` (from a parent's page) fills that parent's phone.
 
-**Tests.** `students.test.tsx` (registration by phone: a parent of the school, a new parent with compound
-names, a parent linked from another school, `?parent=`, validation, refusals, the redirect; list search),
-`parents.test.tsx` and `teachers.test.tsx` (search, URL, no match), `phone-match.test.ts`, and
-`tests/e2e/people.spec.ts` (both lookup outcomes, without horizontal overflow).
+**Tests.** `students.test.tsx` (registration: exactly the body's fields, compound names kept whole, a new
+parent, a parent linked from another school, `?parent=`, validation, refusals on their fields, the
+redirect; list search), `parents.test.tsx` and `teachers.test.tsx` (search, URL, no match), and
+`tests/e2e/people.spec.ts` (the registration form's fields, without horizontal overflow).
 
 ## 57. An exam result, recorded question by question
 

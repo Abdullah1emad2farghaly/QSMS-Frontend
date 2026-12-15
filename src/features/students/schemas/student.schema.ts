@@ -36,33 +36,36 @@ const genderSchema = z
   .refine(isGender, 'students:validation.gender')
   .transform((value): StudentGender => (value === 'FEMALE' ? 'FEMALE' : 'MALE'));
 
-/** One name of the registration (a compound name such as «عبد الله» is ONE name: the API counts the parts). */
-const registrationNameSchema = z
-  .string()
-  .trim()
-  .max(100, 'common:validation.tooLong')
-  .transform((value) => nameParts(value).join(' '));
+/** `POST /students`: `fullName` (max 1000) and the optional `villageName` (max 200). */
+const MAX_REGISTRATION_NAME_LENGTH = 1000;
+const MAX_VILLAGE_NAME_LENGTH = 200;
 
 /**
- * `POST /students` (0.88.0): the Parent's phone (the API finds, links or
- * creates the Parent by it); the Parent's three names and village when the
- * Parent is not in this school yet (checked on submit: they are not needed
- * for a Parent of the school); the student's own name, the National ID, the
- * gender and an optional join date (empty = today, Cairo).
+ * `POST /students` (0.88.0), field for field: the student's full name (four
+ * parts, the Parent's three-part name after the student's own; the API counts
+ * them, since a compound name such as «عبد الله» is ONE part), the National
+ * ID, the gender, an optional join date (empty = today, Cairo), the Parent's
+ * phone (the API finds, links or creates the Parent by it) and an optional
+ * village, used only for a new Parent.
  */
 export const registerStudentSchema = z.object({
-  parentPhone: phoneSchema,
-  parentFirstName: registrationNameSchema,
-  parentFatherName: registrationNameSchema,
-  parentGrandfatherName: registrationNameSchema,
-  villageName: z.string().trim().max(200, 'common:validation.tooLong'),
-  ownName: registrationNameSchema.refine((value) => value !== '', 'common:validation.required'),
+  fullName: z
+    .string()
+    .transform((value) => nameParts(value).join(' '))
+    .pipe(
+      z
+        .string()
+        .min(1, 'common:validation.required')
+        .max(MAX_REGISTRATION_NAME_LENGTH, 'common:validation.tooLong'),
+    ),
   nationalId: nationalIdSchema,
   gender: genderSchema,
   joinDate: z
     .string()
     .trim()
     .refine((value) => value === '' || isCalendarDate(value), 'students:validation.joinDate'),
+  parentPhone: phoneSchema,
+  villageName: z.string().trim().max(MAX_VILLAGE_NAME_LENGTH, 'common:validation.tooLong'),
 });
 export type RegisterStudentInput = z.input<typeof registerStudentSchema>;
 export type RegisterStudentValues = z.output<typeof registerStudentSchema>;

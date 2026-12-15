@@ -5,11 +5,5 @@
 export { AddressDetails } from './components/AddressDetails';
 export { ParentPicker } from './components/ParentPicker';
 export { parentKeys } from './constants/query-keys';
-export {
-  useParent,
-  useParentByPhone,
-  useSchoolParents,
-  type ParentLookup,
-} from './hooks/useParents';
-export type { Parent, ParentAddress, ParentWithChildrenCount } from './types/parent.types';
-export { phoneDigits, samePhone } from './utils/phone-match';
+export { useParent, useSchoolParents } from './hooks/useParents';
+export type { Parent, ParentAddress } from './types/parent.types';

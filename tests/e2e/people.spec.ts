@@ -290,22 +290,22 @@ test('the sidebar opens the people pages', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1, name: 'Students' })).toBeVisible();
 });
 
-test('a student is registered from the parent’s phone: a parent of the school, or a new one', async ({
+test('a student is registered with the fields of the request only, on every screen', async ({
   page,
 }) => {
   await signInAsSchoolManager(page);
   await page.goto('/school/students/new');
-  const phone = page.getByLabel("Parent's phone number");
 
-  // A parent of this school is found by the number (`search`, 0.86.0) and nothing more is asked.
-  await phone.fill(PARENT.phone);
-  await expect(page.getByText('A parent of this school', { exact: true })).toBeVisible();
-  await expect(page.getByLabel("Parent's first name")).toHaveCount(0);
-  await expectNoHorizontalOverflow(page);
-
-  // Another number: the parent's three names and village are asked.
-  await phone.fill('01112223334');
-  await expect(page.getByLabel("Parent's first name")).toBeVisible();
-  await expect(page.getByLabel("Parent's grandfather's name")).toBeVisible();
+  await expect(page.getByLabel("Student's full name")).toBeVisible();
+  await expect(page.getByLabel('National ID')).toBeVisible();
+  // The gender: two choices (visually hidden radios behind their labels), none preselected.
+  for (const gender of ['Male', 'Female']) {
+    await expect(page.getByRole('radio', { name: gender, exact: true })).not.toBeChecked();
+  }
+  await expect(page.getByLabel(/Join date/)).toBeVisible();
+  await expect(page.getByLabel("Parent's phone number")).toBeVisible();
+  await expect(page.getByLabel(/Village or locality/)).toBeVisible();
+  // Nothing the API does not take: no separate parent names.
+  await expect(page.getByLabel(/Parent's first name/)).toHaveCount(0);
   await expectNoHorizontalOverflow(page);
 });

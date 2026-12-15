@@ -4,20 +4,19 @@ import { hasErrorCode } from '@/lib/axios';
 export const STUDENT_FIELD_ALIASES = { fullName: 'ownName' } as const;
 
 /** API field → form field of the registration form (0.88.0). */
-export const REGISTER_FIELD_ALIASES = { fullName: 'ownName' } as const;
-
 /**
  * Business codes of `POST /students` (0.88.0) that belong to one field of the
- * registration form; the message is the code's localized wording. Codes about
- * the Parent's identity are shown on the phone: it is what finds the Parent.
+ * registration form, named as in the request body; the message is the code's
+ * localized wording. A Parent whose account has another name, or whose name is
+ * not valid, concerns the full name (its parts 2 to 4 are the Parent's name).
  */
 export const REGISTER_CODE_FIELDS = {
-  INVALID_STUDENT_NAME: 'ownName',
-  STUDENT_NAME_NOT_FOUR_PARTS: 'ownName',
-  STUDENT_DUPLICATE_CHILD_NAME: 'ownName',
-  INVALID_PARENT_NAME: 'parentFirstName',
+  INVALID_STUDENT_NAME: 'fullName',
+  STUDENT_NAME_NOT_FOUR_PARTS: 'fullName',
+  STUDENT_DUPLICATE_CHILD_NAME: 'fullName',
+  INVALID_PARENT_NAME: 'fullName',
+  PARENT_IDENTITY_CONFLICT: 'fullName',
   INVALID_PHONE_NUMBER: 'parentPhone',
-  PARENT_IDENTITY_CONFLICT: 'parentPhone',
   PARENT_ORGANIZATION_CONFLICT: 'parentPhone',
   PARENT_ACCOUNT_INACTIVE: 'parentPhone',
   USER_PHONE_ALREADY_EXISTS: 'parentPhone',
