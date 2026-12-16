@@ -1,5 +1,6 @@
 import { Info } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
 
 import { QueryContent, type SectionQuery } from '@/components/feedback';
 import { Alert, Skeleton } from '@/components/ui';
@@ -13,6 +14,7 @@ import {
 import type { Teacher } from '@/features/teachers';
 import { formatTimeInZone } from '@/lib/utils/format-date';
 
+import { TEACHER_AREA_ROUTES } from '../constants/routes';
 import { useGroupRoster } from '../hooks/useSessionAttendance';
 import { useClock } from '../hooks/useSessionEvaluations';
 import { useSessionRecitation } from '../hooks/useSessionRecitation';
@@ -38,10 +40,13 @@ function RecitationSkeleton() {
 function WindowNotes({
   session,
   allowed,
+  collective,
   language,
 }: {
   session: ClassSession;
   allowed: RecitationWindow;
+  /** A GROUP-mode group: only the group's assignments are written on this tab. */
+  collective: boolean;
   language: string;
 }) {
   const { t } = useTranslation('teacherWorkspace');
@@ -52,6 +57,15 @@ function WindowNotes({
   }
   if (session.status === 'CANCELLED') {
     return <Alert tone="info">{t('recitation.window.cancelled')}</Alert>;
+  }
+  if (collective) {
+    return allowed.record ? (
+      <p className="text-sm text-pretty text-muted-foreground">
+        {allowed.assign ? t('recitation.window.assignOpen') : t('recitation.window.assignNotYet')}
+      </p>
+    ) : (
+      <Alert tone="info">{t('recitation.window.ended')}</Alert>
+    );
   }
   if (allowed.record) {
     return (
@@ -146,6 +160,17 @@ export function SessionRecitationSection({
     live: allowed.record || allowed.correct,
   });
   const roster = useGroupRoster(session.groupId, { enabled: own });
+  // Said where the Teacher looks for it: the next session's assignments open at the start.
+  const nextLockedNote =
+    session.status === 'OPEN'
+      ? t('recitation.next.lockedUntilStart', {
+          time: formatTimeInZone(session.scheduledStart, language, BUSINESS_TIME_ZONE, {
+            zoneName: false,
+          }),
+        })
+      : session.status === 'COMPLETED'
+        ? t('recitation.next.lockedEnded')
+        : null;
 
   const sheet: SectionQuery<{ recitation: SessionRecitation; roster: GroupMember[] }> = {
     data:
@@ -167,7 +192,14 @@ export function SessionRecitationSection({
         <h2 id="teacher-session-recitation" className="text-lg font-semibold">
           {t('recitation.title')}
         </h2>
-        {own ? <WindowNotes session={session} allowed={allowed} language={language} /> : null}
+        {own ? (
+          <WindowNotes
+            session={session}
+            allowed={allowed}
+            collective={group.learningMode === 'GROUP'}
+            language={language}
+          />
+        ) : null}
       </div>
 
       {teacherId === null ? (
@@ -194,18 +226,33 @@ export function SessionRecitationSection({
             return (
               <div className="space-y-8">
                 {group.learningMode === 'GROUP' ? (
-                  <Scheduled recitation={data} language={language} />
-                ) : null}
-                <RecitationSheet
-                  groupId={session.groupId}
-                  sessionId={session.id}
-                  rows={rows}
-                  recitation={data}
-                  mode={group.learningMode}
-                  direction={group.progression}
-                  allowed={allowed}
-                  language={language}
-                />
+                  <>
+                    <Scheduled recitation={data} language={language} />
+                    <p className="flex items-start gap-2 text-sm text-pretty text-muted-foreground">
+                      <Info aria-hidden className="mt-0.5 size-4 shrink-0" />
+                      <span>
+                        {t('recitation.groupNote')}{' '}
+                        <Link
+                          to={`${TEACHER_AREA_ROUTES.session(session.groupId, session.id)}?tab=evaluations`}
+                          className="font-medium text-primary underline-offset-4 hover:underline"
+                        >
+                          {t('recitation.openEvaluations')}
+                        </Link>
+                      </span>
+                    </p>
+                  </>
+                ) : (
+                  <RecitationSheet
+                    groupId={session.groupId}
+                    sessionId={session.id}
+                    rows={rows}
+                    recitation={data}
+                    mode={group.learningMode}
+                    direction={group.progression}
+                    allowed={allowed}
+                    language={language}
+                  />
+                )}
                 <NextRecitationPanel
                   groupId={session.groupId}
                   sessionId={session.id}
@@ -214,6 +261,7 @@ export function SessionRecitationSection({
                   mode={group.learningMode}
                   direction={group.progression}
                   assignable={allowed.assign}
+                  lockedNote={nextLockedNote}
                   language={language}
                 />
               </div>

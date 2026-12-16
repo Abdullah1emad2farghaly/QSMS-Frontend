@@ -31,7 +31,7 @@ import {
   type RecitationWindow,
   type Staged,
 } from '../utils/recitation';
-import { assignmentFor, fulfilled, isCorrectedRecord, type LearningMode } from '../utils/study';
+import { assignmentFor, isCorrectedRecord, type LearningMode } from '../utils/study';
 import { GpsProblemAlert } from './GpsProblemAlert';
 import { RangeDialog } from './RangeDialog';
 import { RangeInMushaf } from './RangeInMushaf';
@@ -74,9 +74,6 @@ function Lane<TRange>({
   const kindLabel = t(`session.tabs.${kind}`, { ns: 'academics' });
   const records = row[kind];
   const assignment = assignmentFor(row.studentId, scheduled, mode);
-  const asAssigned = assignment ? kit.requestOf(assignment.range) : null;
-  const canTick = allowed.record && row.member && asAssigned !== null && !fulfilled(records);
-  const checkboxId = useId();
 
   return (
     <div
@@ -144,29 +141,6 @@ function Lane<TRange>({
 
       {allowed.record && row.member ? (
         <div className="flex flex-wrap items-center gap-2">
-          {canTick ? (
-            <label
-              htmlFor={checkboxId}
-              className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-lg border border-input bg-surface px-3 text-sm font-medium has-[:checked]:border-success has-[:checked]:bg-success-soft has-[:checked]:text-success has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring"
-            >
-              <input
-                id={checkboxId}
-                type="checkbox"
-                checked={staged?.source === 'assigned'}
-                onChange={(event) =>
-                  onStage(
-                    event.target.checked && asAssigned !== null
-                      ? { source: 'assigned', range: asAssigned }
-                      : null,
-                  )
-                }
-                disabled={busy}
-                aria-label={t(`${kind}.records.asAssignedFor`, { name })}
-                className="size-4 accent-current"
-              />
-              {t(`${kind}.records.asAssigned`)}
-            </label>
-          ) : null}
           <Button
             variant="secondary"
             size="sm"
@@ -288,12 +262,14 @@ function LaneDialog<TRange>({
 }
 
 /**
- * The students' memorization and revision in this session, for its Teacher.
- * Each student has both, side by side: what was assigned, what was recorded
- * (with the API's match), and what the Teacher stages: the assignment ticked
- * "As assigned" (resent as it was entered) or another range. Everything staged,
- * of both kinds, is saved TOGETHER (`POST /recitation/sessions/{id}/records`):
- * one GPS reading, all saved or none. Records are corrected one by one.
+ * The students' memorization and revision in this session, for its Teacher
+ * (INDIVIDUAL groups). Each student has both, side by side: what was
+ * assigned, what was recorded (with the API's match), and what the Teacher
+ * stages with "Another range" (the form starts from the assignment). "As
+ * assigned" is ticked with the student's evaluation instead (0.90.0).
+ * Everything staged, of both kinds, is saved TOGETHER
+ * (`POST /recitation/sessions/{id}/records`): one GPS reading, all saved or
+ * none. Records are corrected one by one.
  */
 export function RecitationSheet({
   groupId,

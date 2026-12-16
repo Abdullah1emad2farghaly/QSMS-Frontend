@@ -2193,3 +2193,26 @@ sent, a tick alone on a saved evaluation, the outcomes), `revision.test.ts` (the
 `tests/integration/teacher-evaluations.test.tsx` (as assigned in the same request and shown done
 afterwards, a tick alone on a saved evaluation, the refusal, not offered after the end; the window).
 
+
+## 61. The recitation tab by group mode; "as assigned" only with the evaluation
+
+**"As assigned" moved.** The recitation tab no longer offers the "As assigned" checkbox: a student's
+recitation as assigned is ticked with their evaluation (§60, one request with the scores). In an
+INDIVIDUAL group, "Another range" still opens on the student's own assignment, so adding it unchanged
+records it as assigned too.
+
+**A collective (GROUP-mode) group** shows the group's part only: what is scheduled for this session
+(`Scheduled`, the shared memorization and revision), a note that each student's recitation is recorded
+with their evaluation (with a link to `?tab=evaluations`), and the next session's assignments for the
+whole group (`NextRecitationPanel`). There is no sheet per student (`RecitationSheet` is not shown), so
+no records are listed, staged or corrected on this tab; the notes speak of the next session's assignments
+only.
+
+**An INDIVIDUAL group** keeps the sheet per student (what was assigned, the records with their match,
+another range, corrections) and the next session's assignments per student.
+
+**Tests.** `tests/integration/teacher-recitation.test.tsx` (a collective group shows the group's part
+only; recording, refusals, corrections and the read-only states in an INDIVIDUAL group, staging "as
+assigned" through "Another range"), `teacher-quran-links.test.tsx` (the range dialogs, in an INDIVIDUAL
+group: `teacherIndividualRecitationApi`), and the e2e specs (`signInAsTeacher(page, { learningMode:
+'INDIVIDUAL' })`).

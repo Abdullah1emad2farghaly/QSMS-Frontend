@@ -12,6 +12,7 @@ import { mockApi, ok } from '../setup/fake-api';
 import {
   quranStructureMocks,
   teacherMushafApi,
+  teacherIndividualRecitationApi,
   teacherRecitationApi,
   TEACHER_NOW,
   teacherTokens,
@@ -80,7 +81,7 @@ describe('choosing a start from the text', () => {
   it('fills the memorization form from a tapped ayah, read from /memorization/ayahs', async () => {
     const user = userEvent.setup();
     const { api } = renderAt(`${SESSION}?tab=recitation`, {
-      ...teacherRecitationApi(),
+      ...teacherIndividualRecitationApi(),
       ...quranStructureMocks(),
     });
     const region = await screen.findByRole('region', { name: 'Memorization and revision' });
@@ -114,7 +115,7 @@ describe('choosing a start from the text', () => {
   it('reads the revision picker from /revision/ayahs', async () => {
     const user = userEvent.setup();
     const { api } = renderAt(`${SESSION}?tab=recitation`, {
-      ...teacherRecitationApi(),
+      ...teacherIndividualRecitationApi(),
       ...quranStructureMocks(),
     });
     const region = await screen.findByRole('region', { name: 'Memorization and revision' });
@@ -141,7 +142,10 @@ describe('choosing a start from the text', () => {
 describe('quarter and page pickers', () => {
   it('chooses a quarter from the list and previews the ayah it starts with', async () => {
     const user = userEvent.setup();
-    renderAt(`${SESSION}?tab=recitation`, { ...teacherRecitationApi(), ...quranStructureMocks() });
+    renderAt(`${SESSION}?tab=recitation`, {
+      ...teacherIndividualRecitationApi(),
+      ...quranStructureMocks(),
+    });
     const region = await screen.findByRole('region', { name: 'Memorization and revision' });
     await user.click(
       await within(region).findByRole('button', {
@@ -160,7 +164,10 @@ describe('quarter and page pickers', () => {
 
   it('previews where a page starts, and keeps the page within 604', async () => {
     const user = userEvent.setup();
-    renderAt(`${SESSION}?tab=recitation`, { ...teacherRecitationApi(), ...quranStructureMocks() });
+    renderAt(`${SESSION}?tab=recitation`, {
+      ...teacherIndividualRecitationApi(),
+      ...quranStructureMocks(),
+    });
     const region = await screen.findByRole('region', { name: 'Memorization and revision' });
     await user.click(
       await within(region).findByRole('button', {

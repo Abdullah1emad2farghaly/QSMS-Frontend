@@ -594,6 +594,31 @@ export function teacherRecitationApi(
   });
 }
 
+/**
+ * The same session in an INDIVIDUAL group (since 0.90.0 only such a group shows
+ * each student's lanes on the recitation tab): Omar and Yusuf each have their
+ * own copy of the scheduled memorization (78:1–5) and revision (67:1–10).
+ */
+export function teacherIndividualRecitationApi(
+  overrides: Parameters<typeof mockApi>[0] = {},
+): Parameters<typeof mockApi>[0] {
+  const own = (studentId: string) => ({
+    memorization: studyAssignment({ id: `m-${studentId}`, studentId }),
+    revision: revisionAssignment({ id: `r-${studentId}`, studentId }),
+  });
+  const students = [own('student-omar'), own('student-yusuf')];
+  return teacherRecitationApi({
+    'GET /groups/group-fajr': ok({ ...GROUP_FAJR, learningMode: 'INDIVIDUAL' }),
+    [RECITATION]: ok(
+      sessionRecitation({
+        memorization: sessionMemorization({ scheduled: students.map((item) => item.memorization) }),
+        revision: sessionRevision({ scheduled: students.map((item) => item.revision) }),
+      }),
+    ),
+    ...overrides,
+  });
+}
+
 /* ── Phase 6: evaluations of a session ───────────────────────────────────── */
 
 /** `Evaluation` (scores in the order given). */

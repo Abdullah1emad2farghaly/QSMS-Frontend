@@ -358,6 +358,7 @@ export function NextRecitationPanel({
   mode,
   direction,
   assignable,
+  lockedNote = null,
   language,
 }: {
   groupId: string;
@@ -368,6 +369,8 @@ export function NextRecitationPanel({
   direction: RangeDirection;
   /** The session is IN_PROGRESS. */
   assignable: boolean;
+  /** Why nothing can be set now, said in the panel itself (null: nothing to say here). */
+  lockedNote?: string | null;
   language: string;
 }) {
   const { t } = useTranslation('teacherWorkspace');
@@ -418,6 +421,7 @@ export function NextRecitationPanel({
           {t('study.definedDescription', { ns: 'academics' })}
         </p>
       </div>
+      {!assignable && lockedNote ? <Alert tone="info">{lockedNote}</Alert> : null}
 
       <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-surface">
         {targets.map((target) => {

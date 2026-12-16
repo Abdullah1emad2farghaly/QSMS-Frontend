@@ -210,8 +210,6 @@
   },
   "memorization": {
     "records": {
-      "asAssigned": "As assigned",
-      "asAssignedFor": "{{name}} recited the assignment as assigned",
       "other": "Another range",
       "correct": "Correct",
       "correctedAt": "Corrected {{date}}",
@@ -268,8 +266,6 @@
   },
   "revision": {
     "records": {
-      "asAssigned": "As assigned",
-      "asAssignedFor": "{{name}} revised the assignment as assigned",
       "other": "Another range",
       "correct": "Correct",
       "correctedAt": "Corrected {{date}}",
@@ -524,6 +520,8 @@
       "saved": "The next session's assignments are saved.",
       "lockedUntilStart": "You can set them once this session starts, at {{time}}. The page updates by itself.",
       "lockedEnded": "This session has ended: the next session's memorization and revision can no longer be set from it."
-    }
+    },
+    "groupNote": "This group learns together: its memorization and revision are the same for every student. Each student’s recitation is recorded with their evaluation, by ticking “as assigned”.",
+    "openEvaluations": "Open the evaluations"
   }
 }

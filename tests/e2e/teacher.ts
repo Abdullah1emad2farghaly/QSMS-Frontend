@@ -194,7 +194,25 @@ const nabaAyahs = Array.from({ length: 40 }, (_, index) => {
 });
 const nabaRef = (ayah: number) => ({ surah: 78, ayah, globalPosition: 5672 + ayah });
 
-export async function signInAsTeacher(page: Page) {
+/**
+ * Signs in as the Teacher with the mocked API. Al Fajr is a GROUP-mode group;
+ * `learningMode: 'INDIVIDUAL'` makes it an individual one, each student with
+ * their own copy of the scheduled assignments.
+ */
+export async function signInAsTeacher(
+  page: Page,
+  { learningMode = 'GROUP' }: { learningMode?: 'GROUP' | 'INDIVIDUAL' } = {},
+) {
+  const perStudent = <T extends { id: string }>(assignments: T[]) =>
+    learningMode === 'GROUP'
+      ? assignments
+      : assignments.flatMap((assignment) =>
+          ['student-omar', 'student-yusuf'].map((studentId) => ({
+            ...assignment,
+            id: `${assignment.id}-${studentId}`,
+            studentId,
+          })),
+        );
   await page.clock.setFixedTime(NOW);
   await page.route('**/api/v1/**', async (route) => {
     const request = route.request();
@@ -220,7 +238,7 @@ export async function signInAsTeacher(page: Page) {
         data: sessions,
         meta: { page: 1, pageSize: 20, total: sessions.length, totalPages: 1 },
       },
-      'GET /groups/group-fajr': { data: groups[0] },
+      'GET /groups/group-fajr': { data: { ...groups[0], learningMode } },
       'GET /groups/group-fajr/students': {
         data: students,
         meta: { page: 1, pageSize: 20, total: students.length, totalPages: 1 },
@@ -246,7 +264,7 @@ export async function signInAsTeacher(page: Page) {
           sessionId: 'session-1',
           memorization: {
             sessionId: 'session-1',
-            scheduled: [
+            scheduled: perStudent([
               {
                 id: 'scheduled-shared',
                 schoolId: SCHOOL.id,
@@ -270,13 +288,13 @@ export async function signInAsTeacher(page: Page) {
                 createdAt: '2026-11-28T14:20:00.000Z',
                 updatedAt: '2026-11-28T14:20:00.000Z',
               },
-            ],
+            ]),
             defined: [],
             records: [],
           },
           revision: {
             sessionId: 'session-1',
-            scheduled: [
+            scheduled: perStudent([
               {
                 id: 'revision-shared',
                 schoolId: SCHOOL.id,
@@ -301,7 +319,7 @@ export async function signInAsTeacher(page: Page) {
                 createdAt: '2026-11-28T14:20:00.000Z',
                 updatedAt: '2026-11-28T14:20:00.000Z',
               },
-            ],
+            ]),
             defined: [],
             records: [],
           },

@@ -65,7 +65,8 @@ test('the Mushaf fits every screen in Arabic', async ({ page }) => {
 test('the start of a memorization range is chosen from the text, and the range opens in the Mushaf', async ({
   page,
 }) => {
-  await signInAsTeacher(page);
+  // An individual group: each student has their own lanes on the recitation tab.
+  await signInAsTeacher(page, { learningMode: 'INDIVIDUAL' });
   await page.goto('/teacher/groups/group-fajr/sessions/session-1?tab=recitation');
   const scheduled = page.getByRole('region', { name: 'Scheduled for this session' });
   await expect(scheduled.getByRole('link', { name: /Show in the Mushaf/ }).first()).toHaveAttribute(

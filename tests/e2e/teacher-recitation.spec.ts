@@ -6,9 +6,11 @@ import { signInAsTeacher } from './teacher';
 /*
  * The Teacher's memorization and revision on real browsers (mobile, tablet,
  * desktop projects): one tab of an open session (Swagger 0.85.0,
- * `/recitation/sessions/{id}`), both kinds staged and saved in ONE request with
- * the browser's own geolocation (granted and placed at the school), the range
- * dialogs of both kinds, in both directions, never scrolling sideways.
+ * `/recitation/sessions/{id}`). A collective group shows the group's part
+ * only; in an individual group both kinds are staged per student and saved in
+ * ONE request with the browser's own geolocation (granted and placed at the
+ * school), the range dialogs of both kinds, in both directions, never
+ * scrolling sideways.
  * Sign-in and the mocked API live in ./teacher.
  */
 
@@ -20,9 +22,7 @@ test.beforeEach(async ({ context }) => {
   await context.setGeolocation({ latitude: 30.0444, longitude: 31.2357, accuracy: 8 });
 });
 
-test('a Teacher records memorization and revision together, with one device location', async ({
-  page,
-}) => {
+test('a collective group shows the group’s memorization and revision only', async ({ page }) => {
   await signInAsTeacher(page);
   await page.goto(PAGE);
 
@@ -30,14 +30,32 @@ test('a Teacher records memorization and revision together, with one device loca
   const scheduled = recitation.getByRole('region', { name: 'Scheduled for this session' });
   await expect(scheduled).toContainText('النبأ 1 – 5');
   await expect(scheduled).toContainText('النبأ 1 – 40');
+  // No sheet per student: their recitation is recorded with their evaluation.
+  await expect(recitation.getByRole('region', { name: 'Recorded in this session' })).toHaveCount(0);
+  await expect(recitation.getByRole('checkbox')).toHaveCount(0);
+  await expect(recitation.getByRole('link', { name: 'Open the evaluations' })).toBeVisible();
   await expectNoHorizontalOverflow(page);
+});
 
-  await recitation
-    .getByRole('checkbox', { name: `${OMAR} recited the assignment as assigned` })
-    .check();
-  await recitation
-    .getByRole('checkbox', { name: `${OMAR} revised the assignment as assigned` })
-    .check();
+test('in an individual group, a Teacher records memorization and revision together, with one device location', async ({
+  page,
+}) => {
+  await signInAsTeacher(page, { learningMode: 'INDIVIDUAL' });
+  await page.goto(PAGE);
+
+  const recitation = page.getByRole('region', { name: 'Memorization and revision' });
+  await expect(recitation.getByRole('checkbox')).toHaveCount(0);
+
+  // "Another range" opens on the student's own assignment: added unchanged, as assigned.
+  await recitation.getByRole('button', { name: `Another range (Memorization): ${OMAR}` }).click();
+  let dialog = page.getByRole('dialog', { name: `Record memorization for ${OMAR}` });
+  await expect(dialog.getByRole('textbox', { name: /Amount/ })).toHaveValue('5');
+  await dialog.getByRole('button', { name: 'Add' }).click();
+  await expect(dialog).toBeHidden();
+  await recitation.getByRole('button', { name: `Another range (Revision): ${OMAR}` }).click();
+  dialog = page.getByRole('dialog', { name: `Record revision for ${OMAR}` });
+  await dialog.getByRole('button', { name: 'Add' }).click();
+  await expect(dialog).toBeHidden();
   await expect(recitation.getByText('2 records not saved')).toBeVisible();
   await expect(recitation.getByText('Memorization: 1, revision: 1')).toBeVisible();
   await expectNoHorizontalOverflow(page);
@@ -68,7 +86,7 @@ test('a Teacher records memorization and revision together, with one device loca
 test('both range dialogs fit every screen, a staged range shows, and the tab reads right to left', async ({
   page,
 }) => {
-  await signInAsTeacher(page);
+  await signInAsTeacher(page, { learningMode: 'INDIVIDUAL' });
   await page.goto(PAGE);
   const recitation = page.getByRole('region', { name: 'Memorization and revision' });
 
