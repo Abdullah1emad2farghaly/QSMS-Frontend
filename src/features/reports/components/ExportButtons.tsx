@@ -6,11 +6,11 @@ import { getErrorMessage } from '@/lib/api';
 import { toast } from '@/stores/toast.store';
 
 import { useReportExport } from '../hooks/useReports';
-import type { ExportFormat, ReportKind } from '../types/report-kinds';
+import type { ExportFormat, FileReportKind } from '../types/report-kinds';
 import { reportErrorMessage } from './ReportStates';
 
 interface ExportButtonsProps {
-  kind: ReportKind;
+  kind: FileReportKind;
   /** The query of the report on screen: the file is the same report, complete. */
   query: Record<string, string>;
   /** False until the filters are valid (and the subject of a detailed report chosen). */

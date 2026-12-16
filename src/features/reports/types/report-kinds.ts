@@ -4,7 +4,11 @@
  * from that list, the only documented source of a `parentId`.
  */
 export type AggregatedReportKind =
-  'payment' | 'attendance' | 'memorization' | 'revision' | 'evaluation';
+  | 'payment'
+  | 'attendance'
+  | 'memorization'
+  | 'revision'
+  | 'evaluation';
 export type DetailedReportKind = 'student' | 'group' | 'teacher';
 export type ReportKind = AggregatedReportKind | DetailedReportKind | 'parents' | 'parent';
 
@@ -39,3 +43,14 @@ export const SCHOOL_FILTER_REPORTS: ReadonlySet<ReportKind> = new Set<ReportKind
 export const UNDATED_REPORTS: ReadonlySet<ReportKind> = new Set<ReportKind>(['parents']);
 
 export type ExportFormat = 'csv' | 'xlsx';
+
+/**
+ * Every report with files: the kinds above, and the per-session STUDENT report
+ * (0.91.0, School Manager and Parent), which is not one of the Organization
+ * Manager's report pages.
+ */
+export type FileReportKind = ReportKind | 'studentSessions';
+
+/** The path of a report under `/reports` (its files add `/csv` or `/xlsx`). */
+export const reportPath = (kind: FileReportKind) =>
+  kind === 'studentSessions' ? 'student/sessions' : kind;

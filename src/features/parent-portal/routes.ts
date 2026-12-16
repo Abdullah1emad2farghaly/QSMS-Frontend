@@ -34,7 +34,14 @@ export const parentAreaRoutes: RouteObject[] = [
       {
         path: 'children/:studentId',
         handle: { crumb: 'parentPortal:reports.childCrumb' },
-        lazy: lazyRoute(() => import('./pages/ParentChildReportPage')),
+        children: [
+          { index: true, lazy: lazyRoute(() => import('./pages/ParentChildReportPage')) },
+          {
+            path: 'sessions',
+            handle: { crumb: 'parentPortal:reports.sessionsCrumb' },
+            lazy: lazyRoute(() => import('./pages/ParentChildSessionsPage')),
+          },
+        ],
       },
     ],
   },

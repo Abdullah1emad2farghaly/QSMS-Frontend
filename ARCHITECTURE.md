@@ -2216,3 +2216,44 @@ only; recording, refusals, corrections and the read-only states in an INDIVIDUAL
 assigned" through "Another range"), `teacher-quran-links.test.tsx` (the range dialogs, in an INDIVIDUAL
 group: `teacherIndividualRecitationApi`), and the e2e specs (`signInAsTeacher(page, { learningMode:
 'INDIVIDUAL' })`).
+
+
+## 62. API 0.91.0: a student, session by session
+
+**The report.** `GET /reports/student/sessions` (with `/csv` and `/xlsx`) takes the student report's query
+(`period`, `startDate`/`endDate` for CUSTOM, `studentId`, `page`, `pageSize`) and returns
+`StudentSessionsReport`: the student, `effectiveStartDate`, and one row per session of the period,
+oldest first. Each row holds the session (date, scheduled times, `COMPLETED`/`IN_PROGRESS`, group, teacher),
+the attendance (`null` when not marked), memorization and revision (what was `assigned`, what was
+`recited` with `matchesAssignment`), and the stored `evaluation` (the scores per category, `null` for a
+category the student did not have, and the note), or `null`. The JSON is paged by sessions; the files
+hold every session. Nothing is summed, averaged or ranked by the API or here.
+
+**Where it lives.** In `features/reports`: the types (`StudentSessionsReport`, `StudentSessionRow`),
+`reportsApi.studentSessions`, and the shared `StudentSessions` component (one card per session:
+date, time in the business time zone, group, teacher, the "In progress" and attendance badges;
+memorization and revision side by side from `sm`; the score chips and the note). A range shows the
+API's first and last ayah and `ayahCount` (`RangeView` needs a `request`, which this schema does not
+have). Ranges, names and notes are isolated with `<bdi>`/`dir="auto"` so Arabic text reads in its own
+direction inside the English interface. The files use `FileReportKind` (`ReportKind | 'studentSessions'`)
+and `reportPath`, which maps `studentSessions` to `student/sessions`; `ReportKind` itself is unchanged,
+so the Organization Manager's exhaustive maps are not touched.
+
+**School Manager.** `/school/reports/student-sessions?studentId=…` ("Session by session" in the reports
+navigation): the same student choice, period and school guard as the student report (a student of
+another school the manager runs is not shown or exported). The student report links to it with the
+same student and period, and it links back to the summary and to the student's page.
+
+**Parent.** `/parent/reports/children/:studentId/sessions`, linked from each child in the Parent report
+and from the child report, keeping the period. A refused student (`403 REPORT_SCOPE_FORBIDDEN`) is a
+failure, never an empty report. With no row, the page explains why: the student joined after the period
+(`effectiveStartDate` is `null`) or had no session in it.
+
+**Not added.** The API also allows this report to the Organization Manager and the Teacher; neither has
+it in the interface yet.
+
+**Tests.** `reports/types/report-kinds.test.ts` (the file paths); `tests/integration/school-reports.test.tsx`
+(from the student report with the period, each session as sent, pages, the empty period, waiting for a
+student, another school, the complete Excel file); `tests/integration/parent-reports.test.tsx` (from the
+child report and the Parent report, joined after the period, refused, the complete CSV file); the e2e
+screen-fit checks in `school-reports.spec.ts` and `parent-dashboard.spec.ts`.

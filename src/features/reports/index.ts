@@ -27,6 +27,7 @@ export { Count, NUMBER_COLUMN, ReportTable, type ReportPaging } from './componen
 export { ScoreBars } from './components/ScoreBars';
 export { ScoreCell } from './components/ScoreCell';
 export { StudentSections } from './pages/StudentReportPage';
+export { StudentSessions } from './components/StudentSessions';
 export type {
   AttendanceCounts,
   AttendanceReport,
@@ -45,10 +46,12 @@ export type {
   PeriodKind,
   ReportPeriod,
   StudentReport,
+  StudentSessionRow,
+  StudentSessionsReport,
   TeacherGroupStint,
   TeacherReport,
 } from './types/report.types';
 export { PERIOD_KINDS, SCORE_CATEGORIES } from './types/report.types';
-export type { ExportFormat, ReportKind } from './types/report-kinds';
+export type { ExportFormat, FileReportKind, ReportKind } from './types/report-kinds';
 export { formatBillingMonth, formatBusinessDate } from './utils/report-format';
 export { periodProblem, type PeriodProblem } from './utils/report-query';

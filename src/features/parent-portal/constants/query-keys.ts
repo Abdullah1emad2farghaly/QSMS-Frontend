@@ -32,9 +32,15 @@ export const parentPortalKeys = {
   /** One page of `GET /exams/schedule`. */
   examSchedule: (userId: string, page: number, sort: ExamSort) =>
     ['parent-portal', userId, 'exam-schedule', page, sort] as const,
-  /** `GET /reports/parent` (the caller's own) or `GET /reports/student` with this exact query. */
-  report: (userId: string, kind: 'parent' | 'student', query: Record<string, string>) =>
-    ['parent-portal', userId, 'report', kind, query] as const,
+  /**
+   * `GET /reports/parent` (the caller's own), `GET /reports/student` or
+   * `GET /reports/student/sessions` (0.91.0) with this exact query.
+   */
+  report: (
+    userId: string,
+    kind: 'parent' | 'student' | 'studentSessions',
+    query: Record<string, string>,
+  ) => ['parent-portal', userId, 'report', kind, query] as const,
   /** `GET /group-schedules/{id}/slots`. */
   groupSlots: (userId: string, groupId: string) =>
     ['parent-portal', userId, 'group', groupId, 'slots'] as const,

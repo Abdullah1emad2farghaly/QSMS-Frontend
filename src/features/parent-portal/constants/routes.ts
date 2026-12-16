@@ -15,6 +15,8 @@ export const PARENT_AREA_ROUTES = {
   REPORTS: '/parent/reports',
   /** The STUDENT report of one of the caller's children. */
   childReport: (studentId: string) => `/parent/reports/children/${segment(studentId)}`,
+  /** 0.91.0: one of the caller's children, session by session. */
+  childSessions: (studentId: string) => `/parent/reports/children/${segment(studentId)}/sessions`,
   /** One of the caller's children: details, current group and its weekly schedule. */
   child: (studentId: string) => `/parent/children/${segment(studentId)}`,
 } as const;

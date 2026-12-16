@@ -236,6 +236,95 @@ export function studentReportData(schoolId = 'school-1') {
 export const studentReport = (schoolId = 'school-1') =>
   ok(studentReportData(schoolId), pageMeta(1));
 
+/** A range as the API computes it (0.91.0 `StudentSessionsReport`). */
+const sessionRange = (surah: number, first: number, last: number) => ({
+  unit: 'AYAHS',
+  first: { surah, ayah: first },
+  last: { surah, ayah: last },
+  segments: [{ surah, firstAyah: first, lastAyah: last }],
+  ayahCount: last - first + 1,
+});
+
+/**
+ * `GET /reports/student/sessions` (0.91.0): Omar's sessions, oldest first —
+ * one evaluated with a recitation that matched and one that did not, one
+ * absent with nothing recorded, and one still in progress.
+ */
+export function studentSessionsData(schoolId = 'school-1') {
+  const { student, effectiveStartDate } = studentReportData(schoolId);
+  const session = (id: string, date: string) => ({
+    sessionId: id,
+    date,
+    scheduledStart: `${date}T16:00:00.000Z`,
+    scheduledEnd: `${date}T17:00:00.000Z`,
+    sessionStatus: 'COMPLETED',
+    groupId: 'group-1',
+    groupName: 'Al Fajr Circle',
+    teacherId: 'teacher-1',
+    teacherName: 'Mahmoud Ali Hassan',
+  });
+  return {
+    type: 'STUDENT_SESSIONS',
+    period: PERIOD,
+    generatedAt,
+    student,
+    effectiveStartDate,
+    rows: [
+      {
+        ...session('session-1', '2026-12-05'),
+        attendance: 'PRESENT',
+        memorization: {
+          assigned: [{ assignmentId: 'assignment-1', range: sessionRange(78, 1, 5) }],
+          recited: [
+            {
+              recordId: 'record-1',
+              assignmentId: 'assignment-1',
+              range: sessionRange(78, 1, 5),
+              matchesAssignment: true,
+            },
+          ],
+        },
+        revision: {
+          assigned: [{ assignmentId: 'assignment-2', range: sessionRange(67, 1, 10) }],
+          recited: [
+            {
+              recordId: 'record-2',
+              assignmentId: 'assignment-2',
+              range: sessionRange(67, 1, 6),
+              matchesAssignment: false,
+            },
+          ],
+        },
+        evaluation: {
+          scores: { MEMORIZATION: 9, REVISION: 7.5, PERFORMANCE: null, TAJWEED: 8 },
+          note: 'Review the end of Al-Mulk',
+        },
+      },
+      {
+        ...session('session-2', '2026-12-07'),
+        attendance: 'ABSENT',
+        memorization: {
+          assigned: [{ assignmentId: 'assignment-3', range: sessionRange(78, 6, 10) }],
+          recited: [],
+        },
+        revision: { assigned: [], recited: [] },
+        evaluation: null,
+      },
+      {
+        ...session('session-3', '2026-12-09'),
+        sessionStatus: 'IN_PROGRESS',
+        attendance: null,
+        memorization: { assigned: [], recited: [] },
+        revision: { assigned: [], recited: [] },
+        evaluation: null,
+      },
+    ],
+  };
+}
+
+export const studentSessionsReport = (schoolId = 'school-1', total = 3) =>
+  ok(studentSessionsData(schoolId), pageMeta(total));
+
 export function groupReport(schoolId = 'school-1'): FakeResponse {
   return ok(
     {

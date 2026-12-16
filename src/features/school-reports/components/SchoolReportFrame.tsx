@@ -7,7 +7,7 @@ import { PageContainer, PageHeader } from '@/components/shared';
 import {
   ExportButtons,
   formatBusinessDate,
-  type ReportKind,
+  type FileReportKind,
   type ReportPeriod,
 } from '@/features/reports';
 import { formatDateTime } from '@/lib/utils/format-date';
@@ -20,7 +20,7 @@ interface SchoolReportFrameProps {
   /** The page in the reports navigation (the Parent report sits under Parents). */
   page: SchoolReportPage;
   /** The report on screen, for its title, description and files. */
-  kind: ReportKind;
+  kind: FileReportKind;
   state: SchoolReportFiltersState;
   /** The documented query of the report on screen (the files use the same). */
   query: Record<string, string>;

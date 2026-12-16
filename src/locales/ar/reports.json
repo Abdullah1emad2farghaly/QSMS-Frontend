@@ -289,5 +289,28 @@
     "openList": "الذهاب إلى تقرير أولياء الأمور",
     "childrenNote": "أبناؤه في هذه المؤسسة، ويلي ذلك تقرير كل ابن.",
     "noChildren": "لا أبناء له في هذه المؤسسة."
+  },
+  "sessions": {
+    "memorization": "الحفظ",
+    "revision": "المراجعة",
+    "assigned": "المقرر",
+    "recited": "ما سمّعه",
+    "nothingAssigned": "لم يُقرَّر شيء",
+    "nothingRecited": "لم يُسجَّل شيء",
+    "evaluation": "التقييم",
+    "notEvaluated": "لم يُقيَّم في هذه الجلسة",
+    "note": "ملاحظة المعلم",
+    "teacher": "المعلم",
+    "inProgress": "جارية",
+    "count_zero": "لا جلسات",
+    "count_one": "جلسة واحدة",
+    "count_two": "جلستان",
+    "count_few": "{{formatted}} جلسات",
+    "count_many": "{{formatted}} جلسة",
+    "count_other": "{{formatted}} جلسة",
+    "empty": "لا توجد جلسات لمجموعات الطالب في هذه الفترة.",
+    "joinedAfter": "التحق الطالب بعد هذه الفترة، فلا يوجد ما يُعرض.",
+    "openSessions": "جلسة بجلسة",
+    "openSummary": "التقرير المجمّع"
   }
 }

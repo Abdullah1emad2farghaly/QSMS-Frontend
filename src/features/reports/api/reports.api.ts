@@ -13,9 +13,10 @@ import type {
   SelectorGroup,
   SelectorStudent,
   StudentReport,
+  StudentSessionsReport,
   TeacherReport,
 } from '../types/report.types';
-import type { ExportFormat, ReportKind } from '../types/report-kinds';
+import { reportPath, type ExportFormat, type FileReportKind } from '../types/report-kinds';
 
 /** A paginated report: the report object plus the list's `meta`. */
 export interface PagedReport<TReport> {
@@ -48,6 +49,9 @@ export const reportsApi = {
   evaluation: (params: Record<string, string>) =>
     getPaged<EvaluationReport>('/reports/evaluation', params),
   student: (params: Record<string, string>) => getPaged<StudentReport>('/reports/student', params),
+  /** 0.91.0: ONE student, one row per session; pages of sessions. */
+  studentSessions: (params: Record<string, string>) =>
+    getPaged<StudentSessionsReport>('/reports/student/sessions', params),
   group: (params: Record<string, string>) => getPaged<GroupReport>('/reports/group', params),
   teacher: (params: Record<string, string>) => getPaged<TeacherReport>('/reports/teacher', params),
   /** 0.74.0: every Parent linked to the active organization, one row each; pages of Parents. */
@@ -57,14 +61,15 @@ export const reportsApi = {
   parent: (params: Record<string, string>) => getPaged<ParentReport>('/reports/parent', params),
 
   /**
-   * `GET /reports/{kind}/csv|xlsx`: the SAME report (same scope, period and
+   * `GET /reports/{kind}/csv|xlsx` (`/reports/student/sessions/…` for the
+   * per-session report): the SAME report (same scope, period and
    * filters) as one complete file, headers in the request language.
    */
-  export: async (kind: ReportKind, format: ExportFormat, params: Record<string, string>) => {
+  export: async (kind: FileReportKind, format: ExportFormat, params: Record<string, string>) => {
     // A file has no pages: the complete report is exported.
     const { page: _page, pageSize: _pageSize, ...query } = params;
     try {
-      const response = await httpClient.get<Blob>(`/reports/${kind}/${format}`, {
+      const response = await httpClient.get<Blob>(`/reports/${reportPath(kind)}/${format}`, {
         params: query,
         responseType: 'blob',
       });

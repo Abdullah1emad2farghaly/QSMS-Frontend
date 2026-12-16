@@ -10,7 +10,7 @@ import { useThemeStore } from '@/stores/theme.store';
 
 import { entity, storeSession, tokens } from '../setup/auth-fixtures';
 import { apiError, mockApi, ok, type FakeRequest, type FakeResponse } from '../setup/fake-api';
-import { group } from '../setup/group-fixtures';
+import { group, SURAHS } from '../setup/group-fixtures';
 import {
   page,
   parent,
@@ -31,6 +31,8 @@ import {
   parentsListReport,
   paymentReport,
   studentReport,
+  studentSessionsData,
+  studentSessionsReport,
   teacherReportPage,
 } from '../setup/school-report-fixtures';
 import { renderWithProviders } from '../setup/test-utils';
@@ -458,6 +460,124 @@ describe('one group, student, teacher or parent', () => {
   });
 });
 
+describe('a student, session by session (0.91.0)', () => {
+  const SESSIONS = { ...BASE, 'GET /quran/surahs': SURAHS };
+
+  it('opens from the student report for the same student and period', async () => {
+    const user = userEvent.setup();
+    storeSession();
+    const api = mockApi({
+      ...SESSIONS,
+      'GET /reports/student': studentReport(),
+      'GET /reports/student/sessions': studentSessionsReport(),
+    });
+    const router = renderApp('/school/reports/student?studentId=student-1&period=LAST_MONTH');
+
+    await screen.findByRole('region', { name: 'Omar Ahmed Mohamed' });
+    await user.click(screen.getByRole('link', { name: 'Session by session' }));
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'A student, session by session' }),
+    ).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/school/reports/student-sessions');
+    expect(new URLSearchParams(router.state.location.search).get('studentId')).toBe('student-1');
+    expect(await screen.findByText('3 sessions')).toBeInTheDocument();
+    expect(paramsOf(api.calls, 'GET /reports/student/sessions')).toEqual([
+      expect.objectContaining({
+        period: 'LAST_MONTH',
+        studentId: 'student-1',
+        page: '1',
+        pageSize: '20',
+      }),
+    ]);
+  });
+
+  it('shows each session as the API sent it, oldest first, with nothing added up', async () => {
+    storeSession();
+    mockApi({ ...SESSIONS, 'GET /reports/student/sessions': studentSessionsReport() });
+    renderApp('/school/reports/student-sessions?studentId=student-1');
+
+    const sessions = await screen.findAllByRole('article');
+    expect(sessions).toHaveLength(3);
+    const [first, absent, live] = sessions as [HTMLElement, HTMLElement, HTMLElement];
+    expect(first).toHaveAccessibleName('Saturday, December 5, 2026');
+    expect(first).toHaveTextContent('Al Fajr Circle');
+    expect(first).toHaveTextContent('Mahmoud Ali Hassan');
+    expect(within(first).getByText('Present')).toBeInTheDocument();
+    expect(within(first).getAllByText('النبأ 1 – 5')).toHaveLength(2);
+    expect(within(first).getByText('Matches the assignment')).toBeInTheDocument();
+    expect(within(first).getByText('Different from the assignment')).toBeInTheDocument();
+    expect(first).toHaveTextContent(/Revision\s*7\.5\s*\/\s*10/);
+    // A category the student did not have is left out, never shown as 0.
+    expect(first).not.toHaveTextContent('Performance');
+    expect(first).toHaveTextContent('Review the end of Al-Mulk');
+
+    expect(absent).toHaveAccessibleName('Monday, December 7, 2026');
+    expect(within(absent).getByText('Absent')).toBeInTheDocument();
+    expect(absent).toHaveTextContent('Nothing was recorded');
+    expect(absent).toHaveTextContent('Not evaluated in this session');
+
+    expect(within(live).getByText('In progress')).toBeInTheDocument();
+    expect(screen.queryByLabelText('Totals')).not.toBeInTheDocument();
+  });
+
+  it('pages through the sessions with the API', async () => {
+    const user = userEvent.setup();
+    storeSession();
+    const api = mockApi({
+      ...SESSIONS,
+      'GET /reports/student/sessions': studentSessionsReport('school-1', 45),
+    });
+    const router = renderApp('/school/reports/student-sessions?studentId=student-1');
+
+    expect(await screen.findByText('45 sessions')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Next' }));
+    await waitFor(() =>
+      expect(paramsOf(api.calls, 'GET /reports/student/sessions').at(-1)).toMatchObject({
+        page: '2',
+        studentId: 'student-1',
+      }),
+    );
+    expect(new URLSearchParams(router.state.location.search).get('page')).toBe('2');
+  });
+
+  it('explains a period with no session instead of showing an empty list', async () => {
+    storeSession();
+    mockApi({
+      ...SESSIONS,
+      'GET /reports/student/sessions': ok(
+        { ...studentSessionsData(), rows: [] },
+        { page: 1, pageSize: 20, total: 0, totalPages: 0 },
+      ),
+    });
+    renderApp('/school/reports/student-sessions?studentId=student-1');
+    expect(
+      await screen.findByText('No session of the student’s groups in this period.'),
+    ).toBeInTheDocument();
+  });
+
+  it('asks for a student before reading anything', async () => {
+    storeSession();
+    const api = mockApi({ ...SESSIONS, 'GET /reports/student/sessions': studentSessionsReport() });
+    renderApp('/school/reports/student-sessions');
+    expect(await screen.findByText('Choose a student to see their report.')).toBeInTheDocument();
+    expect(paramsOf(api.calls, 'GET /reports/student/sessions')).toHaveLength(0);
+  });
+
+  it('keeps a student of another school the manager runs out', async () => {
+    storeSession();
+    mockApi({ ...SESSIONS, 'GET /reports/student/sessions': studentSessionsReport('school-2') });
+    renderApp('/school/reports/student-sessions?studentId=student-9');
+
+    expect(
+      await screen.findByText(
+        'This report is not about your current school. Switch to its school to see it.',
+      ),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('article')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'CSV' })).toBeDisabled();
+  });
+});
+
 describe('exports', () => {
   beforeEach(() => {
     URL.createObjectURL = vi.fn(() => 'blob:report');
@@ -496,6 +616,33 @@ describe('exports', () => {
       expect((click.mock.contexts[0] as HTMLAnchorElement).download).toBe(`memorization.${format}`);
     },
   );
+
+  it('downloads every session of the student, not only the page on screen', async () => {
+    const user = userEvent.setup();
+    const click = vi
+      .spyOn(HTMLAnchorElement.prototype, 'click')
+      .mockImplementation(() => undefined);
+    storeSession();
+    const api = mockApi({
+      ...BASE,
+      'GET /quran/surahs': SURAHS,
+      'GET /reports/student/sessions': studentSessionsReport('school-1', 45),
+      'GET /reports/student/sessions/xlsx': {
+        status: 200,
+        body: new Blob(['a,b']),
+        headers: { 'content-disposition': 'attachment; filename="student-sessions.xlsx"' },
+      },
+    });
+    renderApp('/school/reports/student-sessions?studentId=student-1&page=2');
+
+    await screen.findByText('45 sessions');
+    await user.click(screen.getByRole('button', { name: 'Excel' }));
+    await waitFor(() => expect(click).toHaveBeenCalledTimes(1));
+    const [params] = paramsOf(api.calls, 'GET /reports/student/sessions/xlsx');
+    expect(params).toMatchObject({ period: 'THIS_MONTH', studentId: 'student-1' });
+    expect(params).not.toHaveProperty('page');
+    expect((click.mock.contexts[0] as HTMLAnchorElement).download).toBe('student-sessions.xlsx');
+  });
 
   it('exports a teacher report when it holds only this school', async () => {
     const user = userEvent.setup();

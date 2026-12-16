@@ -134,6 +134,9 @@
     "back": "Back to your report",
     "childCrumb": "Child report",
     "childTitle": "Child report",
-    "childDescription": "One child's attendance, memorization, revision, evaluations, exams and groups for a period."
+    "childDescription": "One child's attendance, memorization, revision, evaluations, exams and groups for a period.",
+    "sessionsCrumb": "Session by session",
+    "sessionsTitle": "Session by session",
+    "sessionsDescription": "Every session of your child in the period: attendance, the memorization and revision assigned and recited, and the Teacher’s evaluation, oldest first."
   }
 }

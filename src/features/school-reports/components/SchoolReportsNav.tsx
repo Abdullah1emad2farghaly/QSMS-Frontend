@@ -3,6 +3,7 @@ import {
   CalendarCheck,
   GraduationCap,
   LayoutDashboard,
+  ListChecks,
   Repeat,
   Star,
   UserRound,
@@ -30,6 +31,7 @@ export type SchoolReportPage =
   | 'payment'
   | 'group'
   | 'student'
+  | 'studentSessions'
   | 'teacher'
   | 'parents';
 
@@ -56,6 +58,7 @@ const SECTIONS: { key: 'school' | 'one'; entries: NavEntry[] }[] = [
     entries: [
       { page: 'group', icon: UsersRound },
       { page: 'student', icon: GraduationCap },
+      { page: 'studentSessions', icon: ListChecks },
       { page: 'teacher', icon: UserRound },
       { page: 'parents', icon: Users },
     ],
@@ -67,7 +70,11 @@ const PAGES: readonly SchoolReportPage[] = SECTIONS.flatMap(({ entries }) =>
 );
 
 const pathOf = (page: SchoolReportPage) =>
-  page === 'overview' ? SCHOOL_REPORTS_ROUTES.HUB : SCHOOL_REPORTS_ROUTES.report(page);
+  page === 'overview'
+    ? SCHOOL_REPORTS_ROUTES.HUB
+    : page === 'studentSessions'
+      ? SCHOOL_REPORTS_ROUTES.STUDENT_SESSIONS
+      : SCHOOL_REPORTS_ROUTES.report(page);
 
 /**
  * Moves between the reports, keeping the period. Wrapping links from small

@@ -1,4 +1,4 @@
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, ListChecks } from 'lucide-react';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router';
@@ -71,7 +71,21 @@ export default function ParentChildReportPage() {
             {({ report: data, meta }) => (
               <div className="space-y-6" aria-busy={report.isPlaceholderData || undefined}>
                 <ReportCoverage period={data.period} generatedAt={data.generatedAt} />
-                <ReportSection title={data.student.name ?? tr('unnamed.person')}>
+                <ReportSection
+                  title={data.student.name ?? tr('unnamed.person')}
+                  aside={
+                    <Link
+                      to={withPeriod(
+                        PARENT_AREA_ROUTES.childSessions(data.student.id),
+                        period.value,
+                      )}
+                      className="inline-flex items-center gap-1.5 rounded-sm text-sm font-medium text-primary hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                    >
+                      <ListChecks aria-hidden className="size-3.5" />
+                      {tr('sessions.openSessions')}
+                    </Link>
+                  }
+                >
                   <dl className="grid gap-4 text-sm sm:grid-cols-3">
                     <div>
                       <dt className="text-muted-foreground">{tr('columns.school')}</dt>

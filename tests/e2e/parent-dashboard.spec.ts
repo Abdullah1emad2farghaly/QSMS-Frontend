@@ -118,7 +118,9 @@ test("a Parent reads a child's exam results and the exam schedule, on every scre
   await expectNoHorizontalOverflow(page);
 });
 
-test("a Parent reads their report and a child's report, on every screen size", async ({ page }) => {
+test("a Parent reads their report, a child's report and its sessions, on every screen size", async ({
+  page,
+}) => {
   await signInAsParent(page);
   await page.goto('/parent/reports');
   await expect(
@@ -128,5 +130,12 @@ test("a Parent reads their report and a child's report, on every screen size", a
 
   await page.goto('/parent/reports/children/student-omar');
   await expect(page.getByText('Al-Huda Quran School')).toBeVisible();
+  await expectNoHorizontalOverflow(page);
+
+  // Session by session (0.91.0): one card per session, readable on a phone.
+  await page.getByRole('link', { name: 'Session by session' }).click();
+  await expect(page).toHaveURL(/\/parent\/reports\/children\/student-omar\/sessions/);
+  await expect(page.getByRole('article', { name: 'Saturday, December 5, 2026' })).toBeVisible();
+  await expect(page.getByText('Different from the assignment')).toBeVisible();
   await expectNoHorizontalOverflow(page);
 });

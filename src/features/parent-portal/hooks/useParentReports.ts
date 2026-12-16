@@ -42,3 +42,23 @@ export function useChildReport(query: Record<string, string>, enabled: boolean) 
         : undefined,
   });
 }
+
+/**
+ * `GET /reports/student/sessions` (0.91.0) of one of the caller's children:
+ * one page of sessions. The previous answer stays while another period or page
+ * of the SAME child loads.
+ */
+export function useChildSessionsReport(query: Record<string, string>, enabled: boolean) {
+  const { userId, enabled: signedIn } = useParentScope();
+  return useQuery({
+    queryKey: parentPortalKeys.report(userId, 'studentSessions', query),
+    queryFn: () => reportsApi.studentSessions(query),
+    enabled: signedIn && enabled,
+    staleTime: STALE_TIME.short,
+    placeholderData: (previous, previousQuery) =>
+      previousQuery?.queryKey[3] === 'studentSessions' &&
+      previousQuery.queryKey[4].studentId === query.studentId
+        ? previous
+        : undefined,
+  });
+}

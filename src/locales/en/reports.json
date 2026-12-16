@@ -285,5 +285,24 @@
     "openList": "Go to the Parents report",
     "childrenNote": "Their children in this organization. Each child’s report follows.",
     "noChildren": "No children in this organization."
+  },
+  "sessions": {
+    "memorization": "Memorization",
+    "revision": "Revision",
+    "assigned": "Assigned",
+    "recited": "Recited",
+    "nothingAssigned": "Nothing was assigned",
+    "nothingRecited": "Nothing was recorded",
+    "evaluation": "Evaluation",
+    "notEvaluated": "Not evaluated in this session",
+    "note": "Teacher’s note",
+    "teacher": "Teacher",
+    "inProgress": "In progress",
+    "count_one": "{{formatted}} session",
+    "count_other": "{{formatted}} sessions",
+    "empty": "No session of the student’s groups in this period.",
+    "joinedAfter": "The student joined after this period: there is nothing to report.",
+    "openSessions": "Session by session",
+    "openSummary": "Summary report"
   }
 }

@@ -47,6 +47,11 @@
       "title": "Student report",
       "description": "Attendance, memorization, revision, evaluations, exams, subscriptions and groups of one student."
     },
+    "studentSessions": {
+      "nav": "Session by session",
+      "title": "A student, session by session",
+      "description": "Every session of one student in the period: attendance, the memorization and revision assigned and recited, and the evaluation, oldest first. The files hold every session."
+    },
     "teacher": {
       "nav": "Teachers",
       "title": "Teacher report",

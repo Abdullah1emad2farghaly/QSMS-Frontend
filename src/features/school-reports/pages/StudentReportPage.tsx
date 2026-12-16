@@ -1,4 +1,4 @@
-import { ExternalLink } from 'lucide-react';
+import { ExternalLink, ListChecks } from 'lucide-react';
 import { useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
@@ -19,7 +19,8 @@ import { StudentChoice } from '../components/SubjectChoices';
 import { subjectReportHref } from '../components/SubjectLinks';
 import { useSchoolReportFilters } from '../hooks/useSchoolReportFilters';
 import { useReportSchool, useSchoolReport } from '../hooks/useSchoolReports';
-import { toSchoolReportQuery } from '../utils/school-report-query';
+import { SCHOOL_REPORTS_ROUTES } from '../constants/routes';
+import { SUBJECT_PARAM, toSchoolReportQuery, withPeriod } from '../utils/school-report-query';
 
 /**
  * `GET /reports/student`: everything about ONE student of the active school
@@ -88,6 +89,15 @@ export default function StudentReportPage() {
                 title={student.student.name ?? t('unnamed.person')}
                 aside={
                   <div className="flex flex-wrap gap-x-4 gap-y-1">
+                    <Link
+                      to={withPeriod(SCHOOL_REPORTS_ROUTES.STUDENT_SESSIONS, filters, {
+                        [SUBJECT_PARAM.student]: student.student.id,
+                      })}
+                      className="inline-flex items-center gap-1.5 rounded-sm text-sm font-medium text-primary hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                    >
+                      <ListChecks aria-hidden className="size-3.5" />
+                      {t('sessions.openSessions')}
+                    </Link>
                     <Link
                       to={SCHOOL_AREA_ROUTES.student(student.student.id)}
                       className="inline-flex items-center gap-1.5 rounded-sm text-sm font-medium text-primary hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"

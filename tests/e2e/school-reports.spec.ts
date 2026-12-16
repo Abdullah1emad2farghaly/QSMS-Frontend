@@ -71,6 +71,18 @@ const evaluation = {
 };
 const meta = (total: number) => ({ page: 1, pageSize: 20, total, totalPages: 1 });
 
+/** A range as `GET /reports/student/sessions` (0.91.0) computes it. */
+const SESSION_RANGE = {
+  unit: 'AYAHS',
+  first: { surah: 78, ayah: 1 },
+  last: { surah: 79, ayah: 5 },
+  segments: [
+    { surah: 78, firstAyah: 1, lastAyah: 40 },
+    { surah: 79, firstAyah: 1, lastAyah: 5 },
+  ],
+  ayahCount: 45,
+};
+
 const studentReport = {
   type: 'STUDENT',
   period: PERIOD,
@@ -295,6 +307,46 @@ async function signInAsSchoolManager(page: Page) {
         meta: meta(1),
       },
       'GET /reports/student': { data: studentReport, meta: meta(0) },
+      'GET /reports/student/sessions': {
+        data: {
+          type: 'STUDENT_SESSIONS',
+          period: PERIOD,
+          generatedAt: GENERATED,
+          student: studentReport.student,
+          effectiveStartDate: '2026-12-01',
+          rows: [
+            {
+              sessionId: 'session-1',
+              date: '2026-12-05',
+              scheduledStart: '2026-12-05T16:00:00.000Z',
+              scheduledEnd: '2026-12-05T17:00:00.000Z',
+              sessionStatus: 'COMPLETED',
+              groupId: 'group-1',
+              groupName: 'A circle with a rather long name to test wrapping',
+              teacherId: 'teacher-1',
+              teacherName: 'Mahmoud Ali Hassan Abdel Rahman',
+              attendance: 'PRESENT',
+              memorization: {
+                assigned: [{ assignmentId: 'a-1', range: SESSION_RANGE }],
+                recited: [
+                  {
+                    recordId: 'r-1',
+                    assignmentId: 'a-1',
+                    range: SESSION_RANGE,
+                    matchesAssignment: false,
+                  },
+                ],
+              },
+              revision: { assigned: [], recited: [] },
+              evaluation: {
+                scores: { MEMORIZATION: 9, REVISION: 7.5, PERFORMANCE: 8, TAJWEED: null },
+                note: 'A long note from the Teacher about the recitation, to check that it wraps on a phone.',
+              },
+            },
+          ],
+        },
+        meta: meta(1),
+      },
       'GET /reports/teacher': {
         data: {
           type: 'TEACHER',
@@ -353,7 +405,7 @@ async function switchToArabic(page: Page) {
 }
 
 test('the report pages fit every screen, in both directions', async ({ page }) => {
-  // 18 full page loads (9 reports in both directions), each waiting for the network to settle:
+  // 20 full page loads (10 reports in both directions), each waiting for the network to settle:
   // more than the default 30 s when the four workers share a slower machine.
   test.slow();
   await signInAsSchoolManager(page);
@@ -365,6 +417,7 @@ test('the report pages fit every screen, in both directions', async ({ page }) =
     '/school/reports/payment',
     `/school/reports/group?groupId=${GROUP.id}`,
     `/school/reports/student?studentId=${STUDENT.id}`,
+    `/school/reports/student-sessions?studentId=${STUDENT.id}`,
     `/school/reports/teacher?teacherId=${TEACHER.id}`,
     '/school/reports/parents',
   ];

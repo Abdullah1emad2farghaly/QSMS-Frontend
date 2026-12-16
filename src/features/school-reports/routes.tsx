@@ -48,6 +48,11 @@ export const routes: RouteObject[] = [
         lazy: lazyRoute(() => import('./pages/StudentReportPage')),
       },
       {
+        path: 'student-sessions',
+        handle: { crumb: 'schoolReports:pages.studentSessions.nav' },
+        lazy: lazyRoute(() => import('./pages/StudentSessionsReportPage')),
+      },
+      {
         path: 'teacher',
         handle: { crumb: 'schoolReports:pages.teacher.nav' },
         lazy: lazyRoute(() => import('./pages/TeacherReportPage')),

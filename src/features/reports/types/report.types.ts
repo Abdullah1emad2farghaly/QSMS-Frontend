@@ -158,6 +158,65 @@ export interface ExamResultRow {
   maxTotal: number;
 }
 
+/** A range as the per-session report gives it (0.91.0): computed by the API, never recalculated. */
+export interface SessionRange {
+  /** The unit the Teacher defined the range in. */
+  unit: 'AYAHS' | 'SURAHS' | 'PAGES' | 'QUARTERS' | 'LINES';
+  first: { surah: number; ayah: number };
+  last: { surah: number; ayah: number };
+  segments: { surah: number; firstAyah: number; lastAyah: number }[];
+  ayahCount: number;
+}
+
+/** Memorization or revision in one session: what was ASSIGNED, and what was RECITED (each record). */
+export interface SessionStudyPart {
+  assigned: { assignmentId: string; range: SessionRange }[];
+  recited: {
+    recordId: string;
+    assignmentId: string | null;
+    range: SessionRange;
+    /** true = exactly the assignment; false = a different range; null = nothing was assigned. */
+    matchesAssignment: boolean | null;
+  }[];
+}
+
+/** One session of the student, oldest first (`GET /reports/student/sessions`). */
+export interface StudentSessionRow {
+  sessionId: string;
+  /** The business date (Africa/Cairo). */
+  date: string;
+  scheduledStart: string;
+  scheduledEnd: string;
+  sessionStatus: 'COMPLETED' | 'IN_PROGRESS';
+  groupId: string;
+  groupName: string | null;
+  /** The Teacher who acted in it (the substitute when one was assigned). */
+  teacherId: string;
+  teacherName: string | null;
+  /** null: no attendance was recorded for the student. */
+  attendance: 'PRESENT' | 'ABSENT' | null;
+  memorization: SessionStudyPart;
+  revision: SessionStudyPart;
+  /**
+   * The stored scores (a category the student did not have is null) and the
+   * Teacher's note; null when not evaluated (for a Teacher, also when another
+   * Teacher recorded it).
+   */
+  evaluation: { scores: Record<ScoreCategory, number | null>; note: string | null } | null;
+}
+
+/**
+ * The per-session STUDENT report (0.91.0): ONE student, ONE row per session
+ * (COMPLETED and IN_PROGRESS) from MAX(join date, period start). Data only:
+ * nothing is summed, averaged or ranked. The JSON is paged by session; the
+ * files hold every session.
+ */
+export interface StudentSessionsReport extends ReportBase<'STUDENT_SESSIONS'> {
+  student: StudentReport['student'];
+  effectiveStartDate: string | null;
+  rows: StudentSessionRow[];
+}
+
 export interface StudentReport extends ReportBase<'STUDENT'> {
   student: {
     id: string;

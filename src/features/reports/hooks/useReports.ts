@@ -6,7 +6,12 @@ import { STALE_TIME } from '@/lib/query';
 
 import { reportsApi } from '../api/reports.api';
 import { reportKeys } from '../constants/query-keys';
-import type { ExportFormat, ReportKind } from '../types/report-kinds';
+import {
+  reportPath,
+  type ExportFormat,
+  type FileReportKind,
+  type ReportKind,
+} from '../types/report-kinds';
 
 function useScope() {
   const organizationId = useActiveOrganizationId();
@@ -69,7 +74,7 @@ export function useOrganizationTeachers() {
 }
 
 /** Downloads the complete report file; one at a time per report (the button waits). */
-export function useReportExport(kind: ReportKind) {
+export function useReportExport(kind: FileReportKind) {
   return useMutation({
     mutationFn: async ({
       format,
@@ -84,12 +89,17 @@ export function useReportExport(kind: ReportKind) {
   });
 }
 
-function defaultFileName(kind: ReportKind, format: ExportFormat, query: Record<string, string>) {
+function defaultFileName(
+  kind: FileReportKind,
+  format: ExportFormat,
+  query: Record<string, string>,
+) {
   const period =
     query.period === 'CUSTOM' && query.startDate && query.endDate
       ? `${query.startDate}_${query.endDate}`
       : (query.period ?? '').toLowerCase();
-  return period ? `qsms-${kind}-report-${period}.${format}` : `qsms-${kind}-report.${format}`;
+  const name = reportPath(kind).replace('/', '-');
+  return period ? `qsms-${name}-report-${period}.${format}` : `qsms-${name}-report.${format}`;
 }
 
 function saveFile(blob: Blob, fileName: string) {

@@ -1,4 +1,4 @@
-import { ExternalLink, GraduationCap } from 'lucide-react';
+import { ExternalLink, GraduationCap, ListChecks } from 'lucide-react';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
@@ -116,16 +116,28 @@ export default function ParentReportsPage() {
                             : tr('student.sinceJoining')}
                         </p>
                       </div>
-                      <Link
-                        to={withPeriod(
-                          PARENT_AREA_ROUTES.childReport(child.student.id),
-                          period.value,
-                        )}
-                        className={`${linkClassName} text-sm`}
-                      >
-                        {t('reports.openChild')}
-                        <ExternalLink aria-hidden className="size-3.5" />
-                      </Link>
+                      <div className="flex flex-wrap gap-x-4 gap-y-1">
+                        <Link
+                          to={withPeriod(
+                            PARENT_AREA_ROUTES.childSessions(child.student.id),
+                            period.value,
+                          )}
+                          className={`${linkClassName} text-sm`}
+                        >
+                          <ListChecks aria-hidden className="size-3.5" />
+                          {tr('sessions.openSessions')}
+                        </Link>
+                        <Link
+                          to={withPeriod(
+                            PARENT_AREA_ROUTES.childReport(child.student.id),
+                            period.value,
+                          )}
+                          className={`${linkClassName} text-sm`}
+                        >
+                          {t('reports.openChild')}
+                          <ExternalLink aria-hidden className="size-3.5" />
+                        </Link>
+                      </div>
                     </header>
                     <StudentSections report={child} />
                   </article>

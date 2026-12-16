@@ -10,7 +10,14 @@ import { changeLanguage } from '@/lib/i18n';
 import { storeSession } from '../setup/auth-fixtures';
 import { apiError, mockApi, ok } from '../setup/fake-api';
 import { parentChildApi, parentTokens } from '../setup/parent-fixtures';
-import { PERIOD, pageMeta, studentReportData } from '../setup/school-report-fixtures';
+import { SURAHS } from '../setup/group-fixtures';
+import {
+  PERIOD,
+  pageMeta,
+  studentReportData,
+  studentSessionsData,
+  studentSessionsReport,
+} from '../setup/school-report-fixtures';
 import { renderWithProviders } from '../setup/test-utils';
 
 /*
@@ -46,6 +53,8 @@ function reportsApi(overrides: Parameters<typeof parentChildApi>[0] = {}) {
     ...parentChildApi({
       'GET /reports/parent': PARENT_REPORT,
       'GET /reports/student': ok(childReportData(), pageMeta(1)),
+      'GET /reports/student/sessions': studentSessionsReport(),
+      'GET /quran/surahs': SURAHS,
       ...overrides,
     }),
     'POST /auth/refresh': ok(parentTokens()),
@@ -191,6 +200,80 @@ describe("a child's report", () => {
   });
 });
 
+describe("a child's sessions (0.91.0)", () => {
+  it('opens from the child report for the same period, and links back to it', async () => {
+    const user = userEvent.setup();
+    storeSession();
+    const api = mockApi(reportsApi());
+    const router = renderApp('/parent/reports/children/student-1?period=LAST_MONTH');
+
+    await screen.findByText('Omar Ahmed Mohamed');
+    await user.click(screen.getByRole('link', { name: 'Session by session' }));
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Session by session' }),
+    ).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/parent/reports/children/student-1/sessions');
+    expect(router.state.location.search).toBe('?period=LAST_MONTH');
+    expect(api.callsTo('GET /reports/student/sessions').map((call) => call.params)).toEqual([
+      { period: 'LAST_MONTH', studentId: 'student-1', page: '1', pageSize: '20' },
+    ]);
+
+    const sessions = await screen.findAllByRole('article');
+    expect(sessions).toHaveLength(3);
+    expect(sessions[0]).toHaveTextContent('Matches the assignment');
+    expect(sessions[0]).toHaveTextContent('Review the end of Al-Mulk');
+    expect(within(sessions[1] as HTMLElement).getByText('Absent')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Summary report' })).toHaveAttribute(
+      'href',
+      '/parent/reports/children/student-1?period=LAST_MONTH',
+    );
+  });
+
+  it('opens for each child from the Parent report', async () => {
+    const user = userEvent.setup();
+    storeSession();
+    mockApi(reportsApi());
+    const router = renderApp('/parent/reports');
+
+    const child = await screen.findByRole('article', { name: 'Omar Ahmed Mohamed' });
+    await user.click(within(child).getByRole('link', { name: 'Session by session' }));
+    await waitFor(() =>
+      expect(router.state.location.pathname).toBe('/parent/reports/children/student-1/sessions'),
+    );
+  });
+
+  it('says so when the child joined after the period', async () => {
+    storeSession();
+    mockApi(
+      reportsApi({
+        'GET /reports/student/sessions': ok(
+          { ...studentSessionsData(), effectiveStartDate: null, rows: [] },
+          { page: 1, pageSize: 20, total: 0, totalPages: 0 },
+        ),
+      }),
+    );
+    renderApp('/parent/reports/children/student-1/sessions?period=LAST_MONTH');
+
+    expect(
+      await screen.findByText('The student joined after this period: there is nothing to report.'),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('article')).not.toBeInTheDocument();
+  });
+
+  it('shows a refused student as a failure', async () => {
+    storeSession();
+    mockApi(
+      reportsApi({
+        'GET /reports/student/sessions': apiError(403, 'REPORT_SCOPE_FORBIDDEN'),
+      }),
+    );
+    renderApp('/parent/reports/children/student-9/sessions');
+
+    expect(await screen.findByText('The report could not be produced.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'CSV' })).toBeDisabled();
+  });
+});
+
 describe('report files', () => {
   beforeEach(() => {
     URL.createObjectURL = vi.fn(() => 'blob:report');
@@ -226,5 +309,30 @@ describe('report files', () => {
       { period: 'LAST_MONTH' },
     ]);
     expect((click.mock.contexts[0] as HTMLAnchorElement).download).toBe(`parent.${format}`);
+  });
+
+  it('downloads every session of a child as CSV', async () => {
+    const user = userEvent.setup();
+    const click = vi
+      .spyOn(HTMLAnchorElement.prototype, 'click')
+      .mockImplementation(() => undefined);
+    storeSession();
+    const api = mockApi(
+      reportsApi({
+        'GET /reports/student/sessions/csv': {
+          status: 200,
+          body: new Blob(['a,b'], { type: 'text/csv' }),
+          headers: { 'content-disposition': 'attachment; filename="sessions.csv"' },
+        },
+      }),
+    );
+    renderApp('/parent/reports/children/student-1/sessions?period=LAST_MONTH&page=2');
+
+    await screen.findAllByRole('article');
+    await user.click(screen.getByRole('button', { name: 'CSV' }));
+    await waitFor(() => expect(click).toHaveBeenCalledTimes(1));
+    expect(api.callsTo('GET /reports/student/sessions/csv').map((call) => call.params)).toEqual([
+      { period: 'LAST_MONTH', studentId: 'student-1' },
+    ]);
   });
 });

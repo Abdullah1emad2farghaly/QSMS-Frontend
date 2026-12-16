@@ -103,6 +103,18 @@ function slot(id: string, dayOfWeek: string, startTime: string, endTime: string)
 }
 
 /** Omar's STUDENT report as a Parent receives it: every section but subscriptions. */
+/** A range as `GET /reports/student/sessions` (0.91.0) computes it. */
+const SESSION_RANGE = {
+  unit: 'AYAHS',
+  first: { surah: 78, ayah: 1 },
+  last: { surah: 79, ayah: 5 },
+  segments: [
+    { surah: 78, firstAyah: 1, lastAyah: 40 },
+    { surah: 79, firstAyah: 1, lastAyah: 5 },
+  ],
+  ayahCount: 45,
+};
+
 const omarReport = {
   type: 'STUDENT',
   period: { kind: 'THIS_MONTH', startDate: '2026-12-01', endDate: '2026-12-31' },
@@ -350,6 +362,46 @@ export async function signInAsParent(page: Page) {
       'GET /reports/student': {
         data: omarReport,
         meta: { page: 1, pageSize: 20, total: 0, totalPages: 1 },
+      },
+      'GET /reports/student/sessions': {
+        data: {
+          type: 'STUDENT_SESSIONS',
+          period: omarReport.period,
+          generatedAt: omarReport.generatedAt,
+          student: omarReport.student,
+          effectiveStartDate: omarReport.effectiveStartDate,
+          rows: [
+            {
+              sessionId: 'session-1',
+              date: '2026-12-05',
+              scheduledStart: '2026-12-05T16:00:00.000Z',
+              scheduledEnd: '2026-12-05T17:00:00.000Z',
+              sessionStatus: 'COMPLETED',
+              groupId: 'group-1',
+              groupName: 'A circle with a rather long name to test wrapping',
+              teacherId: 'teacher-1',
+              teacherName: 'Mahmoud Ali Hassan Abdel Rahman',
+              attendance: 'PRESENT',
+              memorization: {
+                assigned: [{ assignmentId: 'a-1', range: SESSION_RANGE }],
+                recited: [
+                  {
+                    recordId: 'r-1',
+                    assignmentId: 'a-1',
+                    range: SESSION_RANGE,
+                    matchesAssignment: false,
+                  },
+                ],
+              },
+              revision: { assigned: [], recited: [] },
+              evaluation: {
+                scores: { MEMORIZATION: 9, REVISION: 7.5, PERFORMANCE: 8, TAJWEED: null },
+                note: 'A long note from the Teacher about the recitation, to check that it wraps on a phone.',
+              },
+            },
+          ],
+        },
+        meta: { page: 1, pageSize: 20, total: 1, totalPages: 1 },
       },
       'GET /notifications/unread-count': { data: { unreadCount: 2 } },
       'GET /notifications': {
