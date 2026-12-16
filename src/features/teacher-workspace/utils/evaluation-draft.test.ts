@@ -5,11 +5,13 @@ import type {
   EvaluationCategory,
   SessionAttendance,
   StudyAssignment,
+  StudyRecord,
 } from '@/features/academics';
 import type { GroupMember } from '@/features/groups';
 
 import {
   availableCategories,
+  canRecordAsAssigned,
   draftChanges,
   evaluationOutcomes,
   evaluationPhase,
@@ -55,18 +57,19 @@ function row(overrides: Partial<EvaluationRow>): EvaluationRow {
     evaluation: null,
     absent: false,
     categories: ['MEMORIZATION', 'PERFORMANCE', 'TAJWEED'],
+    recitation: { memorization: 'none', revision: 'none' },
     ...overrides,
   };
 }
 
 describe('evaluationPhase', () => {
-  it('follows the scheduled times: 15 minutes before the start, the end, then 15 minutes of grace', () => {
+  it('follows the scheduled times: 15 minutes before the start, the end, then 30 minutes more', () => {
     expect(evaluationPhase(SESSION, at('2026-12-02T15:44:59.000Z'))).toBe('before');
     expect(evaluationPhase(SESSION, at('2026-12-02T15:45:00.000Z'))).toBe('open');
     expect(evaluationPhase(SESSION, at('2026-12-02T17:00:00.000Z'))).toBe('open');
     expect(evaluationPhase(SESSION, at('2026-12-02T17:00:01.000Z'))).toBe('grace');
-    expect(evaluationPhase(SESSION, at('2026-12-02T17:15:00.000Z'))).toBe('grace');
-    expect(evaluationPhase(SESSION, at('2026-12-02T17:15:01.000Z'))).toBe('closed');
+    expect(evaluationPhase(SESSION, at('2026-12-02T17:30:00.000Z'))).toBe('grace');
+    expect(evaluationPhase(SESSION, at('2026-12-02T17:30:01.000Z'))).toBe('closed');
     expect(
       evaluationPhase({ ...SESSION, status: 'CANCELLED' }, at('2026-12-02T16:10:00.000Z')),
     ).toBe('cancelled');
@@ -128,12 +131,13 @@ describe('availableCategories and rows', () => {
     ]);
   });
 
-  it('allows creating while open or in grace, modifying only while open', () => {
+  it('allows creating and modifying until 30 minutes after the end', () => {
     const saved = row({ evaluation: evaluation('student-1', { MEMORIZATION: 8 }) });
     expect(rowAccess(row({}), 'open')).toBe('create');
     expect(rowAccess(row({}), 'grace')).toBe('create');
     expect(rowAccess(saved, 'open')).toBe('modify');
-    expect(rowAccess(saved, 'grace')).toBe('read');
+    expect(rowAccess(saved, 'grace')).toBe('modify');
+    expect(rowAccess(saved, 'closed')).toBe('read');
     expect(rowAccess(row({}), 'before')).toBe('read');
     expect(rowAccess(row({ absent: true }), 'open')).toBe('read');
     expect(rowAccess(row({ categories: [] }), 'open')).toBe('read');
@@ -225,16 +229,128 @@ describe('rowChange and draftChanges', () => {
   });
 
   it('counts what the API recorded and changed', () => {
-    const item = (outcome: 'RECORDED' | 'UPDATED' | 'UNCHANGED') => ({
+    const item = (
+      outcome: 'RECORDED' | 'UPDATED' | 'UNCHANGED',
+      memorizationRecordOutcome: 'RECORDED' | 'ALREADY_RECORDED' | null = null,
+    ) => ({
       studentId: 's',
       outcome,
       evaluation: evaluation('s', {}),
+      memorizationRecord: null,
+      memorizationRecordOutcome,
+      revisionRecord: null,
+      revisionRecordOutcome: null,
     });
     expect(
       evaluationOutcomes({
         sessionId: 'session-1',
-        results: [item('RECORDED'), item('UPDATED'), item('UNCHANGED'), item('RECORDED')],
+        results: [
+          item('RECORDED', 'RECORDED'),
+          item('UPDATED', 'ALREADY_RECORDED'),
+          item('UNCHANGED'),
+          item('RECORDED'),
+        ],
       }),
-    ).toEqual({ recorded: 2, updated: 1 });
+    ).toEqual({ recorded: 2, updated: 1, recited: 1 });
+  });
+});
+
+describe('"as assigned" with the evaluation (0.90.0)', () => {
+  const record = (studentId: string, matchesAssignment: boolean | null) =>
+    ({ id: `r-${studentId}`, studentId, matchesAssignment }) as unknown as StudyRecord;
+
+  it('knows, per kind, whether a student has an assignment and whether it is fulfilled', () => {
+    const shared = { id: 'a', studentId: null, status: 'ACTIVE' } as StudyAssignment;
+    const rows = evaluationRows({
+      roster: [
+        { studentId: 'student-1', fullName: 'Omar' },
+        { studentId: 'student-2', fullName: 'Ali' },
+      ] as unknown as GroupMember[],
+      evaluations: [],
+      attendance: { students: [] } as unknown as SessionAttendance,
+      memorization: [shared],
+      revision: [],
+      memorizationRecords: [record('student-1', true), record('student-2', false)],
+      revisionRecords: [],
+      mode: 'GROUP',
+    });
+    expect(rows.map((item) => item.recitation)).toEqual([
+      { memorization: 'done', revision: 'none' },
+      { memorization: 'open', revision: 'none' },
+    ]);
+  });
+
+  it('can be ticked until the end only, for an assignment not fulfilled yet', () => {
+    const open = row({ recitation: { memorization: 'open', revision: 'done' } });
+    expect(canRecordAsAssigned(open, 'open', 'memorization')).toBe(true);
+    expect(canRecordAsAssigned(open, 'open', 'revision')).toBe(false);
+    expect(canRecordAsAssigned(open, 'grace', 'memorization')).toBe(false);
+    expect(
+      canRecordAsAssigned(
+        row({ absent: true, recitation: open.recitation }),
+        'open',
+        'memorization',
+      ),
+    ).toBe(false);
+  });
+
+  it('sends the flag with a new evaluation, never for a kind that cannot be ticked', () => {
+    const open = row({ recitation: { memorization: 'open', revision: 'none' } });
+    const entry = {
+      scores: { MEMORIZATION: '9', PERFORMANCE: '9', TAJWEED: '8' },
+      note: '',
+      asAssigned: { memorization: true, revision: true },
+    };
+    expect(rowChange(open, entry, 'create', 'open').write).toEqual({
+      studentId: 'student-1',
+      scores: [
+        { category: 'MEMORIZATION', score: 9 },
+        { category: 'PERFORMANCE', score: 9 },
+        { category: 'TAJWEED', score: 8 },
+      ],
+      memorizationAsAssigned: true,
+    });
+    // After the end the scores are still saved, without the recitation.
+    expect(rowChange(open, entry, 'create', 'grace').write?.memorizationAsAssigned).toBe(undefined);
+    // Ticked alone, a new evaluation still needs its scores.
+    expect(
+      rowChange(
+        open,
+        { scores: {}, note: '', asAssigned: { memorization: true } },
+        'create',
+        'open',
+      ).errors,
+    ).toEqual({ MEMORIZATION: 'required', PERFORMANCE: 'required', TAJWEED: 'required' });
+  });
+
+  it('ticked alone on a saved evaluation, sends the saved scores again with the flag', () => {
+    const saved = row({
+      evaluation: evaluation('student-1', { MEMORIZATION: 8, PERFORMANCE: 9, TAJWEED: 7 }),
+      recitation: { memorization: 'open', revision: 'none' },
+    });
+    expect(
+      rowChange(
+        saved,
+        { scores: {}, note: '', asAssigned: { memorization: true } },
+        'modify',
+        'open',
+      ).write,
+    ).toEqual({
+      studentId: 'student-1',
+      scores: [
+        { category: 'MEMORIZATION', score: 8 },
+        { category: 'PERFORMANCE', score: 9 },
+        { category: 'TAJWEED', score: 7 },
+      ],
+      memorizationAsAssigned: true,
+    });
+    expect(
+      rowChange(
+        saved,
+        { scores: {}, note: '', asAssigned: { memorization: false } },
+        'modify',
+        'open',
+      ).write,
+    ).toBeNull();
   });
 });

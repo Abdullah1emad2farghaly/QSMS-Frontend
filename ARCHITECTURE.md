@@ -2023,7 +2023,10 @@ The session page's `memorization` and `revision` tabs are replaced by one tab, `
 | Next session's assignments    | IN_PROGRESS only                                                     |
 
 A cancelled session allows nothing. The notes above the sheet say until when each is possible; the
-recitation is refreshed every minute while records or corrections are possible.
+recitation is refreshed every minute while records or corrections are possible. The "Set for the next
+session" part says again, in itself, why nothing can be set yet: while the session is OPEN, from what
+time (its start; the session is read again every minute, so the part opens by itself), and once it is
+COMPLETED, that it is too late.
 
 **Code.** `StudyKit` keeps what differs per kind: the range form, `requestOf`, `RangeSummary` and the
 per-item writes (correct, change, cancel); reading and the two combined writes are shared
@@ -2039,9 +2042,7 @@ their 30-minute window, the next session's assignments, the read-only states, th
 Arabic); `tests/e2e/teacher-recitation.spec.ts` replaces `teacher-memorization.spec.ts` and
 `teacher-revision.spec.ts`.
 
-**Not changed here.** Evaluations keep their own window (15 minutes of grace after the end, missing
-evaluations only), although Swagger 0.85.0 describes recording and modifying scores until 30 minutes after
-the end; that is left for a decision.
+**Evaluations' window** followed later (§60): scores are recorded and modified until 30 minutes after the end.
 
 ## 56. API 0.86–0.88: searching people, and a parent registered with their child
 
@@ -2152,3 +2153,43 @@ On a phone the four scores sit two by two. The request, its checks and its windo
 for the fields hidden until tapped, Next student, Done, the draft kept, and the save opening the student
 to correct) and `tests/e2e/teacher-evaluations.spec.ts` (no field before a tap, the focus on the first
 score, both directions).
+
+## 60. API 0.88.2–0.90.0: "as assigned" with the evaluation, no range direction, the evaluation window
+
+**Evaluation window (Swagger: from 15 minutes before the start through 30 minutes after the scheduled
+end the Teacher records and may modify scores).** `EVALUATION_GRACE_MS` is 30 minutes and a saved
+evaluation can be changed in it too (`rowAccess`: `modify` in `open` and `grace`). `grace` stays its own
+phase because a recitation can no longer be recorded then; the notes say until when scores can be saved.
+
+**"As assigned" with the evaluation (0.90.0).** `POST /evaluations/sessions/{id}/records` takes, per
+student, `memorizationAsAssigned` / `revisionAsAssigned`: the server records the recitation with the
+ACTIVE assignment's own range (`matchesAssignment = true`) in the same transaction and with the same GPS
+reading; the result carries `memorizationRecord` / `revisionRecord` and `RECORDED | ALREADY_RECORDED`.
+
+- `evaluationRows` gives each row `recitation` per kind (`AsAssignedState`): `none` (no ACTIVE assignment
+  of that kind for the student: the API would refuse, `EVALUATION_NO_ASSIGNMENT_TO_RECORD`), `done` (a
+  record of the session already fulfils it) or `open`. It reads the session's recitation the section
+  already loads (`GET /recitation/sessions/{id}`).
+- In a student's opened fields, "Recitation" offers "Recited the memorization / revision as assigned" for
+  each kind that is `open`, until the session's scheduled END (`canRecordAsAssigned`; Modules 27 / 28
+  close then); a fulfilled one says so instead. Nothing is shown for a kind without an assignment.
+- The tick is part of the draft (`EvaluationEntry.asAssigned`) and goes with the write: with a new
+  evaluation (which still needs every score), or alone on a saved one, whose saved scores are then sent
+  again (the API answers UNCHANGED) so that the request carries the student.
+- After a save with a tick, the session's recitation is read again; `EVALUATION_NO_ASSIGNMENT_TO_RECORD`
+  reads it again too. The toast adds how many recitations were recorded.
+
+**No range direction (0.89.0).** A memorization or revision range no longer needs `direction`: the API
+uses the group's progression and ignores a sent one (backward = the surahs in reverse order, each surah
+read from its first ayah). The range forms no longer offer a direction: the draft always takes the group's
+(`draftFromRevisionRange`, `MemorizationRangeForm`), and `GroupDirection` says which it is (and what
+backward means). The request types still carry it, as the group's.
+
+**Excel import (0.88.2).** The template has no parent name column (the four-part student name carries
+it): `parentName` is gone from `ImportColumn` and the column labels; "Student name (four parts)".
+
+**Tests.** `evaluation-draft.test.ts` (the 30-minute window, the recitation states, when a tick can be
+sent, a tick alone on a saved evaluation, the outcomes), `revision.test.ts` (the group's direction), and
+`tests/integration/teacher-evaluations.test.tsx` (as assigned in the same request and shown done
+afterwards, a tick alone on a saved evaluation, the refusal, not offered after the end; the window).
+

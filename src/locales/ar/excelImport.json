@@ -135,9 +135,8 @@
     "unknown": "لم يُفحص"
   },
   "columns": {
-    "studentName": "اسم الطالب",
+    "studentName": "اسم الطالب (رباعي)",
     "studentNationalId": "الرقم القومي للطالب",
-    "parentName": "اسم ولي الأمر",
     "parentPhone": "هاتف ولي الأمر",
     "parentAddress": "عنوان ولي الأمر",
     "groupName": "اسم المجموعة",

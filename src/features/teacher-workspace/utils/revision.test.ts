@@ -141,7 +141,7 @@ describe('revision ranges from the API', () => {
     ).toBeNull();
   });
 
-  it('fills the form from the input, or leaves it empty in the group direction', () => {
+  it('fills the form from the input, always in the group direction (0.89.0)', () => {
     expect(
       draftFromRevisionRange(
         revisionRange({
@@ -153,7 +153,7 @@ describe('revision ranges from the API', () => {
         }),
         'BACKWARD',
       ),
-    ).toEqual(draft({ unit: 'SURAHS', surah: 67, amount: '3' }));
+    ).toEqual(draft({ unit: 'SURAHS', surah: 67, amount: '3', direction: 'BACKWARD' }));
     expect(
       draftFromRevisionRange(
         revisionRange({ form: 'FROM_SURAH_TO_SURAH', fromSurah: 78, toSurah: 80 }),

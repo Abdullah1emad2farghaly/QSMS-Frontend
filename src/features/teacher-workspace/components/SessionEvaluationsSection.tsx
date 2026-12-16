@@ -49,25 +49,22 @@ function WindowNotes({
   const { t } = useTranslation('teacherWorkspace');
   const time = (iso: string) =>
     formatTimeInZone(iso, language, BUSINESS_TIME_ZONE, { zoneName: false });
+  const writableUntil = new Date(
+    Date.parse(session.scheduledEnd) + EVALUATION_GRACE_MS,
+  ).toISOString();
   switch (phase) {
     case 'before':
       return <Alert tone="info">{t('evaluations.window.before')}</Alert>;
     case 'open':
       return (
         <div className="space-y-1 text-sm text-pretty text-muted-foreground">
-          <p>{t('evaluations.window.open', { time: time(session.scheduledEnd) })}</p>
+          <p>{t('evaluations.window.open', { time: time(writableUntil) })}</p>
           <p>{t('evaluations.window.rules')}</p>
         </div>
       );
     case 'grace':
       return (
-        <Alert tone="warning">
-          {t('evaluations.window.grace', {
-            time: time(
-              new Date(Date.parse(session.scheduledEnd) + EVALUATION_GRACE_MS).toISOString(),
-            ),
-          })}
-        </Alert>
+        <Alert tone="warning">{t('evaluations.window.grace', { time: time(writableUntil) })}</Alert>
       );
     case 'closed':
       return <Alert tone="info">{t('evaluations.window.closed')}</Alert>;
@@ -175,6 +172,8 @@ export function SessionEvaluationsSection({
                 attendance: data.attendance,
                 memorization: data.memorization.scheduled,
                 revision: data.revision.scheduled,
+                memorizationRecords: data.memorization.records,
+                revisionRecords: data.revision.records,
                 mode: group.learningMode,
               })}
               phase={phase}

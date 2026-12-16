@@ -233,7 +233,6 @@
       "ayahHint": "From 1 to {{max}}.",
       "unit": "Unit",
       "amount": "Amount",
-      "direction": "Direction",
       "units": {
         "AYAHS": "Ayahs",
         "PAGES": "Pages",
@@ -246,7 +245,9 @@
         "invalid": "Enter a whole number of 1 or more.",
         "outOfRange": "This surah has {{max}} ayahs."
       },
-      "note": "The ayahs covered are calculated by the system from these four values."
+      "note": "The ayahs covered are calculated by the system from these four values.",
+      "groupDirection": "Direction: {{direction}}, the group’s progression.",
+      "backwardNote": "The surahs go in reverse order, each surah read from its first ayah to its last."
     },
     "next": {
       "set": "Set the assignment",
@@ -331,9 +332,9 @@
   "evaluations": {
     "window": {
       "before": "Evaluations can be recorded from 15 minutes before the session starts.",
-      "open": "Scores can be recorded and changed until {{time}}. Saving checks your location at the school.",
+      "open": "Scores can be recorded and changed until {{time}}, 30 minutes after the session ends. Saving checks your location at the school.",
       "rules": "Each category gets its own score from 0 to 10 (the system keeps two decimals). The note is optional and is saved once with the evaluation; it cannot be changed later.",
-      "grace": "The session has ended. Until {{time}} only students without an evaluation can still be evaluated; saved scores are final.",
+      "grace": "The session has ended. Scores can still be recorded and changed until {{time}}; the recitation can no longer be recorded.",
       "closed": "The time for evaluating this session has ended: its evaluations are final.",
       "cancelled": "This session was cancelled: it cannot be evaluated."
     },
@@ -368,7 +369,24 @@
       "submit": "Save evaluations",
       "tooMany": "At most {{max}} students can be saved at once.",
       "fix": "Some scores are missing or not valid. Check the highlighted fields.",
-      "done": "Evaluations saved: {{recorded}} recorded, {{updated}} changed."
+      "done": "Evaluations saved: {{recorded}} recorded, {{updated}} changed.",
+      "recited_one": "Recitation recorded as assigned: {{formatted}}.",
+      "recited_other": "Recitations recorded as assigned: {{formatted}}."
+    },
+    "asAssigned": {
+      "title": "Recitation",
+      "label": {
+        "memorization": "Recited the memorization as assigned",
+        "revision": "Recited the revision as assigned"
+      },
+      "for": {
+        "memorization": "{{name}} recited the memorization as assigned",
+        "revision": "{{name}} recited the revision as assigned"
+      },
+      "done": {
+        "memorization": "Memorization recited as assigned",
+        "revision": "Revision recited as assigned"
+      }
     }
   },
   "exams": {
@@ -503,7 +521,9 @@
       "changes_one": "{{formatted}} assignment not saved",
       "changes_other": "{{formatted}} assignments not saved",
       "submit": "Save the next session's assignments",
-      "saved": "The next session's assignments are saved."
+      "saved": "The next session's assignments are saved.",
+      "lockedUntilStart": "You can set them once this session starts, at {{time}}. The page updates by itself.",
+      "lockedEnded": "This session has ended: the next session's memorization and revision can no longer be set from it."
     }
   }
 }

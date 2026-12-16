@@ -16,7 +16,6 @@ import { formatNumber } from '@/lib/utils/format-number';
 import type { StudyRangeFormProps } from '../types/study-kit.types';
 import {
   QURAN_QUARTERS,
-  RANGE_DIRECTIONS,
   REVISION_UNITS,
   type RevisionRangeRequest,
 } from '../types/teacher-workspace.types';
@@ -28,7 +27,7 @@ import {
   type RevisionErrors,
   type RevisionForm,
 } from '../utils/revision';
-import { useAyahCount } from './RangeFields';
+import { GroupDirection, useAyahCount } from './RangeFields';
 import { PagePreview, StartPreview } from './RangePreviews';
 import { StartFromText } from './StartFromText';
 
@@ -184,14 +183,6 @@ export function RevisionRangeFields({
       })),
     [t],
   );
-  const directionOptions = useMemo<ComboboxOption[]>(
-    () =>
-      RANGE_DIRECTIONS.map((direction) => ({
-        value: direction,
-        label: t(`progression.${direction}.label`, { ns: 'groups' }),
-      })),
-    [t],
-  );
   const quarters = useQuarters();
   const startMax =
     value.unit === 'AYAHS'
@@ -270,24 +261,6 @@ export function RevisionRangeFields({
               />
             )}
           </FormField>
-          <FormField label={t('memorization.range.direction')} required>
-            {(control) => (
-              <Combobox
-                {...control}
-                value={value.direction}
-                onChange={(direction) =>
-                  onChange({
-                    ...value,
-                    direction:
-                      RANGE_DIRECTIONS.find((candidate) => candidate === direction) ??
-                      value.direction,
-                  })
-                }
-                options={directionOptions}
-                disabled={disabled}
-              />
-            )}
-          </FormField>
           {value.unit === 'AYAHS' || value.unit === 'SURAHS' ? (
             <FormField
               label={
@@ -351,6 +324,7 @@ export function RevisionRangeFields({
           </FormField>
         </div>
       )}
+      {value.form === 'START_UNIT_AMOUNT' ? <GroupDirection direction={value.direction} /> : null}
       {value.form === 'START_UNIT_AMOUNT' ? (
         value.unit === 'AYAHS' ? (
           <StartFromText

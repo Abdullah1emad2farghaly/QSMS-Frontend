@@ -76,7 +76,10 @@ export function revisionRequestOf(range: QuranRange): RevisionRangeRequest | nul
   return { unit, start, amount, direction };
 }
 
-/** A form filled with the input a range came from (to change it, or to start from it). */
+/**
+ * A form filled with the input a range came from (to change it, or to start
+ * from it), in the group's direction.
+ */
 export function draftFromRevisionRange(
   range: QuranRange | null,
   direction: RangeDirection,
@@ -92,11 +95,11 @@ export function draftFromRevisionRange(
       toSurah: request.toSurah,
     };
   }
+  // 0.89.0: the direction is the group's progression (a stored one is not offered again).
   const common = {
     ...empty,
     unit: request.unit,
     amount: String(request.amount),
-    direction: request.direction,
   };
   if (request.unit === 'AYAHS') {
     return { ...common, surah: request.surah, start: String(request.start) };

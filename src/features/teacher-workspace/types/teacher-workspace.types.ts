@@ -269,6 +269,14 @@ export interface EvaluationWrite {
   studentId: string;
   scores: EvaluationScoreWrite[];
   note?: string;
+  /**
+   * 0.90.0: also record that the student recited the memorization EXACTLY as
+   * assigned (the server takes the range from the ACTIVE assignment of the
+   * session, `matchesAssignment = true`, same transaction and GPS reading).
+   */
+  memorizationAsAssigned?: true;
+  /** 0.90.0: the same for revision. */
+  revisionAsAssigned?: true;
 }
 
 /** Body of `POST /evaluations/sessions/{id}/records`: ONE GPS reading and 1–200 students, atomic. */
@@ -280,10 +288,25 @@ export interface RecordEvaluationsRequest {
 /** RECORDED: created. UPDATED: scores changed. UNCHANGED: the same scores were sent again. */
 export type EvaluationOutcome = 'RECORDED' | 'UPDATED' | 'UNCHANGED';
 
+/**
+ * 0.90.0: what became of a recitation asked "as assigned": RECORDED (a new
+ * record with the assignment's range) or ALREADY_RECORDED (it was already
+ * fulfilled in this session; nothing new). null: not asked.
+ */
+export type AsAssignedOutcome = 'RECORDED' | 'ALREADY_RECORDED';
+
 /** `EvaluationBatchResult`. */
 export interface EvaluationBatchResult {
   sessionId: string;
-  results: { studentId: string; outcome: EvaluationOutcome; evaluation: Evaluation }[];
+  results: {
+    studentId: string;
+    outcome: EvaluationOutcome;
+    evaluation: Evaluation;
+    memorizationRecord: StudyRecord | null;
+    memorizationRecordOutcome: AsAssignedOutcome | null;
+    revisionRecord: StudyRecord | null;
+    revisionRecordOutcome: AsAssignedOutcome | null;
+  }[];
 }
 
 /** The API's limit of students per evaluation request. */

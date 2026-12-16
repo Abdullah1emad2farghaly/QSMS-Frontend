@@ -123,9 +123,8 @@
     "unknown": "Not checked"
   },
   "columns": {
-    "studentName": "Student name",
+    "studentName": "Student name (four parts)",
     "studentNationalId": "Student National ID",
-    "parentName": "Parent name",
     "parentPhone": "Parent phone",
     "parentAddress": "Parent address",
     "groupName": "Group name",

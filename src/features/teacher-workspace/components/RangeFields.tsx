@@ -2,16 +2,13 @@ import { useMemo, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Combobox, FormField, Input, type ComboboxOption } from '@/components/ui';
+import type { RangeDirection } from '@/features/academics';
 import { ReasonField } from '@/features/groups';
 import { SurahPicker, useSurahs } from '@/features/quran';
 import { formatNumber } from '@/lib/utils/format-number';
 
 import type { StudyRangeFormProps } from '../types/study-kit.types';
-import {
-  MEMORIZATION_UNITS,
-  RANGE_DIRECTIONS,
-  type RangeRequest,
-} from '../types/teacher-workspace.types';
+import { MEMORIZATION_UNITS, type RangeRequest } from '../types/teacher-workspace.types';
 import {
   draftFromRange,
   emptyRangeDraft,
@@ -30,9 +27,25 @@ export function useAyahCount(surah: number | null): number | null {
 }
 
 /**
+ * The direction of a range: the group's progression, never chosen in the form
+ * (0.89.0: the API ignores a sent direction). Backward is the surahs in
+ * reverse order, each surah read from its first ayah to its last.
+ */
+export function GroupDirection({ direction }: { direction: RangeDirection }) {
+  const { t } = useTranslation('teacherWorkspace');
+  const label = t(`progression.${direction}.label`, { ns: 'groups' });
+  return (
+    <p className="text-sm text-pretty text-muted-foreground">
+      {t('memorization.range.groupDirection', { direction: label })}
+      {direction === 'BACKWARD' ? ` ${t('memorization.range.backwardNote')}` : null}
+    </p>
+  );
+}
+
+/**
  * A memorization range as the API takes it: the starting surah and ayah, a
- * unit, an amount and a direction. The ayahs covered are the Quran Range
- * Engine's to calculate; the form only checks what it can know.
+ * unit and an amount (the direction is the group's). The ayahs covered are
+ * the Quran Range Engine's to calculate; the form only checks what it can know.
  */
 export function RangeFields({
   value,
@@ -54,14 +67,6 @@ export function RangeFields({
       MEMORIZATION_UNITS.map((unit) => ({
         value: unit,
         label: t(`memorization.range.units.${unit}`),
-      })),
-    [t],
-  );
-  const directionOptions = useMemo<ComboboxOption[]>(
-    () =>
-      RANGE_DIRECTIONS.map((direction) => ({
-        value: direction,
-        label: t(`progression.${direction}.label`, { ns: 'groups' }),
       })),
     [t],
   );
@@ -138,25 +143,8 @@ export function RangeFields({
             />
           )}
         </FormField>
-        <FormField label={t('memorization.range.direction')} required>
-          {(control) => (
-            <Combobox
-              {...control}
-              value={value.direction}
-              onChange={(direction) =>
-                onChange({
-                  ...value,
-                  direction:
-                    RANGE_DIRECTIONS.find((candidate) => candidate === direction) ??
-                    value.direction,
-                })
-              }
-              options={directionOptions}
-              disabled={disabled}
-            />
-          )}
-        </FormField>
       </div>
+      <GroupDirection direction={value.direction} />
       <StartFromText
         kind="memorization"
         start={start}
@@ -178,8 +166,9 @@ export function MemorizationRangeForm({
   onSubmit,
 }: StudyRangeFormProps<RangeRequest>) {
   const { t } = useTranslation('teacherWorkspace');
+  // 0.89.0: the direction is always the group's progression.
   const [draft, setDraft] = useState<RangeDraft>(() =>
-    initial ? draftFromRange(initial) : emptyRangeDraft(direction),
+    initial ? { ...draftFromRange(initial), direction } : emptyRangeDraft(direction),
   );
   const [reason, setReason] = useState('');
   const [errors, setErrors] = useState<RangeErrors>({});

@@ -32,6 +32,7 @@ const EVALUATIONS_CHANGED = [
 const ASSIGNMENTS_CHANGED = [
   'EVALUATION_CATEGORIES_MISMATCH',
   'EVALUATION_NO_APPLICABLE_ASSIGNMENT',
+  'EVALUATION_NO_ASSIGNMENT_TO_RECORD',
 ] as const;
 
 const CLOCK_TICK_MS = 30_000;
@@ -78,10 +79,19 @@ export function useRecordEvaluations(groupId: string, sessionId: string) {
   const evaluations = () =>
     invalidate(teacherWorkspaceKeys.evaluations(schoolId, groupId, sessionId));
 
+  const recitation = () =>
+    invalidate(teacherWorkspaceKeys.recitation(schoolId, groupId, sessionId));
+
   return useMutation({
     mutationFn: (body: RecordEvaluationsRequest) =>
       teacherWorkspaceApi.recordEvaluations(sessionId, body),
-    onSuccess: evaluations,
+    onSuccess: (_result, body) => {
+      evaluations();
+      // 0.90.0: a recitation recorded "as assigned" changes the session's recitation too.
+      if (body.records.some((write) => write.memorizationAsAssigned || write.revisionAsAssigned)) {
+        recitation();
+      }
+    },
     onError: (error) => {
       if (hasErrorCode(error, ...EVALUATIONS_CHANGED)) evaluations();
       if (hasErrorCode(error, 'EVALUATION_STUDENT_NOT_IN_GROUP')) {
@@ -90,9 +100,7 @@ export function useRecordEvaluations(groupId: string, sessionId: string) {
       if (hasErrorCode(error, 'EVALUATION_STUDENT_ABSENT')) {
         invalidate(teacherWorkspaceKeys.attendance(schoolId, groupId, sessionId));
       }
-      if (hasErrorCode(error, ...ASSIGNMENTS_CHANGED)) {
-        invalidate(teacherWorkspaceKeys.recitation(schoolId, groupId, sessionId));
-      }
+      if (hasErrorCode(error, ...ASSIGNMENTS_CHANGED)) recitation();
       if (hasErrorCode(error, ...SESSION_CHANGED)) {
         invalidate(teacherWorkspaceKeys.session(schoolId, groupId, sessionId));
       }

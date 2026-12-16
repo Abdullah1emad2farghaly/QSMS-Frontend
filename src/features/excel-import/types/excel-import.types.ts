@@ -10,12 +10,11 @@ export const ISSUE_SEVERITIES: readonly IssueSeverity[] = ['ERROR', 'CONFLICT', 
 export type RowStatus = 'OK' | 'WARNING' | 'ERROR' | 'CONFLICT';
 export type TemplateLanguage = 'ar' | 'en';
 
-/** The column keys the API names in its findings. */
+/** The column keys the API names in its findings (0.88.2: no parent name; the four-part student name carries it). */
 export type ImportColumn =
   | 'studentName'
   | 'studentNationalId'
   | 'studentGender'
-  | 'parentName'
   | 'parentPhone'
   | 'parentAddress'
   | 'groupName'

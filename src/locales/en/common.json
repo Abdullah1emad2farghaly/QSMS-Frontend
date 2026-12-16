@@ -246,6 +246,7 @@
       "EVALUATION_STUDENT_NOT_IN_GROUP": "Some students are not in the group now.",
       "EVALUATION_STUDENT_ABSENT": "A student marked absent in this session cannot be evaluated.",
       "EVALUATION_NO_APPLICABLE_ASSIGNMENT": "A student has no memorization or revision for this session, so there is nothing to evaluate.",
+      "EVALUATION_NO_ASSIGNMENT_TO_RECORD": "A student has no assignment of this kind for this session, so their recitation cannot be recorded “as assigned”. The sheet was refreshed.",
       "EVALUATION_CATEGORIES_MISMATCH": "The categories do not match what this student can be evaluated in. The sheet has been refreshed; check and try again.",
       "EVALUATION_NOTE_IMMUTABLE": "The note is saved once with the evaluation and cannot be changed.",
       "EXAM_NOT_FOUND": "This exam no longer exists.",

@@ -20,8 +20,11 @@ import {
   mySession,
   RECITATION,
   SESSION_FAJR_NOW,
+  SHARED_SCHEDULED,
   sessionAttendance,
+  sessionMemorization,
   sessionRecitation,
+  studyRecord,
   teacherEvaluationsApi,
   TEACHER_NOW,
   teacherTokens,
@@ -262,6 +265,173 @@ describe('the sheet, one student at a time', () => {
   });
 });
 
+describe('the recitation "as assigned" with the evaluation (0.90.0)', () => {
+  const recitationWith = (records: ReturnType<typeof studyRecord>[]) =>
+    ok(
+      sessionRecitation({
+        memorization: sessionMemorization({ scheduled: [SHARED_SCHEDULED], records }),
+      }),
+    );
+
+  it('records the memorization as assigned in the same request, then shows it done', async () => {
+    const user = userEvent.setup();
+    const created = evaluationOf('student-omar', { MEMORIZATION: 9, PERFORMANCE: 9, TAJWEED: 8 });
+    const recited = studyRecord({
+      id: 'record-as-assigned',
+      studentId: 'student-omar',
+      assignmentId: 'scheduled-shared',
+      matchesAssignment: true,
+    });
+    const { api } = renderPage({
+      [READ]: [
+        ok({ sessionId: 'session-fajr', evaluations: [] }),
+        ok({ sessionId: 'session-fajr', evaluations: [created] }),
+      ],
+      [RECITATION]: [recitationWith([]), recitationWith([recited])],
+      [RECORDS]: ok({
+        sessionId: 'session-fajr',
+        results: [
+          {
+            studentId: 'student-omar',
+            outcome: 'RECORDED',
+            evaluation: created,
+            memorizationRecord: recited,
+            memorizationRecordOutcome: 'RECORDED',
+            revisionRecord: null,
+            revisionRecordOutcome: null,
+          },
+        ],
+      }),
+    });
+    const region = await evaluationsRegion();
+    const omar = await openScores(user, region, 'Omar Ahmed Mohamed');
+
+    // Only the kinds the student has an assignment of: memorization here.
+    expect(
+      within(region).queryByRole('checkbox', { name: /recited the revision as assigned/ }),
+    ).not.toBeInTheDocument();
+    await user.click(
+      within(region).getByRole('checkbox', {
+        name: 'Omar Ahmed Mohamed recited the memorization as assigned',
+      }),
+    );
+    await user.type(field(omar, /^Memorization/), '9');
+    await user.type(field(omar, /^Performance/), '9');
+    await user.type(field(omar, /^Tajweed/), '8');
+    await user.click(within(region).getByRole('button', { name: 'Save evaluations' }));
+
+    expect(
+      await screen.findByText(
+        'Evaluations saved: 1 recorded, 0 changed. Recitation recorded as assigned: 1.',
+      ),
+    ).toBeInTheDocument();
+    // ONE request, ONE GPS reading: the server takes the range from the assignment.
+    expect(api.callsTo(RECORDS)[0]?.body).toEqual({
+      gps: READING,
+      records: [
+        {
+          studentId: 'student-omar',
+          scores: [
+            { category: 'MEMORIZATION', score: 9 },
+            { category: 'PERFORMANCE', score: 9 },
+            { category: 'TAJWEED', score: 8 },
+          ],
+          memorizationAsAssigned: true,
+        },
+      ],
+    });
+    expect(api.callsTo('POST /recitation/sessions/session-fajr/records')).toHaveLength(0);
+
+    // The recitation is read again: the assignment is fulfilled, nothing to tick.
+    await waitFor(() => expect(api.callsTo(RECITATION).length).toBeGreaterThan(1));
+    await openScores(user, region, 'Omar Ahmed Mohamed');
+    expect(await within(region).findByText('Memorization recited as assigned')).toBeInTheDocument();
+    expect(within(region).queryByRole('checkbox')).not.toBeInTheDocument();
+  });
+
+  it('ticked alone on a saved evaluation, sends its scores again with the recitation', async () => {
+    const user = userEvent.setup();
+    const saved = evaluationOf('student-omar', { MEMORIZATION: 8, PERFORMANCE: 9, TAJWEED: 7 });
+    const { api } = renderPage({
+      [READ]: ok({ sessionId: 'session-fajr', evaluations: [saved] }),
+      [RECITATION]: recitationWith([]),
+      [RECORDS]: ok({
+        sessionId: 'session-fajr',
+        results: [
+          {
+            studentId: 'student-omar',
+            outcome: 'UNCHANGED',
+            evaluation: saved,
+            memorizationRecord: null,
+            memorizationRecordOutcome: 'ALREADY_RECORDED',
+            revisionRecord: null,
+            revisionRecordOutcome: null,
+          },
+        ],
+      }),
+    });
+    const region = await evaluationsRegion();
+    await openScores(user, region, 'Omar Ahmed Mohamed');
+    await user.click(
+      within(region).getByRole('checkbox', {
+        name: 'Omar Ahmed Mohamed recited the memorization as assigned',
+      }),
+    );
+    expect(within(region).getByText('1 evaluation not saved')).toBeInTheDocument();
+    await user.click(within(region).getByRole('button', { name: 'Save evaluations' }));
+
+    await waitFor(() => expect(api.callsTo(RECORDS)).toHaveLength(1));
+    expect(api.callsTo(RECORDS)[0]?.body).toMatchObject({
+      records: [
+        {
+          studentId: 'student-omar',
+          scores: [
+            { category: 'MEMORIZATION', score: 8 },
+            { category: 'PERFORMANCE', score: 9 },
+            { category: 'TAJWEED', score: 7 },
+          ],
+          memorizationAsAssigned: true,
+        },
+      ],
+    });
+  });
+
+  it('says why when a student has no assignment to record', async () => {
+    const user = userEvent.setup();
+    const { api } = renderPage({
+      [RECITATION]: recitationWith([]),
+      [RECORDS]: apiError(422, 'EVALUATION_NO_ASSIGNMENT_TO_RECORD'),
+    });
+    const region = await evaluationsRegion();
+    const omar = await openScores(user, region, 'Omar Ahmed Mohamed');
+    await user.click(
+      within(region).getByRole('checkbox', {
+        name: 'Omar Ahmed Mohamed recited the memorization as assigned',
+      }),
+    );
+    await user.type(field(omar, /^Memorization/), '9');
+    await user.type(field(omar, /^Performance/), '9');
+    await user.type(field(omar, /^Tajweed/), '8');
+    const readsBefore = api.callsTo(RECITATION).length;
+    await user.click(within(region).getByRole('button', { name: 'Save evaluations' }));
+
+    expect(await within(region).findByText(/cannot be recorded “as assigned”/)).toBeInTheDocument();
+    await waitFor(() => expect(api.callsTo(RECITATION).length).toBeGreaterThan(readsBefore));
+  });
+
+  it('is not offered after the session ends, while scores can still be saved', async () => {
+    const user = userEvent.setup();
+    vi.setSystemTime(new Date('2026-12-02T17:10:00.000Z'));
+    renderPage({ [RECITATION]: recitationWith([]) });
+    const region = await evaluationsRegion();
+    expect(
+      within(region).getByText(/the recitation can no longer be recorded/),
+    ).toBeInTheDocument();
+    await openScores(user, region, 'Omar Ahmed Mohamed');
+    expect(within(region).queryByRole('checkbox')).not.toBeInTheDocument();
+  });
+});
+
 describe('who can be evaluated', () => {
   it('a student marked absent, or with nothing assigned, gets no scores', async () => {
     renderPage({
@@ -293,22 +463,22 @@ describe('who can be evaluated', () => {
 });
 
 describe('the evaluation window', () => {
-  it('after the end, only missing evaluations can be recorded for 15 minutes', async () => {
-    vi.setSystemTime(new Date('2026-12-02T17:05:00.000Z'));
+  it('after the end, scores can still be recorded and changed for 30 minutes', async () => {
+    vi.setSystemTime(new Date('2026-12-02T17:25:00.000Z'));
     const saved = evaluationOf('student-omar', { MEMORIZATION: 8, PERFORMANCE: 9, TAJWEED: 7 });
     renderPage({ [READ]: ok({ sessionId: 'session-fajr', evaluations: [saved] }) });
     const region = await evaluationsRegion();
 
     expect(
-      within(region).getByText(/only students without an evaluation can still be evaluated/),
+      within(region).getByText(/Scores can still be recorded and changed until/),
     ).toBeInTheDocument();
-    expect(within(region).queryByRole('button', { name: /^Omar Ahmed Mohamed/ })).toBeNull();
-    expect(within(region).getByText('8 / 10')).toBeInTheDocument();
+    // A saved evaluation can still be changed, and a missing one recorded.
+    expect(studentRow(region, 'Omar Ahmed Mohamed')).toBeInTheDocument();
     expect(studentRow(region, 'Yusuf Karim Saleh')).toBeInTheDocument();
   });
 
-  it('once the grace period is over, nothing can be written', async () => {
-    vi.setSystemTime(new Date('2026-12-02T17:16:00.000Z'));
+  it('once the 30 minutes after the end are over, nothing can be written', async () => {
+    vi.setSystemTime(new Date('2026-12-02T17:31:00.000Z'));
     renderPage();
     const region = await evaluationsRegion();
     expect(

@@ -1,4 +1,11 @@
-import { ChevronDown, CircleAlert, MapPin, PencilLine, UsersRound } from 'lucide-react';
+import {
+  CircleAlert,
+  CircleCheck,
+  ChevronDown,
+  MapPin,
+  PencilLine,
+  UsersRound,
+} from 'lucide-react';
 import { useId, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -13,14 +20,17 @@ import { toast } from '@/stores/toast.store';
 
 import { useGpsAction } from '../hooks/useGpsAction';
 import { useRecordEvaluations } from '../hooks/useSessionEvaluations';
+import type { TeacherStudyKind } from '../types/study-kit.types';
 import {
   MAX_EVALUATION_NOTE_LENGTH,
   MAX_EVALUATION_RECORDS,
 } from '../types/teacher-workspace.types';
 import {
+  canRecordAsAssigned,
   draftChanges,
   evaluationOutcomes,
   rowAccess,
+  STUDY_KINDS,
   type EvaluationDraft,
   type EvaluationEntry,
   type EvaluationPhase,
@@ -50,6 +60,67 @@ function RowStatus({ row, language }: { row: EvaluationRow; language: string }) 
 }
 
 /**
+ * "Recited as assigned" (0.90.0), per kind, saved with the student's
+ * evaluation in the same request: shown while the student's assignment of
+ * that kind is not fulfilled yet and the session has not ended; once
+ * fulfilled, it says so. Nothing is shown for a kind without an assignment.
+ */
+function AsAssignedChoices({
+  row,
+  phase,
+  name,
+  checked,
+  disabled,
+  onChange,
+}: {
+  row: EvaluationRow;
+  phase: EvaluationPhase;
+  name: string;
+  checked: Partial<Record<TeacherStudyKind, boolean>>;
+  disabled: boolean;
+  onChange: (kind: TeacherStudyKind, value: boolean) => void;
+}) {
+  const { t } = useTranslation('teacherWorkspace');
+  const kinds = STUDY_KINDS.filter(
+    (kind) => row.recitation[kind] === 'done' || canRecordAsAssigned(row, phase, kind),
+  );
+  if (kinds.length === 0) return null;
+  return (
+    <fieldset className="space-y-2">
+      <legend className="mb-2 text-sm font-medium">{t('evaluations.asAssigned.title')}</legend>
+      <div className="flex flex-wrap gap-2">
+        {kinds.map((kind) =>
+          row.recitation[kind] === 'done' ? (
+            <p
+              key={kind}
+              className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-success-soft px-3 text-sm font-medium text-success"
+            >
+              <CircleCheck aria-hidden className="size-4 shrink-0" />
+              {t(`evaluations.asAssigned.done.${kind}`)}
+            </p>
+          ) : (
+            <label
+              key={kind}
+              className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-input bg-surface px-3 text-sm font-medium has-[:checked]:border-success has-[:checked]:bg-success-soft has-[:checked]:text-success has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring"
+            >
+              <input
+                type="checkbox"
+                checked={checked[kind] === true}
+                onChange={(event) => onChange(kind, event.target.checked)}
+                disabled={disabled}
+                aria-label={t(`evaluations.asAssigned.for.${kind}`, { name })}
+                className="size-4 accent-current"
+              />
+              {t(`evaluations.asAssigned.label.${kind}`)}
+            </label>
+          ),
+        )}
+      </div>
+    </fieldset>
+  );
+}
+
+/**
  * The students' evaluations for the session's Teacher. The sheet lists the
  * students, easy to read; a student's fields open when the Teacher taps them,
  * one student at a time ("Next student" goes on), and what is typed is kept
@@ -57,9 +128,10 @@ function RowStatus({ row, language }: { row: EvaluationRow; language: string }) 
  * evaluation needs every category available to the student and may carry ONE
  * note, saved once. Scores are typed as a draft
  * and saved together (`POST /evaluations/sessions/{id}/records`: one atomic
- * batch, ONE GPS reading, at most 200). While the session lasts, saved scores
- * can be changed (only the changed ones are sent); in the 15 minutes after its
- * end only missing evaluations can be recorded. Nobody gets a default score.
+ * batch, ONE GPS reading, at most 200). Scores are recorded and changed (only
+ * the changed ones are sent) until 30 minutes after the session's end; until
+ * the end itself, the memorization and revision can be ticked "as assigned"
+ * and are recorded with the evaluation (0.90.0). Nobody gets a default score.
  */
 export function EvaluationSheet({
   groupId,
@@ -146,11 +218,17 @@ export function EvaluationSheet({
             setDraft({});
             setShowErrors(false);
             setOpenId(null);
+            const saved = t('evaluations.save.done', {
+              recorded: formatNumber(counts.recorded, language),
+              updated: formatNumber(counts.updated, language),
+            });
             toast.success(
-              t('evaluations.save.done', {
-                recorded: formatNumber(counts.recorded, language),
-                updated: formatNumber(counts.updated, language),
-              }),
+              counts.recited > 0
+                ? `${saved} ${t('evaluations.save.recited', {
+                    count: counts.recited,
+                    formatted: formatNumber(counts.recited, language),
+                  })}`
+                : saved,
             );
           },
         },
@@ -346,6 +424,19 @@ export function EvaluationSheet({
                         </FormField>
                       ) : null}
                     </div>
+                    <AsAssignedChoices
+                      row={row}
+                      phase={phase}
+                      name={name}
+                      checked={entry?.asAssigned ?? {}}
+                      disabled={busy}
+                      onChange={(kind, value) =>
+                        update(row.studentId, (current) => ({
+                          ...current,
+                          asAssigned: { ...current.asAssigned, [kind]: value },
+                        }))
+                      }
+                    />
                     {row.evaluation?.note ? (
                       <p className="text-sm break-words text-muted-foreground">
                         {t('evaluations.row.savedNote', { note: row.evaluation.note })}
