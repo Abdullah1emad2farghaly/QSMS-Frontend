@@ -277,7 +277,7 @@ describe('student attendance', () => {
 
     expect(
       await within(students).findByText(
-        /the best reading in 30 seconds was 35 m, and 20 m or better is needed/,
+        /the best reading in 60 seconds was 35 m, and 20 m or better is needed/,
       ),
     ).toBeInTheDocument();
     expect(api.callsTo('POST /attendance/sessions/session-fajr/students')).toHaveLength(0);

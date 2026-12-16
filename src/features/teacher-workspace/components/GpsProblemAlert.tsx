@@ -1,7 +1,11 @@
 import { useTranslation } from 'react-i18next';
 
 import { Alert } from '@/components/ui';
-import { GpsAcquisitionStatus, MAX_GPS_ACCURACY_METERS } from '@/features/public-creation';
+import {
+  GPS_ACQUISITION_TIMEOUT_MS,
+  GpsAcquisitionStatus,
+  MAX_GPS_ACCURACY_METERS,
+} from '@/features/public-creation';
 
 import type { GpsAcquisition, GpsProblem } from '../hooks/useGpsAction';
 
@@ -32,10 +36,15 @@ export function GpsProblemAlert({
   return (
     <Alert tone="warning">
       {problem.kind === 'device'
-        ? t(`gps.errors.${problem.error}`, { meters: 0, max: MAX_GPS_ACCURACY_METERS })
+        ? t(`gps.errors.${problem.error}`, {
+            meters: 0,
+            max: MAX_GPS_ACCURACY_METERS,
+            seconds: GPS_ACQUISITION_TIMEOUT_MS / 1000,
+          })
         : t('gps.errors.inaccurate', {
             meters: number.format(problem.meters),
             max: MAX_GPS_ACCURACY_METERS,
+            seconds: GPS_ACQUISITION_TIMEOUT_MS / 1000,
           })}
     </Alert>
   );

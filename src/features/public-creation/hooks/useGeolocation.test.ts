@@ -104,7 +104,7 @@ describe('useGeolocation (watchPosition)', () => {
     expect(geo.active).toBe(0);
   });
 
-  it('stops after 30 seconds with the best accuracy when none was precise enough', async () => {
+  it('stops after 60 seconds with the best accuracy when none was precise enough', async () => {
     const { result, onPosition } = await startAcquisition();
     send(48);
     send(31.5);

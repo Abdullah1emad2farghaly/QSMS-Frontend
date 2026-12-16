@@ -3,7 +3,8 @@ import { useCallback, useRef } from 'react';
 import { useGeolocation, type GeolocationError, type Gps } from '@/features/public-creation';
 
 export type GpsProblem =
-  { kind: 'device'; error: GeolocationError } | { kind: 'accuracy'; meters: number };
+  | { kind: 'device'; error: GeolocationError }
+  | { kind: 'accuracy'; meters: number };
 
 /** A running acquisition: the best accuracy so far (null before the first reading), and a way to stop. */
 export interface GpsAcquisition {
@@ -14,7 +15,7 @@ export interface GpsAcquisition {
 /**
  * Runs an action that Smart Guard protects with ONE fresh GPS reading of this
  * device (no fallback exists in the API). The device is watched until a
- * reading reaches the documented 20 m, for up to 30 seconds
+ * reading reaches the documented 20 m, for up to 60 seconds
  * (`useGeolocation`); a less precise one is never sent: the Teacher is told
  * the best accuracy reached and can try again. Whether the reading is close
  * enough to the school (50 m) is the API's decision.

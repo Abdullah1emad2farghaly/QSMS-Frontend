@@ -17,8 +17,12 @@ export type GeolocationState =
   | { status: 'locating'; bestAccuracy: number | null }
   | { status: 'error'; error: GeolocationError; bestAccuracy: number | null };
 
-/** How long one acquisition may last before it stops. */
-export const GPS_ACQUISITION_TIMEOUT_MS = 30_000;
+/**
+ * How long one acquisition may last before it stops: 60 seconds, so a phone
+ * indoors or starting its GPS cold has time to move past the network-based
+ * fix (often hundreds of meters) to a satellite one.
+ */
+export const GPS_ACQUISITION_TIMEOUT_MS = 60_000;
 
 const WATCH_OPTIONS: PositionOptions = {
   enableHighAccuracy: true,
@@ -64,7 +68,7 @@ interface Acquisition {
  * successive readings; the most precise is kept and never replaced by a
  * worse one. As soon as it reaches the required accuracy
  * (`MAX_GPS_ACCURACY_METERS`, 20 m) it is handed to `onPosition` and the
- * watch stops. After 30 seconds without such a reading the watch stops with
+ * watch stops. After 60 seconds (`GPS_ACQUISITION_TIMEOUT_MS`) without such a reading the watch stops with
  * `inaccurate` (and the best accuracy reached) or `timeout` (no reading at
  * all): an imprecise reading is never handed over. `cancel()` stops it, and
  * so does unmounting; every watch and timer is cleared in every case.

@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Alert, Button } from '@/components/ui';
 import { cn } from '@/lib/utils/cn';
 
-import { useGeolocation } from '../hooks/useGeolocation';
+import { GPS_ACQUISITION_TIMEOUT_MS, useGeolocation } from '../hooks/useGeolocation';
 import { GpsAcquisitionStatus } from './GpsAcquisitionStatus';
 import { MAX_GPS_ACCURACY_METERS, type Gps } from '../types/public-creation.types';
 
@@ -17,7 +17,7 @@ interface GpsFieldProps {
 
 /**
  * School GPS position from the device, watched until it reaches the accuracy
- * the backend requires (20 m or better) for up to 30 seconds, with the best
+ * the backend requires (20 m or better) for up to 60 seconds, with the best
  * accuracy so far on screen. Only a precise enough reading is kept; a value
  * that is too coarse (e.g. stored before) is shown with guidance to try again.
  * Coordinates are never typed by hand.
@@ -99,6 +99,7 @@ export function GpsField({ value, onChange, error, id }: GpsFieldProps) {
           {t(`gps.errors.${state.error}` as const, {
             meters: number.format(state.bestAccuracy ?? 0),
             max: MAX_GPS_ACCURACY_METERS,
+            seconds: GPS_ACQUISITION_TIMEOUT_MS / 1000,
           })}
         </Alert>
       ) : null}

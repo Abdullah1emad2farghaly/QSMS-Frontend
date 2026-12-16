@@ -343,7 +343,7 @@ describe('school submission', () => {
 
     expect(
       await screen.findByText(
-        /the best reading in 30 seconds was 45 m, and 20 m or better is needed/,
+        /the best reading in 60 seconds was 45 m, and 20 m or better is needed/,
       ),
     ).toBeInTheDocument();
     expect(await screen.findByText('Capture the school’s location.')).toBeInTheDocument();

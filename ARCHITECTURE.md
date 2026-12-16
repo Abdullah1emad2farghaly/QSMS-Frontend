@@ -1838,12 +1838,12 @@ IN_PROGRESS, so this grace period is not offered there yet (see the open questio
 `useGeolocation` (public-creation; used by `GpsField` and, through `useGpsAction`, by every Smart Guard
 action of the Teacher area) no longer takes ONE reading with `getCurrentPosition`. A device idle for hours
 often answers first with a coarse fix, so `locate()` starts `watchPosition` (`enableHighAccuracy: true`,
-`maximumAge: 0`, `timeout` 30 s) and follows the readings:
+`maximumAge: 0`, `timeout` `GPS_ACQUISITION_TIMEOUT_MS`) and follows the readings:
 
 - the most precise reading is kept, and never replaced by a less precise one;
 - as soon as it is within `MAX_GPS_ACCURACY_METERS` (20 m, unchanged) it is handed over, in the same
   `Gps` shape as before (`latitude`, `longitude`, `accuracyMeters`), and the watch stops;
-- after 30 seconds (`GPS_ACQUISITION_TIMEOUT_MS`) without such a reading the watch stops with
+- after `GPS_ACQUISITION_TIMEOUT_MS` (60 seconds since §63) without such a reading the watch stops with
   `inaccurate` (with the best accuracy reached) or `timeout` (no reading at all). An imprecise reading is
   never handed over or sent; the user tries again from the same screen.
 
@@ -2257,3 +2257,15 @@ it in the interface yet.
 student, another school, the complete Excel file); `tests/integration/parent-reports.test.tsx` (from the
 child report and the Parent report, joined after the period, refused, the complete CSV file); the e2e
 screen-fit checks in `school-reports.spec.ts` and `parent-dashboard.spec.ts`.
+
+
+## 63. A longer window for a precise location
+
+`GPS_ACQUISITION_TIMEOUT_MS` is now 60 seconds (it was 30). Indoors, or with the GPS starting cold, a
+phone answers first with a network-based fix (often 300–500 m) and needs longer to reach a satellite fix
+within `MAX_GPS_ACCURACY_METERS` (20 m, unchanged: the API enforces it). Nothing else changes: the best
+reading is kept, handed over as soon as it is precise enough, and an imprecise one is never sent. The
+messages take the window from the constant (`{{seconds}}` in `registration:gps.errors.timeout` and
+`inaccurate`, as `gps.acquiring` already did), so the text and the timer cannot disagree. The same window
+applies everywhere a location is captured (school registration, GPS correction, the Teacher's protected
+actions).

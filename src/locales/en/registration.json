@@ -104,8 +104,8 @@
       "insecure": "Location is only available on a secure (https) page.",
       "denied": "Location access is blocked for this site. Allow it in your browser settings, then try again.",
       "unavailable": "This device couldn’t find its location. Check that location services (GPS) are turned on, then try again, preferably outdoors.",
-      "timeout": "No GPS reading arrived within 30 seconds. Check that location services are on, move outdoors or near a window, and try again.",
-      "inaccurate": "The required accuracy wasn’t reached: the best reading in 30 seconds was {{meters}} m, and {{max}} m or better is needed. Nothing was sent. Move outdoors or near a window, wait a moment, and try again."
+      "timeout": "No GPS reading arrived within {{seconds}} seconds. Check that location services are on, move outdoors or near a window, and try again.",
+      "inaccurate": "The required accuracy wasn’t reached: the best reading in {{seconds}} seconds was {{meters}} m, and {{max}} m or better is needed. Nothing was sent. Move outdoors or near a window, wait a moment, and try again."
     },
     "acquiring": "Getting a precise location (up to {{seconds}} seconds)…",
     "waitingFirst": "Waiting for the first GPS reading. Outdoors or near a window is faster.",

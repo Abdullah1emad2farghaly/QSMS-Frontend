@@ -8,7 +8,7 @@ import { GPS_ACQUISITION_TIMEOUT_MS } from '../hooks/useGeolocation';
 import { MAX_GPS_ACCURACY_METERS } from '../types/public-creation.types';
 
 /**
- * While a location is being acquired: that it is running (up to 30 seconds),
+ * While a location is being acquired: that it is running (up to 60 seconds),
  * the best accuracy so far in meters against the 20 m needed, as a bar that
  * fills as the accuracy improves, and a way to stop.
  */

@@ -424,7 +424,7 @@ describe('reviewing a request', () => {
     coords = { latitude: 30.05, longitude: 31.24, accuracy: 35 };
     await user.click(within(dialog).getByRole('button', { name: 'Use my current location' }));
     expect(
-      await within(dialog).findByText(/the best reading in 30 seconds was 35 m/),
+      await within(dialog).findByText(/the best reading in 60 seconds was 35 m/),
     ).toBeInTheDocument();
     expect(save).toBeDisabled();
 
