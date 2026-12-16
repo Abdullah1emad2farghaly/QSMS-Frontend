@@ -68,14 +68,16 @@ test('the start of a memorization range is chosen from the text, and the range o
   // An individual group: each student has their own lanes on the recitation tab.
   await signInAsTeacher(page, { learningMode: 'INDIVIDUAL' });
   await page.goto('/teacher/groups/group-fajr/sessions/session-1?tab=recitation');
-  const scheduled = page.getByRole('region', { name: 'Scheduled for this session' });
-  await expect(scheduled.getByRole('link', { name: /Show in the Mushaf/ }).first()).toHaveAttribute(
-    'href',
-    '/teacher/mushaf/surahs/78?from=1&until=78:5',
-  );
+  const recitation = page.getByRole('region', { name: 'Memorization and revision' });
+  // The student's own assignment links to the Mushaf (a collective group links the group's).
+  const omarMemorization = recitation.getByRole('group', {
+    name: 'Memorization: Omar Ahmed Mohamed Abdel Rahman',
+  });
+  await expect(
+    omarMemorization.getByRole('link', { name: /Show in the Mushaf/ }).first(),
+  ).toHaveAttribute('href', '/teacher/mushaf/surahs/78?from=1&until=78:5');
 
-  await page
-    .getByRole('region', { name: 'Memorization and revision' })
+  await recitation
     .getByRole('button', { name: 'Another range (Memorization): Omar Ahmed Mohamed Abdel Rahman' })
     .click();
   const dialog = page.getByRole('dialog', {
